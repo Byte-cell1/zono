@@ -172,7 +172,7 @@ const IS_MOBILE = innerWidth < 900;
 
 /* ---------- YOUR MIXAMO FILES ---------- */
 const MODEL_FILES = {
-  character: 'models/character.glb', // Will fallback to idle if missing
+  character: 'models/character.glb', 
   idle: 'models/idle.glb',
   walk: 'models/walk.glb',
   run: 'models/run.glb',
@@ -213,7 +213,7 @@ scene.fog = new T.FogExp2(0x5a3a20, .012);
 const cam = new T.PerspectiveCamera(65,1,.1,500);
 const colliders = [];
 const raycaster = new T.Raycaster();
-raycaster.camera = cam; // FIX FOR SPRITE ERROR
+raycaster.camera = cam; 
 let activeTargets = [];
 const particlePool = [];
 
@@ -241,19 +241,17 @@ async function loadModels() {
   return new Promise((resolve) => {
     const loader = new T.GLTFLoader();
     
-    // Attempt to load base character
     loader.load(MODEL_FILES.character, (gltf) => {
       humanoidTemplate = gltf.scene;
       humanoidTemplate.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
       loadAnims();
     }, undefined, () => {
-      // FALLBACK: If character.glb is missing, use idle.glb as the character
       console.warn("character.glb not found. Using idle.glb as base model.");
       loader.load(MODEL_FILES.idle, (gltf) => {
         humanoidTemplate = gltf.scene;
         humanoidTemplate.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
         loadAnims();
-      }, undefined, () => { resolve(); }); // If even idle fails, just resolve (shows box)
+      }, undefined, () => { resolve(); });
     });
 
     function loadAnims() {
@@ -291,7 +289,6 @@ function mkHumanoid(character, color, isBot){
   for (const [key, clip] of Object.entries(humanoidAnimations)) actions[key] = mixer.clipAction(clip);
   if (actions['idle']) actions['idle'].play();
 
-  // Gun attach
   if (model) {
       const handBone = model.getObjectByName('mixamorigRightHand') || model.getObjectByName('RightHand') || model;
       if (handBone) {
@@ -303,7 +300,6 @@ function mkHumanoid(character, color, isBot){
       }
   }
 
-  // Name Sprite
   const c = document.createElement('canvas'); c.width=256; c.height=80;
   const ctx = c.getContext('2d'); ctx.font='700 28px Outfit, sans-serif'; ctx.textAlign='center';
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,4,256,52); ctx.fillStyle='#fff';
@@ -410,6 +406,7 @@ function applyHit(enemyUid, dmg, headshot){
 function updateAmmoHud(){ const el = $('ammo'); if (!el) return; el.textContent = reloading ? 'RELOAD' : `${ammo} / ${GUNS[myGun].ammo}`; }
 function startReload(){ if (reloading) return; reloading = true; updateAmmoHud(); setTimeout(() => { reloading = false; ammo = GUNS[myGun].ammo; updateAmmoHud(); }, GUNS[myGun].reload); }
 function gunshot(type){ try { let ac = new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = type==='sniper'?80:150; g.gain.value = .1; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .1); o.stop(ac.currentTime + .1); } catch(e){} }
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('s'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('s'), 2600); }
 
 /* ---------- step ---------- */
 const camT = new T.Vector3();
@@ -454,7 +451,7 @@ function step(dt, now){
 
 function updateHumanoidAnimation(mesh, dt, speed, isSliding, isAiming){
   const u = mesh.userData;
-  if (!u || !u.mixer) return; // PREVENT CRASH IF MODEL ISN'T LOADED
+  if (!u || !u.mixer) return; 
   u.mixer.update(dt);
   let targetAction = u.actions['idle'];
   if (isSliding && u.actions['slide']) targetAction = u.actions['slide'];

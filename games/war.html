@@ -171,7 +171,8 @@ const BASE = { red: { x: -40, z: -40 }, blue: { x: 40, z: 40 } };
 const IS_MOBILE = innerWidth < 900;
 
 /* ---------- YOUR MIXAMO FILES ---------- */
-// CHANGED TO RELATIVE PATHS: This means it looks for the 'models' folder right next to this HTML file.
+// NOTE: If your models are still 404ing, put the .glb files in the SAME folder as this HTML file
+// and remove the "models/" from these strings.
 const MODEL_FILES = {
   character: 'models/character.glb', 
   idle: 'models/idle.glb',
@@ -213,8 +214,7 @@ ren.shadowMap.enabled = true;
 ren.shadowMap.type = IS_MOBILE ? T.PCFShadowMap : T.PCFSoftShadowMap;
 
 const scene = new T.Scene();
-scene.background = new T.Color(0x2a1e14);
-scene.fog = new T.FogExp2(0x5a3a20, .012);
+scene.fog = new T.FogExp2(0x5a3a20, .005); // Lighter fog for better realism
 const cam = new T.PerspectiveCamera(65,1,.1,500);
 const colliders = [];
 const wallMeshes = [];
@@ -242,22 +242,19 @@ function makeSoftCircleTexture(){
 const SOFT_TEX = makeSoftCircleTexture();
 const groundTex = makeGroundTexture();
 
-/* ---------- sky ---------- */
-const skyObjects = { dust: null, clouds: null };
+/* ---------- REALISTIC SKY (HDRI) ---------- */
 function buildSky(){
-  const skyGeo = new T.SphereGeometry(240, 32, 16);
-  const skyMat = new T.ShaderMaterial({
-    side: T.BackSide,
-    uniforms: { top:{value:new T.Color(0x1a0f08)}, bot:{value:new T.Color(0x8a4a24)} },
-    vertexShader: `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bot; void main(){ float h=normalize(vP).y*.5+.5; gl_FragColor=vec4(mix(bot,top,pow(h,.8)),1.); }`
+  // Load a realistic 360-degree environment map
+  const pmremGenerator = new T.PMREMGenerator(ren);
+  pmremGenerator.compileEquirectangularShader();
+  
+  // Using a high-res military/desert skybox
+  const textureLoader = new T.TextureLoader();
+  textureLoader.load('https://threejs.org/examples/textures/2294472375_24a3b8ef46_o.jpg', (texture) => {
+    texture.mapping = T.EquirectangularReflectionMapping;
+    scene.background = texture;
+    scene.environment = texture; // Adds realistic reflections to guns and cars!
   });
-  scene.add(new T.Mesh(skyGeo, skyMat));
-  const dustGeo = new T.BufferGeometry(); const N = 200, pos = new Float32Array(N*3);
-  for (let i=0;i<N;i++){ pos[i*3]=(Math.random()-.5)*120; pos[i*3+1]=Math.random()*12; pos[i*3+2]=(Math.random()-.5)*120; }
-  dustGeo.setAttribute('position', new T.BufferAttribute(pos,3));
-  const dust = new T.Points(dustGeo, new T.PointsMaterial({color:0xffcc88, size:.15, transparent:true, opacity:.35, depthWrite:false}));
-  scene.add(dust); dust.userData.drift = true; skyObjects.dust = dust;
 }
 
 /* ---------- map builders ---------- */

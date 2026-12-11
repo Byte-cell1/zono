@@ -12,13 +12,24 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--fb);user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;filter:saturate(1.12) contrast(1.05)}
+
+/* BACKGROUND VIDEO CSS */
+#bg-video {
+  position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; 
+  z-index: 15; opacity: 0.3; pointer-events: none; filter: grayscale(30%) contrast(120%);
+}
+#lobby-bg-overlay {
+  position: fixed; inset: 0; z-index: 16; background: radial-gradient(circle at center, transparent 0%, rgba(5,5,7,0.9) 100%);
+  pointer-events: none;
+}
+
 button{font-family:inherit;color:inherit;cursor:pointer}
 .hide{display:none!important}
 .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:.95rem;background:rgba(255,255,255,.09);border:1px solid var(--line)}
 .btn.pri{background:var(--mint);color:#050507}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,5,7,.85);backdrop-filter:blur(10px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:100%;max-width:560px;max-height:92vh;overflow:auto;text-align:center}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,5,7,.6);backdrop-filter:blur(10px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;width:100%;max-width:560px;max-height:92vh;overflow:auto;text-align:center;box-shadow: 0 20px 50px rgba(0,0,0,0.5)}
 .card h1{font-family:var(--fh);font-size:1.25rem;margin-bottom:6px}
 .card>p{color:var(--mut);margin-bottom:16px;font-size:.9rem}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -90,6 +101,14 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
+
+<!-- BACKGROUND VIDEO FOR LOBBY -->
+<video id="bg-video" autoplay loop muted playsinline>
+  <!-- Free stock video: Soldiers in desert. Replace src with your own game trailer! -->
+  <source src="https://assets.mixkit.co/videos/preview/mixkit-soldier-walking-in-a-desert-42886-large.mp4" type="video/mp4">
+</video>
+<div id="lobby-bg-overlay"></div>
+
 <canvas id="c"></canvas>
 <div id="grain"></div>
 <div id="vignette"></div>
@@ -171,8 +190,6 @@ const BASE = { red: { x: -40, z: -40 }, blue: { x: 40, z: 40 } };
 const IS_MOBILE = innerWidth < 900;
 
 /* ---------- YOUR MIXAMO FILES ---------- */
-// NOTE: If your models are still 404ing, put the .glb files in the SAME folder as this HTML file
-// and remove the "models/" from these strings.
 const MODEL_FILES = {
   character: 'models/character.glb', 
   idle: 'models/idle.glb',
@@ -214,7 +231,7 @@ ren.shadowMap.enabled = true;
 ren.shadowMap.type = IS_MOBILE ? T.PCFShadowMap : T.PCFSoftShadowMap;
 
 const scene = new T.Scene();
-scene.fog = new T.FogExp2(0x5a3a20, .005); // Lighter fog for better realism
+scene.fog = new T.FogExp2(0x5a3a20, .005);
 const cam = new T.PerspectiveCamera(65,1,.1,500);
 const colliders = [];
 const wallMeshes = [];
@@ -244,16 +261,13 @@ const groundTex = makeGroundTexture();
 
 /* ---------- REALISTIC SKY (HDRI) ---------- */
 function buildSky(){
-  // Load a realistic 360-degree environment map
   const pmremGenerator = new T.PMREMGenerator(ren);
   pmremGenerator.compileEquirectangularShader();
-  
-  // Using a high-res military/desert skybox
   const textureLoader = new T.TextureLoader();
   textureLoader.load('https://threejs.org/examples/textures/2294472375_24a3b8ef46_o.jpg', (texture) => {
     texture.mapping = T.EquirectangularReflectionMapping;
     scene.background = texture;
-    scene.environment = texture; // Adds realistic reflections to guns and cars!
+    scene.environment = texture; 
   });
 }
 
@@ -553,14 +567,46 @@ async function onMatch(s){
   if (!s.exists()){ return; }
   M = s.data(); G = M.g || M; const ph = G.phase || M.phase || 'lobby'; G.phase = ph;
   
-  if (ph === 'lobby'){ $('lobby').classList.remove('hide'); $('hud').classList.add('hide'); }
-  else { $('lobby').classList.add('hide'); $('hud').classList.remove('hide'); }
+  if (ph === 'lobby'){ 
+    $('lobby').classList.remove('hide'); 
+    $('hud').classList.add('hide'); 
+    $('bg-video').style.display = 'block';
+    $('lobby-bg-overlay').style.display = 'block';
+  } else { 
+    $('lobby').classList.add('hide'); 
+    $('hud').classList.remove('hide'); 
+    $('bg-video').style.display = 'none';
+    $('lobby-bg-overlay').style.display = 'none';
+  }
   
   for (const uid of M.players||[]){ if (!P[uid]) ensurePlayer(uid, U[uid], 'red', false); if (uid === me.uid){ myTeam = 'red'; } }
   if (ph === 'play' && !Object.keys(P).some(k => k.startsWith('bot_'))) spawnBots();
   rebuildTargets();
 }
-$('start').onclick = async () => { try { await updateDoc(mref, { status:'active', phase:'active', 'g.phase':'play' }); } catch(e){} };
+
+// --- FIXED START BUTTON WITH VISUAL FEEDBACK ---
+$('start').onclick = async () => {
+  const btn = $('start');
+  
+  // 1. Visual feedback
+  btn.textContent = "Starting...";
+  btn.disabled = true;
+  btn.style.opacity = "0.5";
+  toast('Connecting to server...');
+
+  try {
+    // 2. Attempt to update the database
+    await updateDoc(mref, { status: 'active', phase: 'active', 'g.phase': 'play' });
+    toast('Match started!');
+  } catch(e) { 
+    // 3. Catch the error and show it
+    console.error("Firebase Error:", e);
+    toast('Error: ' + e.message);
+    btn.textContent = "Start match";
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  } 
+};
 
 function world(){
   buildSky();

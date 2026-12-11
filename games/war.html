@@ -14,14 +14,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;filter:saturate(1.12) contrast(1.05)}
 
 /* BACKGROUND VIDEO CSS */
-#bg-video {
-  position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; 
-  z-index: 15; opacity: 0.3; pointer-events: none; filter: grayscale(30%) contrast(120%);
-}
-#lobby-bg-overlay {
-  position: fixed; inset: 0; z-index: 16; background: radial-gradient(circle at center, transparent 0%, rgba(5,5,7,0.9) 100%);
-  pointer-events: none;
-}
+#bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 15; opacity: 0.3; pointer-events: none; filter: grayscale(30%) contrast(120%); }
+#lobby-bg-overlay { position: fixed; inset: 0; z-index: 16; background: radial-gradient(circle at center, transparent 0%, rgba(5,5,7,0.9) 100%); pointer-events: none; }
 
 button{font-family:inherit;color:inherit;cursor:pointer}
 .hide{display:none!important}
@@ -41,14 +35,33 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .team .m{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
 .team .m span{font-size:.75rem;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.35)}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* HUD TOP */
 #hud{position:fixed;top:0;left:0;right:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(10px);font-weight:700;font-size:.85rem}
 #score{display:flex;gap:14px;align-items:center}
 #score .r{color:var(--flare)}#score .b{color:var(--blue)}
-#hp{min-width:160px}
-#hp div{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
-#hp i{display:block;height:100%;width:100%;background:var(--green);transition:width .2s,background .3s}
-#ammo{min-width:90px;text-align:center}
+
+/* CUSTOM HP BAR */
+#hp-container{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:calc(30px + env(safe-area-inset-left));z-index:10;width:280px;pointer-events:none}
+#hp-header{display:flex;justify-content:space-between;font-weight:800;font-size:1.2rem;margin-bottom:6px;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
+#hp-val{color:var(--green);transition:color .3s}
+#hp-track{height:14px;background:rgba(0,0,0,0.6);border:2px solid rgba(255,255,255,0.2);border-radius:8px;transform:skewX(-15deg);overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,0.8)}
+#hp-fill{height:100%;width:100%;background:linear-gradient(90deg, var(--green), #88ff33);transition:width .2s, background .3s;box-shadow:0 0 15px var(--green)}
+
+/* CUSTOM WEAPON HUD */
+#weapon-hud{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));right:calc(30px + env(safe-area-inset-right));z-index:10;text-align:right;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end}
+#weapon-name{font-family:var(--fh);font-size:1rem;color:var(--mut);margin-bottom:2px;text-transform:uppercase;letter-spacing:1px}
+#ammo-box{display:flex;align-items:baseline;gap:6px;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
+#ammo-current{font-size:3.5rem;font-weight:800;line-height:1;color:#fff;transition:color .2s}
+#ammo-max{font-size:1.5rem;font-weight:700;color:var(--mut)}
+#reload-bar{width:160px;height:6px;background:rgba(0,0,0,0.6);border-radius:3px;margin-top:10px;overflow:hidden;opacity:0;transition:opacity .2s}
+#reload-fill{width:0%;height:100%;background:var(--flare);box-shadow:0 0 10px var(--flare)}
+#weapon-list{display:flex;gap:8px;margin-top:12px;pointer-events:auto}
+.wpn-btn{background:rgba(0,0,0,0.5);border:1px solid var(--line);padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;color:var(--mut);transition:.2s;cursor:pointer}
+.wpn-btn.active{background:rgba(255,255,255,0.1);border-color:var(--mint);color:var(--mint)}
+
+/* KILL FEED & EFFECTS */
 #killfeed{position:fixed;top:calc(60px + env(safe-area-inset-top));right:12px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none;max-width:60vw}
 .kf{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:.8rem;font-weight:600;animation:kfIn .3s}
 @keyframes kfIn{from{opacity:0;transform:translateX(20px)}}
@@ -67,10 +80,14 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #scope::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(0,0,0,.9)}
 #scope::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(0,0,0,.9)}
 #scope .ret{position:absolute;top:50%;left:50%;width:4px;height:4px;background:var(--mint);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 6px var(--mint)}
+
+/* CONTROLS */
 #joy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);z-index:10}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(204,255,0,.35);border:2px solid var(--mint)}
 #fire{position:fixed;right:calc(24px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;background:rgba(255,51,102,.2);border:2px solid var(--flare);z-index:10;font-weight:800;color:var(--flare);display:grid;place-items:center;font-size:.9rem}
 #fire:active{background:rgba(255,51,102,.5)}
+
+/* TOAST & MAPS */
 #toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:40;background:var(--card);border:1px solid var(--mint);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.s{opacity:1}
 #respawn{position:fixed;inset:0;z-index:15;display:none;place-items:center;background:rgba(255,51,102,.15);pointer-events:none}
@@ -104,7 +121,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
 <!-- BACKGROUND VIDEO FOR LOBBY -->
 <video id="bg-video" autoplay loop muted playsinline>
-  <!-- Free stock video: Soldiers in desert. Replace src with your own game trailer! -->
   <source src="https://assets.mixkit.co/videos/preview/mixkit-soldier-walking-in-a-desert-42886-large.mp4" type="video/mp4">
 </video>
 <div id="lobby-bg-overlay"></div>
@@ -116,13 +132,31 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <div id="aimassist"></div>
 <div id="scope"><div class="ret"></div></div>
 
+<!-- NEW CUSTOM HUD -->
 <div id="hud" class="hide">
  <div class="chip" id="score"><span class="r">0</span> · <span class="b">0</span></div>
- <div class="chip" id="hp"><small>HP</small><div><i></i></div></div>
- <div class="chip" id="ammo">7 / 7</div>
  <div class="chip" id="clock">--:--</div>
  <div class="chip" id="addr" style="font-size:.72rem;color:var(--mut)">6.45°N, 3.39°E</div>
 </div>
+
+<div id="hp-container" class="hide">
+  <div id="hp-header">
+    <span>HEALTH</span>
+    <span id="hp-val">100</span>
+  </div>
+  <div id="hp-track"><div id="hp-fill"></div></div>
+</div>
+
+<div id="weapon-hud" class="hide">
+  <div id="weapon-name">M4A1</div>
+  <div id="ammo-box">
+    <span id="ammo-current">30</span>
+    <span id="ammo-max">/ 30</span>
+  </div>
+  <div id="reload-bar"><div id="reload-fill"></div></div>
+  <div id="weapon-list"></div>
+</div>
+
 <div id="killfeed"></div>
 <canvas id="minimap" class="hide" width="120" height="120"></canvas>
 <div id="joy" class="hide"><i></i></div>
@@ -147,10 +181,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  <div class="teams">
   <div class="team red"><b>Red Team</b><div class="m" id="tRed"></div></div>
   <div class="team blue"><b>Blue Team</b><div class="m" id="tBlue"></div></div>
- </div>
- <div style="margin:14px 0">
-  <p style="font-size:.8rem;color:var(--mut);margin-bottom:8px">Your weapon</p>
-  <div id="gunPicker" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div>
  </div>
  <p id="lstat"></p>
  <div class="row">
@@ -217,7 +247,7 @@ const GUNS = {
   sniper:  { name:'M40',       dmg:100,cooldown:1600,range:150, ammo:5,  reload:3200, spread:0.001, recoil:0.30, adsZoom:4.0, sound:120,  scope:true, type:'sniper' },
   launcher:{ name:'RPG',       dmg:60, cooldown:2000,range:60,  ammo:2,  reload:3500, spread:0.040, recoil:0.25, adsZoom:1.1, sound:80,   splash:6, type:'launcher' }
 };
-let myGun = 'm4'; let ammo = GUNS.m4.ammo; let reloading = false;
+let myGun = 'm4'; let ammo = GUNS.m4.ammo; let reloading = false; let reloadStartTime = 0;
 let recoilKick = 0, recoilRecover = 0, shakeAmt = 0;
 let spawnProtectUntil = 0;
 
@@ -331,12 +361,15 @@ async function loadModels() {
     
     loader.load(MODEL_FILES.character, (gltf) => {
       humanoidTemplate = gltf.scene;
+      // 🔥 FIX SIZE: Scale down Mixamo models
+      humanoidTemplate.scale.set(0.01, 0.01, 0.01);
       humanoidTemplate.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
       loadAnims();
     }, undefined, () => {
       console.warn("character.glb not found. Using idle.glb as base model.");
       loader.load(MODEL_FILES.idle, (gltf) => {
         humanoidTemplate = gltf.scene;
+        humanoidTemplate.scale.set(0.01, 0.01, 0.01); // Scale down fallback too
         humanoidTemplate.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
         loadAnims();
       }, undefined, () => { resolve(); });
@@ -382,7 +415,8 @@ function mkHumanoid(character, color, isBot){
       if (handBone) {
           const gunGroup = new T.Group();
           const gunMat = new T.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 });
-          const gunBody = new T.Mesh(new T.BoxGeometry(.08,.08,.6), gunMat); gunBody.position.set(0, 0, 0.2);
+          // Scale gun down to match character scale
+          const gunBody = new T.Mesh(new T.BoxGeometry(.06,.06,.5), gunMat); gunBody.position.set(0, 0, 0.2);
           gunGroup.add(gunBody); gunGroup.rotation.x = Math.PI / 2; 
           handBone.add(gunGroup);
       }
@@ -451,6 +485,7 @@ const keys = {}; let jx = 0, jz = 0, sprinting = false, sliding = false;
 addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true; if(e.key==='Shift') sprinting=true; if(e.key==='c'||e.key==='C') sliding=true;
   if(e.key===' ') { e.preventDefault(); fire(); }
+  if(e.key==='m'||e.key==='M') toggleBigMap();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if(e.key==='Shift') sprinting=false; if(e.key==='c'||e.key==='C') sliding=false; });
 
@@ -460,7 +495,7 @@ function fire(){
   if (dead || !me || G.phase !== 'play' || reloading) return;
   const g = GUNS[myGun]; const now = Date.now();
   if (now - lastShot < g.cooldown) return; if (ammo <= 0) { startReload(); return; }
-  lastShot = now; ammo--; updateAmmoHud(); gunshot(g.type);
+  lastShot = now; ammo--; updateWeaponHud(); gunshot(g.type);
   
   const origin = new T.Vector3(mp.x, 1.4, mp.z);
   let dir = new T.Vector3(Math.sin(mp.ry), 0, Math.cos(mp.ry)).normalize();
@@ -491,10 +526,91 @@ function applyHit(enemyUid, dmg, headshot){
     setTimeout(() => { enemy.alive = true; enemy.hp = 100; enemy.mesh.visible = true; rebuildTargets(); }, 5000);
   }
 }
-function updateAmmoHud(){ const el = $('ammo'); if (!el) return; el.textContent = reloading ? 'RELOAD' : `${ammo} / ${GUNS[myGun].ammo}`; }
-function startReload(){ if (reloading) return; reloading = true; updateAmmoHud(); setTimeout(() => { reloading = false; ammo = GUNS[myGun].ammo; updateAmmoHud(); }, GUNS[myGun].reload); }
+
+/* ---------- CUSTOM WEAPON HUD ---------- */
+function renderWeaponList() {
+  const list = $('weapon-list');
+  list.innerHTML = '';
+  Object.keys(GUNS).forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'wpn-btn' + (key === myGun ? ' active' : '');
+    btn.textContent = GUNS[key].name;
+    btn.onclick = () => { myGun = key; ammo = GUNS[key].ammo; renderWeaponList(); updateWeaponHud(); };
+    list.appendChild(btn);
+  });
+}
+
+function updateWeaponHud(){ 
+  $('weapon-name').textContent = GUNS[myGun].name;
+  $('ammo-current').textContent = ammo;
+  $('ammo-max').textContent = '/ ' + GUNS[myGun].ammo;
+  $('ammo-current').style.color = ammo <= 3 ? 'var(--flare)' : '#fff';
+}
+
+function startReload(){ 
+  if (reloading || ammo === GUNS[myGun].ammo) return; 
+  reloading = true; 
+  reloadStartTime = Date.now();
+  $('reload-bar').style.opacity = 1;
+  $('reload-fill').style.width = '0%';
+  
+  const reloadTime = GUNS[myGun].reload;
+  const reloadInterval = setInterval(() => {
+    const elapsed = Date.now() - reloadStartTime;
+    const progress = Math.min(100, (elapsed / reloadTime) * 100);
+    $('reload-fill').style.width = progress + '%';
+    if (progress >= 100) {
+      clearInterval(reloadInterval);
+      reloading = false; 
+      ammo = GUNS[myGun].ammo; 
+      updateWeaponHud(); 
+      $('reload-bar').style.opacity = 0;
+    }
+  }, 16);
+}
+
 function gunshot(type){ try { let ac = new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = type==='sniper'?80:150; g.gain.value = .1; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .1); o.stop(ac.currentTime + .1); } catch(e){} }
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('s'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('s'), 2600); }
+
+function updateHpBar(){
+  $('hp-fill').style.width = Math.max(0, Math.min(100, hp)) + '%';
+  $('hp-val').textContent = Math.ceil(hp);
+  if (hp > 60) {
+    $('hp-fill').style.background = 'linear-gradient(90deg, var(--green), #88ff33)';
+    $('hp-fill').style.boxShadow = '0 0 15px var(--green)';
+    $('hp-val').style.color = 'var(--green)';
+  } else if (hp > 30) {
+    $('hp-fill').style.background = 'linear-gradient(90deg, #ffd23f, #ffea70)';
+    $('hp-fill').style.boxShadow = '0 0 15px #ffd23f';
+    $('hp-val').style.color = '#ffd23f';
+  } else {
+    $('hp-fill').style.background = 'linear-gradient(90deg, var(--flare), #ff6688)';
+    $('hp-fill').style.boxShadow = '0 0 15px var(--flare)';
+    $('hp-val').style.color = 'var(--flare)';
+  }
+}
+
+/* ---------- MAP LOGIC ---------- */
+function drawMap(ctx, size, big){
+  ctx.clearRect(0,0,size,size); ctx.fillStyle = 'rgba(30,22,16,.95)'; ctx.fillRect(0,0,size,size);
+  ctx.strokeStyle = 'rgba(120,90,60,.25)'; ctx.lineWidth = 1; const step = size / 14;
+  for (let i=0; i<=14; i++){ ctx.beginPath(); ctx.moveTo(i*step, 0); ctx.lineTo(i*step, size); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i*step); ctx.lineTo(size, i*step); ctx.stroke(); }
+  for (const [team, b] of Object.entries(BASE)){
+    const p = { x: (b.x + 70) * (size/140), y: (b.z + 70) * (size/140) }; ctx.fillStyle = team==='red'?'rgba(255,51,102,.85)':'rgba(0,212,255,.85)';
+    ctx.beginPath(); ctx.arc(p.x, p.y, big ? 9 : 4, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(120,100,80,.55)';
+  colliders.forEach(c => { const p = { x: (c.x + 70) * (size/140), y: (c.z + 70) * (size/140) }; ctx.beginPath(); ctx.arc(p.x, p.y, c.r * (size/140) * .7, 0, Math.PI*2); ctx.fill(); });
+  Object.entries(P).forEach(([uid, p]) => {
+    if (!p || !p.alive) return; const m = { x: (p.mesh.position.x + 70) * (size/140), y: (p.mesh.position.z + 70) * (size/140) };
+    if (uid === me.uid){
+      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(mp.ry); ctx.fillStyle = '#ccff00';
+      ctx.beginPath(); ctx.moveTo(0, big?9:5); ctx.lineTo(big?-6:-3, big?-6:-3); ctx.lineTo(big?6:3, big?-6:-3); ctx.closePath(); ctx.fill(); ctx.restore();
+    } else { ctx.fillStyle = p.team==='red'?'#ff3366':'#00d4ff'; ctx.beginPath(); ctx.arc(m.x, m.y, big ? 5 : 2.5, 0, Math.PI*2); ctx.fill(); }
+  });
+}
+function drawMinimap(){ const cv = $('minimap'); const ctx = cv.getContext('2d'); drawMap(ctx, 120, false); }
+function toggleBigMap(){ const bm = $('bigmap'); const on = bm.classList.toggle('on'); if (on) drawMap($('bmcanvas').getContext('2d'), 720, true); }
 
 /* ---------- step ---------- */
 const camT = new T.Vector3();
@@ -523,7 +639,8 @@ function step(dt, now){
     }
   }
   
-  const target = new T.Vector3(mp.x, 1.3, mp.z);
+  // CAMERA FIX: Look slightly above the player to see the head
+  const target = new T.Vector3(mp.x, 1.6, mp.z);
   const off = new T.Vector3(Math.sin(camYaw)*Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw)*Math.cos(camPitch)).multiplyScalar(camDist / (ads?1.5:1));
   cam.position.lerp(target.clone().add(off), dt*10); camT.lerp(target, dt*12);
   cam.lookAt(camT.x, camT.y, camT.z);
@@ -535,6 +652,8 @@ function step(dt, now){
       updateHumanoidAnimation(p.mesh, dt, spd, false, false);
     }
   });
+  
+  if ($('minimap').classList.contains('hide') === false) drawMinimap();
 }
 
 function updateHumanoidAnimation(mesh, dt, speed, isSliding, isAiming){
@@ -570,13 +689,23 @@ async function onMatch(s){
   if (ph === 'lobby'){ 
     $('lobby').classList.remove('hide'); 
     $('hud').classList.add('hide'); 
+    $('hp-container').classList.add('hide');
+    $('weapon-hud').classList.add('hide');
     $('bg-video').style.display = 'block';
     $('lobby-bg-overlay').style.display = 'block';
   } else { 
     $('lobby').classList.add('hide'); 
     $('hud').classList.remove('hide'); 
+    $('hp-container').classList.remove('hide');
+    $('weapon-hud').classList.remove('hide');
+    $('minimap').classList.remove('hide');
     $('bg-video').style.display = 'none';
     $('lobby-bg-overlay').style.display = 'none';
+    
+    // Init HUD
+    updateHpBar();
+    updateWeaponHud();
+    renderWeaponList();
   }
   
   for (const uid of M.players||[]){ if (!P[uid]) ensurePlayer(uid, U[uid], 'red', false); if (uid === me.uid){ myTeam = 'red'; } }
@@ -584,27 +713,16 @@ async function onMatch(s){
   rebuildTargets();
 }
 
-// --- FIXED START BUTTON WITH VISUAL FEEDBACK ---
+// --- FIXED START BUTTON ---
 $('start').onclick = async () => {
   const btn = $('start');
-  
-  // 1. Visual feedback
-  btn.textContent = "Starting...";
-  btn.disabled = true;
-  btn.style.opacity = "0.5";
-  toast('Connecting to server...');
-
+  btn.textContent = "Starting..."; btn.disabled = true; btn.style.opacity = "0.5"; toast('Connecting...');
   try {
-    // 2. Attempt to update the database
     await updateDoc(mref, { status: 'active', phase: 'active', 'g.phase': 'play' });
     toast('Match started!');
   } catch(e) { 
-    // 3. Catch the error and show it
-    console.error("Firebase Error:", e);
-    toast('Error: ' + e.message);
-    btn.textContent = "Start match";
-    btn.disabled = false;
-    btn.style.opacity = "1";
+    console.error("Firebase Error:", e); toast('Error: ' + e.message);
+    btn.textContent = "Start match"; btn.disabled = false; btn.style.opacity = "1";
   } 
 };
 
@@ -624,12 +742,9 @@ addEventListener('resize', resize);
 onAuthStateChanged(auth, async user => {
   if (!user){ return; }
   me = user;
-  
   toast('Loading 3D models...');
   await loadModels();
-  
   world();
-  updateAmmoHud();
   requestAnimationFrame(loop);
   onSnapshot(mref, onMatch);
 });

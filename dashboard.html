@@ -125,7 +125,7 @@ a{color:inherit;text-decoration:none}
 .hero-preview{position:relative;display:flex;align-items:center;justify-content:center;min-height:220px}
 .hero-preview .stage{position:relative;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.25),transparent 68%);display:grid;place-items:center}
 .hero-preview .stage::after{content:"";position:absolute;bottom:6%;width:60%;height:12px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(6px);z-index:0}
-.hero-preview .stage svg{width:82%;position:relative;z-index:1;animation:fl 3.6s ease-in-out infinite}
+.hero-preview .stage svg{width:100%;position:relative;z-index:1;animation:fl 3.6s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-8px)}}
 .hero-preview .edit-float{position:absolute;bottom:-6px;right:6px;width:42px;height:42px;border-radius:50%;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:.95rem;box-shadow:0 6px 20px rgba(204,255,0,.4);z-index:2;border:0;transition:.2s}
 .hero-preview .edit-float:hover{transform:scale(1.1)}
@@ -158,7 +158,7 @@ a{color:inherit;text-decoration:none}
 .profile-card:hover{background:rgba(255,255,255,.06);border-color:rgba(204,255,0,.3)}
 .profile-card .av{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
 .profile-card .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.profile-card .av svg{width:86%}
+.profile-card .av svg{width:100%}
 .profile-card .info{flex:1;min-width:0}
 .profile-card .info b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-card .info small{color:var(--mut);font-size:.75rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -172,7 +172,7 @@ a{color:inherit;text-decoration:none}
 .friend-row:hover{background:rgba(255,255,255,.04)}
 .friend-row .av{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
 .friend-row .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.friend-row .av svg{width:86%}
+.friend-row .av svg{width:100%}
 .friend-row .av .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:#5a5070}
 .friend-row .av .dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
 .friend-row .fi{flex:1;min-width:0}
@@ -206,9 +206,10 @@ a{color:inherit;text-decoration:none}
 .pick .ck{margin-left:auto;color:var(--mint);opacity:0}.pick.sel .ck{opacity:1}
 
 /* character editor */
-.ed-prev{width:180px;margin:0 auto 14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.22),transparent 70%);display:grid;place-items:center;position:relative}
-.ed-prev svg{width:90%}
-.ed-rand{position:absolute;right:-6px;bottom:-6px;width:36px;height:36px;border-radius:50%;background:var(--mint);color:#050507;border:0;display:grid;place-items:center;font-size:.9rem}
+.ed-prev{width:220px;margin:0 auto 14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.22),transparent 70%);display:grid;place-items:center;position:relative;perspective:1000px}
+.ed-prev .char-wrap{width:100%;height:100%;display:grid;place-items:center;transition:transform .1s ease-out;transform-style:preserve-3d}
+.ed-prev svg{width:90%;height:auto}
+.ed-rand{position:absolute;right:-6px;bottom:-6px;width:36px;height:36px;border-radius:50%;background:var(--mint);color:#050507;border:0;display:grid;place-items:center;font-size:.9rem;z-index:10}
 .opt-l{font-size:.8rem;color:var(--mut);margin:12px 0 7px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 .opt-l small{color:var(--mint)}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -256,18 +257,20 @@ a{color:inherit;text-decoration:none}
 
 .fab{display:none;position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--mint);color:#050507;border:0;z-index:905;box-shadow:0 8px 24px rgba(204,255,0,.4);font-size:1.3rem;align-items:center;justify-content:center}
 
-.rank-badge.bronze{background:#c97a3a;color:#000}
-.rank-badge.silver{background:#c0c0c0;color:#000}
-.rank-badge.gold{background:#ffd23f;color:#000}
-.rank-badge.platinum{background:#a6f0ff;color:#000}
-.rank-badge.diamond{background:#a678ff;color:#000}
-.rank-badge.legend{background:#ff3366;color:#fff}
+/* UPGRADED RANK BADGES */
+.rank-badge.bronze{background:linear-gradient(135deg,#cd7f32,#8b5a2b);color:#fff;box-shadow:0 0 10px rgba(205,127,50,.5)}
+.rank-badge.silver{background:linear-gradient(135deg,#e0e0e0,#a0a0a0);color:#000;box-shadow:0 0 10px rgba(192,192,192,.5)}
+.rank-badge.gold{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;box-shadow:0 0 10px rgba(255,215,0,.5)}
+.rank-badge.platinum{background:linear-gradient(135deg,#e5e4e2,#a6f0ff);color:#000;box-shadow:0 0 10px rgba(166,240,255,.5)}
+.rank-badge.diamond{background:linear-gradient(135deg,#b9f2ff,#a678ff);color:#000;box-shadow:0 0 10px rgba(166,120,255,.5)}
+.rank-badge.legend{background:linear-gradient(135deg,#ff3366,#ff8ba5);color:#fff;box-shadow:0 0 15px rgba(255,51,102,.8);animation:pulseGlow 2s infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 10px rgba(255,51,102,.6)}50%{box-shadow:0 0 20px rgba(255,51,102,1)}}
 
 /* FRIEND PROFILE MODAL */
 #friend-profile-m .md{max-width:520px}
 .fp-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .fp-header .av{width:80px;height:80px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative;flex-shrink:0}
-.fp-header .av svg{width:86%}
+.fp-header .av svg{width:100%}
 .fp-header .info h3{font-family:var(--fh);font-size:1.2rem;margin-bottom:2px}
 .fp-header .info small{color:var(--mut);font-size:.8rem}
 .fp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
@@ -279,9 +282,23 @@ a{color:inherit;text-decoration:none}
 .fp-collection{display:flex;flex-wrap:wrap;gap:8px}
 .fp-coll-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.8rem}
 .fp-coll-item i{color:var(--mint)}
-.fp-char-display{width:120px;margin:0 auto 10px}
+.fp-char-display{width:150px;margin:0 auto 10px}
 .fp-char-display svg{width:100%}
 .fp-msg-btn{width:100%;margin-top:8px}
+
+/* GAME PREVIEW MODAL */
+#game-preview-m .md{max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.gp-video{width:100%;height:240px;background:linear-gradient(45deg,#1a1a2e,#16213e);position:relative;display:grid;place-items:center;overflow:hidden}
+.gp-video iframe{width:100%;height:100%;border:0}
+.gp-video .placeholder{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mut);font-size:.9rem}
+.gp-video .placeholder i{font-size:3rem;color:rgba(255,255,255,.2)}
+.gp-body{padding:24px}
+.gp-body h3{font-family:var(--fh);font-size:1.3rem;margin-bottom:6px}
+.gp-body p{color:var(--mut);font-size:.9rem;line-height:1.5;margin-bottom:16px}
+.gp-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.gp-meta span{background:rgba(255,255,255,.06);padding:6px 12px;border-radius:8px;font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.gp-actions{display:flex;gap:10px}
+.gp-actions .btn{flex:1}
 
 /* MOBILE SIDEBAR MENU */
 .sbd,.msb{display:none}
@@ -355,7 +372,7 @@ a{color:inherit;text-decoration:none}
   .msb-prof{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:16px}
   .msb-prof .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
   .msb-prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-  .msb-prof .av svg{width:86%}
+  .msb-prof .av svg{width:100%}
   .msb-prof .av .rank-badge{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.5rem;border:2px solid var(--bg);position:absolute;left:-3px;top:-3px}
   .msb-prof .info{flex:1;min-width:0}
   .msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -496,6 +513,11 @@ a{color:inherit;text-decoration:none}
     </div>
 
     <div class="side-section">
+      <h3>Discover Players <button class="btn" id="refresh-discover" style="padding:4px 8px;font-size:.65rem;border-radius:6px;background:rgba(255,255,255,.06)"><i class="fa-solid fa-rotate-right"></i></button></h3>
+      <div id="discover" class="list"><div class="empty" style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">Looking for players...</div></div>
+    </div>
+
+    <div class="side-section">
       <h3>Friends online <span class="pill" id="f-count">0</span></h3>
       <div id="friends" class="list"><div class="empty" style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No friends yet.</div></div>
     </div>
@@ -586,11 +608,17 @@ a{color:inherit;text-decoration:none}
 </div></div>
 
 <div class="mb" id="ed-m"><div class="md">
-  <h3>Your character</h3><p>This is how friends see you in lobbies and chat.</p>
-  <div class="ed-prev" id="ed-prev"></div>
-  <div class="opt-l">Color <small id="ed-colorname">Lime</small></div><div class="opts" id="ed-color"></div>
-  <div class="opt-l">Face <small id="ed-facename">Dots</small></div><div class="opts" id="ed-face"></div>
-  <div class="opt-l">Hat <small id="ed-hatname">None</small></div><div class="opts" id="ed-hat"></div>
+  <h3>Your character</h3><p>This is how friends see you in lobbies and chat. Drag to rotate.</p>
+  <div class="ed-prev" id="ed-prev-container">
+    <div class="char-wrap" id="ed-prev">
+      <!-- Character SVG injected here -->
+    </div>
+    <button class="ed-rand" id="ed-rand" title="Randomize"><i class="fa-solid fa-shuffle"></i></button>
+  </div>
+  <div class="opt-l">Skin <small id="ed-skinname">Light</small></div><div class="opts" id="ed-skin"></div>
+  <div class="opt-l">Hair Style <small id="ed-hairname">Short</small></div><div class="opts" id="ed-hair"></div>
+  <div class="opt-l">Hair Color <small id="ed-haircolorname">Black</small></div><div class="opts" id="ed-haircolor"></div>
+  <div class="opt-l">Outfit <small id="ed-shirtname">Mint</small></div><div class="opts" id="ed-shirt"></div>
   <div class="opt-l">Accessory <small id="ed-accname">None</small></div><div class="opts" id="ed-acc"></div>
   <div class="acts"><button class="btn gho" id="ed-x">Cancel</button><button class="btn pri" id="ed-ok">Save character</button></div>
 </div></div>
@@ -616,6 +644,22 @@ a{color:inherit;text-decoration:none}
   </div>
   <button class="btn pri fp-msg-btn" id="fp-msg-btn"><i class="fa-solid fa-comment"></i> Message</button>
   <div class="acts"><button class="btn gho" id="fp-close">Close</button></div>
+</div></div>
+
+<!-- GAME PREVIEW MODAL -->
+<div class="mb" id="game-preview-m"><div class="md">
+  <div class="gp-video" id="gp-video">
+    <!-- Video placeholder or iframe injected here -->
+  </div>
+  <div class="gp-body">
+    <h3 id="gp-title">Game Title</h3>
+    <p id="gp-desc">Game description goes here.</p>
+    <div class="gp-meta" id="gp-meta"></div>
+    <div class="gp-actions">
+      <button class="btn gho" id="gp-close">Close</button>
+      <button class="btn pri" id="gp-play">Play / Invite</button>
+    </div>
+  </div>
 </div></div>
 
 <div class="drawer" id="drawer">
@@ -677,6 +721,8 @@ let friendUnsub = null, reqUnsub = null, invUnsub = null, notifUnsub = null;
 let notifications = [];
 let replyTo = null; // { id, text, senderName }
 let pendingImageFile = null;
+let discoverUnsub = null;
+let allUsers = [];
 
 /* ---------- RANKS ---------- */
 const RANKS = [
@@ -706,58 +752,131 @@ function nextRankOf(xp){
 /* ---------- GAMES ---------- */
 const GAMES = [
   { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html',
-    desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.' },
+    desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.',
+    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
   { id:'war', own:true, name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:2, max:8, time:'3 min', isNew:true, href:'games/war.html',
-    desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.' },
+    desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.',
+    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
   { id:'deadsignal', name:'Dead Signal', icon:'fa-skull', c:'#a678ff', min:2, max:4, time:'Voice', isNew:true, href:'games/deadsignal.html',
-    desc:'Survive the night in a dark facility. Voice only carries to teammates close by.' },
+    desc:'Survive the night in a dark facility. Voice only carries to teammates close by.',
+    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
   { id:'bluff', name:'Bluff Club', icon:'fa-masks-theater', c:'#2bd67b', min:2, max:6, time:'3 min', isNew:true, href:'games/bluff.html',
-    desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.' },
-  { id:'tictactoe', name:'Tic-Tac-Toe', icon:'fa-hashtag', c:'#00d4ff', min:2, max:2, time:'1 min', href:'games/tictactoe.html', desc:'The classic duel. Fast, tense and surprisingly personal.' },
-  { id:'snake', name:'Neon Snake', icon:'fa-worm', c:'#2bd67b', min:1, max:1, time:'Solo', href:'games/snake.html', desc:'Eat, grow, and do not touch yourself.' },
-  { id:'race', name:'Street Race', icon:'fa-flag-checkered', c:'#14d9c5', min:2, max:6, time:'Soon', soon:true, desc:'Lekki to Ikeja. Pick a danfo, keke or sports car and outrun the traffic.' },
-  { id:'ludo', name:'Ludo Classic', icon:'fa-chess-board', c:'#8b8b93', min:2, max:4, time:'Soon', soon:true, desc:'Dice, tokens and betrayal. Opening soon.' }
+    desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.',
+    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'tictactoe', name:'Tic-Tac-Toe', icon:'fa-hashtag', c:'#00d4ff', min:2, max:2, time:'1 min', href:'games/tictactoe.html', desc:'The classic duel. Fast, tense and surprisingly personal.', videoUrl:'' },
+  { id:'snake', name:'Neon Snake', icon:'fa-worm', c:'#2bd67b', min:1, max:1, time:'Solo', href:'games/snake.html', desc:'Eat, grow, and do not touch yourself.', videoUrl:'' },
+  { id:'race', name:'Street Race', icon:'fa-flag-checkered', c:'#14d9c5', min:2, max:6, time:'Soon', soon:true, desc:'Lekki to Ikeja. Pick a danfo, keke or sports car and outrun the traffic.', videoUrl:'' },
+  { id:'ludo', name:'Ludo Classic', icon:'fa-chess-board', c:'#8b8b93', min:2, max:4, time:'Soon', soon:true, desc:'Dice, tokens and betrayal. Opening soon.', videoUrl:'' }
 ];
 
-/* ---------- CHARACTER ---------- */
-const COLORS = ['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67b','#ff8fab','#14d9c5','#ff6b35','#ffd23f','#4361ee','#c77dff','#f72585','#9bf06b','#b5b5c3','#f2f2f2'];
-const COLOR_NAMES = ['Lime','Strawberry','Sky','Violet','Amber','Green','Pink','Teal','Orange','Gold','Royal','Lavender','Fuchsia','Mint','Slate','White'];
-const FACES = ['Dots','Visor','Grumpy','Dizzy','Sleepy','Happy','Cool','Wink'];
-const HATS = ['None','Horns','Antenna','Crown','Cap','Beanie','Top'];
-const ACCS = ['None','Glasses','Mask','Headphones','Scarf'];
-function charSvg(c){
-  c = c || {};
-  const col = c.color || '#ccff00', f = c.face|0, h = c.hat|0, a = c.acc|0;
-  const eyes = [
-    '<circle cx="40" cy="46" r="5.5" fill="#050507"/><circle cx="62" cy="46" r="5.5" fill="#050507"/>',
-    '<rect x="30" y="38" width="42" height="15" rx="7.5" fill="#050507"/><rect x="36" y="42" width="12" height="4" rx="2" fill="#fff" opacity=".7"/>',
-    '<path d="M32 40l16 6-16 4zM70 40l-16 6 16 4z" fill="#050507"/>',
-    '<path d="M34 41l10 10m0-10L34 51M57 41l10 10m0-10L57 51" stroke="#050507" stroke-width="4" stroke-linecap="round"/>',
-    '<path d="M34 46q6-8 12 0" stroke="#050507" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M57 46q6-8 12 0" stroke="#050507" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    '<path d="M34 48q6-10 12 0" stroke="#050507" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M57 48q6-10 12 0" stroke="#050507" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    '<rect x="32" y="40" width="36" height="11" rx="5" fill="#050507"/><circle cx="42" cy="45" r="2" fill="#fff"/><circle cx="60" cy="45" r="2" fill="#fff"/>',
-    '<path d="M34 44q6 6 12 0" stroke="#050507" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="62" cy="46" r="5" fill="#050507"/>'
-  ][f] || '';
-  const hat = ['',
-    '<path d="M28 28l-6-16 16 10zM74 28l6-16-16 10z" fill="#ff3366"/>',
-    '<path d="M51 22V8" stroke="#fff3e6" stroke-width="3"/><circle cx="51" cy="7" r="4.5" fill="#ff3366"/>',
-    '<path d="M32 26l-4-16 12 8 11-12 11 12 12-8-4 16z" fill="#ffd23f"/>',
-    '<path d="M26 28a25 22 0 0 1 50 0z" fill="#1d3a8a"/><path d="M60 28h24a14 6 0 0 0-14-5z" fill="#162c6b"/>',
-    '<path d="M26 30q24-16 48 0l-2-6q-22-14-44 0z" fill="#ff6b35"/>',
-    '<rect x="28" y="6" width="44" height="22" rx="4" fill="#2b2b3a"/><rect x="24" y="22" width="52" height="6" rx="3" fill="#1a1a26"/>'
-  ][h] || '';
-  const acc = ['',
-    '<rect x="28" y="42" width="18" height="12" rx="3" fill="#050507" opacity=".85"/><rect x="54" y="42" width="18" height="12" rx="3" fill="#050507" opacity=".85"/><rect x="46" y="46" width="8" height="2" fill="#050507"/>',
-    '<rect x="28" y="50" width="44" height="14" rx="4" fill="#050507" opacity=".9"/><rect x="34" y="52" width="32" height="2" fill="#8b8b93"/>',
-    '<path d="M26 46a25 6 0 0 1 48 0" stroke="#050507" stroke-width="4" fill="none"/><rect x="22" y="42" width="10" height="16" rx="3" fill="#050507"/><rect x="68" y="42" width="10" height="16" rx="3" fill="#050507"/>',
-    '<path d="M28 58q22 6 44 0l2 8q-24 8-48 0z" fill="#ff3366"/>'
-  ][a] || '';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 92V50a31 31 0 0 1 62 0v42l-10.3-8-10.3 8-10.4-8-10.3 8-10.4-8z" fill="${col}"/><path d="M26 50a25 25 0 0 1 14-22" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>${eyes}${hat}${acc}</svg>`;
+/* ---------- HUMAN CHARACTER SYSTEM ---------- */
+const SKIN_TONES = ['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
+const SKIN_NAMES = ['Light','Fair','Tan','Brown','Dark','Deep'];
+const HAIR_STYLES = ['Short','Long','Curly','Bun','Spiky','Bald'];
+const HAIR_COLORS = ['#2B2B3A','#5C3A21','#D4AF37','#A0522D','#E8A76A','#FF3366','#00D4FF'];
+const HAIR_COLOR_NAMES = ['Black','Brown','Blonde','Auburn','Ginger','Pink','Blue'];
+const OUTFIT_COLORS = ['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67b','#ff8fab','#14d9c5','#ff6b35','#ffd23f','#4361ee','#c77dff'];
+const OUTFIT_NAMES = ['Lime','Strawberry','Sky','Violet','Amber','Green','Pink','Teal','Orange','Gold','Royal','Lavender'];
+const ACCS = ['None','Glasses','Hat','Headphones','Crown'];
+
+// Fallback generator to ensure unique characters if data is missing
+function getChar(c) {
+  if (!c) c = {};
+  return {
+    skin: c.skin || SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)],
+    hair: c.hair !== undefined ? c.hair : Math.floor(Math.random()*HAIR_STYLES.length),
+    hairColor: c.hairColor || HAIR_COLORS[Math.floor(Math.random()*HAIR_COLORS.length)],
+    shirt: c.shirt || OUTFIT_COLORS[Math.floor(Math.random()*OUTFIT_COLORS.length)],
+    acc: c.acc !== undefined ? c.acc : Math.floor(Math.random()*ACCS.length)
+  };
 }
+
+function humanSvg(c){
+  c = getChar(c);
+  const skin = c.skin;
+  const hair = c.hair;
+  const hairColor = c.hairColor;
+  const shirt = c.shirt;
+  const acc = c.acc;
+
+  // Full Body Base: Head, Neck, Torso, Arms, Legs
+  let svg = `
+    <svg viewBox="0 0 100 160" aria-hidden="true" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
+      <!-- Legs & Shoes -->
+      <rect x="35" y="110" width="12" height="35" rx="4" fill="${skin}"/>
+      <rect x="53" y="110" width="12" height="35" rx="4" fill="${skin}"/>
+      <rect x="30" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
+      <rect x="52" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
+
+      <!-- Torso / Shirt -->
+      <rect x="30" y="65" width="40" height="50" rx="10" fill="${shirt}"/>
+      
+      <!-- Arms & Hands -->
+      <rect x="18" y="70" width="12" height="40" rx="6" fill="${skin}"/>
+      <rect x="70" y="70" width="12" height="40" rx="6" fill="${skin}"/>
+      <circle cx="24" cy="112" r="7" fill="${skin}"/>
+      <circle cx="76" cy="112" r="7" fill="${skin}"/>
+      
+      <!-- Neck -->
+      <rect x="42" y="55" width="16" height="15" rx="4" fill="${skin}"/>
+      
+      <!-- Head -->
+      <circle cx="50" cy="40" r="26" fill="${skin}"/>
+      
+      <!-- Eyes -->
+      <circle cx="40" cy="38" r="3.5" fill="#050507"/>
+      <circle cx="60" cy="38" r="3.5" fill="#050507"/>
+      <circle cx="41" cy="37" r="1" fill="#fff"/>
+      <circle cx="61" cy="37" r="1" fill="#fff"/>
+      
+      <!-- Mouth -->
+      <path d="M45 50 Q50 54 55 50" stroke="#050507" stroke-width="2" fill="none" stroke-linecap="round"/>
+  `;
+
+  // Hair Styles
+  if (hair === 0) { // Short
+    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  } else if (hair === 1) { // Long
+    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
+            <path d="M24 40 Q24 80 32 90 L38 90 Q30 70 30 40 Z" fill="${hairColor}"/>
+            <path d="M76 40 Q76 80 68 90 L62 90 Q70 70 70 40 Z" fill="${hairColor}"/>`;
+  } else if (hair === 2) { // Curly
+    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
+            <circle cx="28" cy="25" r="8" fill="${hairColor}"/><circle cx="40" cy="12" r="10" fill="${hairColor}"/>
+            <circle cx="60" cy="12" r="10" fill="${hairColor}"/><circle cx="72" cy="25" r="8" fill="${hairColor}"/>`;
+  } else if (hair === 3) { // Bun
+    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
+            <circle cx="50" cy="5" r="12" fill="${hairColor}"/>`;
+  } else if (hair === 4) { // Spiky
+    svg += `<path d="M24 40 L26 15 L36 25 L40 10 L50 22 L60 10 L64 25 L74 15 L76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  } else if (hair === 5) { // Bald
+    // No hair
+  }
+
+  // Accessories
+  if (acc === 1) { // Glasses
+    svg += `<rect x="28" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/>
+            <rect x="54" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/>
+            <line x1="46" y1="38" x2="54" y2="38" stroke="#050507" stroke-width="2"/>`;
+  } else if (acc === 2) { // Hat
+    svg += `<rect x="22" y="14" width="56" height="10" rx="3" fill="#ff3366"/>
+            <rect x="32" y="2" width="36" height="15" rx="5" fill="#ff3366"/>`;
+  } else if (acc === 3) { // Headphones
+    svg += `<path d="M18 40 A32 32 0 0 1 82 40" stroke="#050507" stroke-width="4" fill="none"/>
+            <rect x="12" y="35" width="12" height="20" rx="4" fill="#050507"/>
+            <rect x="76" y="35" width="12" height="20" rx="4" fill="#050507"/>`;
+  } else if (acc === 4) { // Crown
+    svg += `<path d="M30 15 L35 0 L42 10 L50 -5 L58 10 L65 0 L70 15 Z" fill="#ffd23f"/>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
 function avatar(u, dot){
   u = u || {};
   const rank = rankFor(u.xp);
-  const inner = u.character ? charSvg(u.character) : u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : `<span style="font-family:var(--fh);font-weight:800;color:var(--mint)">${esc((u.displayName||u.email||'U')[0].toUpperCase())}</span>`;
+  const inner = humanSvg(u.character);
   const badge = `<i class="rank-badge ${rank.id}"><i class="fa-solid ${rank.icon}"></i></i>`;
   return `${inner}${badge}${dot===undefined?'':`<i class="dot ${dot?'on':''}"></i>`}`;
 }
@@ -919,7 +1038,7 @@ $('m-copy').onclick = async () => {
   catch(e){ toast(id); }
 };
 
-/* ---------- games grid ---------- */
+/* ---------- games grid + preview ---------- */
 $('games').innerHTML = GAMES.map(g => `
   <button class="tick ${g.soon?'soon':''}" style="--c:${g.c}" data-g="${g.id}" ${g.soon?'disabled':''}>
     ${g.isNew?'<span class="new">NEW</span>':''}
@@ -927,12 +1046,109 @@ $('games').innerHTML = GAMES.map(g => `
     <div class="bd"><h3>${g.name}</h3><p>${g.desc}</p>
      <div class="meta"><span><i class="fa-solid fa-user-group"></i> ${g.min===g.max?g.min:g.min+'–'+g.max} · ${g.time}</span><span class="go">${g.soon?'Soon':g.max===1?'Play':'Invite'}</span></div></div>
   </button>`).join('');
+
+let selectedGameForPreview = null;
 $('games').addEventListener('click', e => {
   const b = e.target.closest('.tick'); if (!b) return;
   const g = GAMES.find(x => x.id === b.dataset.g);
-  if (g.max === 1) location.href = g.href; else openInvite(g);
+  if (!g) return;
+  
+  if (g.max === 1) { location.href = g.href; return; }
+
+  // Open Game Preview Modal
+  selectedGameForPreview = g;
+  $('gp-title').textContent = g.name;
+  $('gp-desc').textContent = g.desc;
+  
+  // Build video placeholder or iframe
+  const videoBox = $('gp-video');
+  if (g.videoUrl) {
+    videoBox.innerHTML = `<iframe src="${g.videoUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+  } else {
+    videoBox.innerHTML = `<div class="placeholder"><i class="fa-solid fa-film"></i><span>No preview available</span></div>`;
+  }
+
+  $('gp-meta').innerHTML = `
+    <span><i class="fa-solid fa-user-group"></i> ${g.min}–${g.max} players</span>
+    <span><i class="fa-solid fa-clock"></i> ${g.time}</span>
+    <span><i class="fa-solid fa-gamepad"></i> ${g.id}</span>
+  `;
+  
+  $('gp-play').textContent = g.max === 1 ? 'Play Solo' : 'Invite Friends';
+  open('game-preview-m');
 });
+
+$('gp-close').onclick = () => close('game-preview-m');
+$('game-preview-m').addEventListener('click', e => { if (e.target.id === 'game-preview-m') close('game-preview-m'); });
+$('gp-play').onclick = () => {
+  close('game-preview-m');
+  if (selectedGameForPreview) {
+    if (selectedGameForPreview.max === 1) {
+      location.href = selectedGameForPreview.href;
+    } else {
+      openInvite(selectedGameForPreview);
+    }
+  }
+};
+
 const lobbyUrl = (gid, mid) => { const g = GAMES.find(x => x.id === gid); return (g && g.own ? g.href : 'games/lobby.html') + '?match=' + mid; };
+
+/* ---------- discover players ---------- */
+function renderDiscover(){
+  const box = $('discover');
+  const candidates = allUsers.filter(u => u.uid !== me.uid && !friends.some(f => f.uid === u.uid));
+  
+  if (!candidates.length) {
+    box.innerHTML = '<div style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No other players online right now.</div>';
+    return;
+  }
+
+  // Pick 3 random users
+  const picks = candidates.sort(() => 0.5 - Math.random()).slice(0, 3);
+  
+  box.innerHTML = '';
+  picks.forEach(u => {
+    const el = document.createElement('div');
+    el.className = 'friend-row';
+    el.innerHTML = `
+      <div class="av">${avatar(u, isOn(u))}</div>
+      <div class="fi"><b>${esc(fname(u))}</b><small>${rankFor(u.xp).name}</small></div>
+      <button class="btn pri" style="padding:5px 10px;font-size:.72rem;border-radius:8px" data-add="${u.uid}">Add</button>
+    `;
+    el.querySelector('[data-add]').onclick = async (e) => {
+      e.stopPropagation();
+      try {
+        await addDoc(collection(db,'friendships'), {
+          sender: me.uid, receiver: u.uid, participants: [me.uid, u.uid], status: 'pending',
+          profileCache: { [me.uid]: { displayName: meData?.displayName || me.email, character: meData?.character || null, xp: meData?.xp || 0 } },
+          createdAt: serverTimestamp()
+        });
+        toast('Request sent to ' + fname(u));
+        renderDiscover(); // refresh to remove them
+      } catch(err) {
+        toast('Could not send request', true);
+      }
+    };
+    box.appendChild(el);
+  });
+}
+
+$('refresh-discover').onclick = () => {
+  renderDiscover();
+  toast('Refreshed player list');
+};
+
+function startDiscoverListener(){
+  if (discoverUnsub) discoverUnsub();
+  const q = query(collection(db, 'users'), limit(50)); // fetch a pool
+  discoverUnsub = onSnapshot(q, snap => {
+    allUsers = [];
+    snap.forEach(d => {
+      if (d.id !== me.uid) allUsers.push({ uid: d.id, ...d.data() });
+    });
+    renderDiscover();
+  });
+}
 
 /* ---------- recently played ---------- */
 function renderPlayed(){
@@ -966,7 +1182,7 @@ function updateHero(d){
   $('stat-wins').textContent = d.wins || 0;
   $('stat-games').textContent = d.gamesPlayed || 0;
   $('stat-xp').textContent = (d.xp||0).toLocaleString();
-  $('hero-char').innerHTML = charSvg(d.character);
+  $('hero-char').innerHTML = humanSvg(d.character);
   $('my-av').innerHTML = avatar(d, true);
   $('my-name').textContent = d.displayName || 'Player';
   $('my-rank').textContent = `${rank.name} · ${(d.xp||0).toLocaleString()} XP`;
@@ -982,14 +1198,17 @@ onAuthStateChanged(auth, async user => {
   me = user;
   const name = user.displayName || user.email.split('@')[0];
   const ref = doc(db, 'users', user.uid), snap = await getDoc(ref);
+  
   if (!snap.exists()) {
+    const defaultChar = getChar();
     await setDoc(ref, { uid:user.uid, zonoId: await uniqueId(), email:user.email, displayName:name, photoURL:user.photoURL||'',
-      wins:0, losses:0, draws:0, gamesPlayed:0, xp:0, character:{color:COLORS[0],face:0,hat:0,acc:0}, online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp() });
+      wins:0, losses:0, draws:0, gamesPlayed:0, xp:0, character: defaultChar, online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp() });
+    setTimeout(() => toast('Welcome to Zono! Complete your profile and start playing.'), 1500);
   } else {
     const d = snap.data(), patch = { online:true, lastSeen:serverTimestamp() };
     if (!d.zonoId) patch.zonoId = await uniqueId();
-    if (!d.character) patch.character = {color:COLORS[0],face:0,hat:0,acc:0};
-    else if (d.character.acc === undefined) patch.character = { ...d.character, acc:0 };
+    if (!d.character) patch.character = getChar();
+    else if (d.character.skin === undefined) patch.character = getChar(d.character);
     await updateDoc(ref, patch);
   }
   onSnapshot(ref, s => {
@@ -1002,6 +1221,7 @@ onAuthStateChanged(auth, async user => {
 
   friendsListener(); requestsListener(); invitesListener();
   startNotifListener();
+  startDiscoverListener();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
   $('app').classList.add('ready');
@@ -1040,6 +1260,7 @@ function friendsListener(){
       el.addEventListener('click', () => openFriendProfile(f));
       box.appendChild(el);
     });
+    renderDiscover(); // Refresh discover list to exclude new friends
   };
   friendUnsub = onSnapshot(q, snap => { latestSnap = snap; render(snap).catch(err => console.error(err)); },
     err => { console.error(err); });
@@ -1174,30 +1395,42 @@ function invitesListener(){
   }, err => console.error(err));
 }
 
-/* ---------- character editor ---------- */
+/* ---------- character editor with 3D rotation ---------- */
 function drawEditor(){
-  $('ed-prev').innerHTML = charSvg(draft) + '<button class="ed-rand" id="ed-rand" title="Randomize"><i class="fa-solid fa-shuffle"></i></button>';
-  $('ed-rand').onclick = randomizeChar;
-  $('ed-color').innerHTML = COLORS.map((c,i) => `<button class="sw ${draft.color===c?'on':''}" style="background:${c}" data-k="color" data-v="${c}" aria-label="${COLOR_NAMES[i]}" type="button"></button>`).join('');
-  $('ed-face').innerHTML = FACES.map((n,i) => `<button class="ch ${draft.face===i?'on':''}" data-k="face" data-v="${i}" type="button">${n}</button>`).join('');
-  $('ed-hat').innerHTML = HATS.map((n,i) => `<button class="ch ${draft.hat===i?'on':''}" data-k="hat" data-v="${i}" type="button">${n}</button>`).join('');
+  const container = $('ed-prev');
+  container.innerHTML = humanSvg(draft);
+  
+  // Add 3D rotation on mouse move
+  const parent = $('ed-prev-container');
+  parent.onmousemove = (e) => {
+    const rect = parent.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const centerX = rect.width / 2;
+    const rotateY = ((x - centerX) / centerX) * 30; // Rotate between -30 and 30 degrees
+    container.style.transform = `rotateY(${rotateY}deg)`;
+  };
+  parent.onmouseleave = () => {
+    container.style.transform = `rotateY(0deg)`;
+  };
+
+  $('ed-skin').innerHTML = SKIN_TONES.map((c,i) => `<button class="sw ${draft.skin===c?'on':''}" style="background:${c}" data-k="skin" data-v="${c}" aria-label="${SKIN_NAMES[i]}" type="button"></button>`).join('');
+  $('ed-hair').innerHTML = HAIR_STYLES.map((n,i) => `<button class="ch ${draft.hair===i?'on':''}" data-k="hair" data-v="${i}" type="button">${n}</button>`).join('');
+  $('ed-haircolor').innerHTML = HAIR_COLORS.map((c,i) => `<button class="sw ${draft.hairColor===c?'on':''}" style="background:${c}" data-k="hairColor" data-v="${c}" aria-label="${HAIR_COLOR_NAMES[i]}" type="button"></button>`).join('');
+  $('ed-shirt').innerHTML = OUTFIT_COLORS.map((c,i) => `<button class="sw ${draft.shirt===c?'on':''}" style="background:${c}" data-k="shirt" data-v="${c}" aria-label="${OUTFIT_NAMES[i]}" type="button"></button>`).join('');
   $('ed-acc').innerHTML = ACCS.map((n,i) => `<button class="ch ${draft.acc===i?'on':''}" data-k="acc" data-v="${i}" type="button">${n}</button>`).join('');
-  $('ed-colorname').textContent = COLOR_NAMES[Math.max(0, COLORS.indexOf(draft.color))] || 'Custom';
-  $('ed-facename').textContent = FACES[draft.face] || '—';
-  $('ed-hatname').textContent = HATS[draft.hat] || '—';
+  
+  $('ed-skinname').textContent = SKIN_NAMES[Math.max(0, SKIN_TONES.indexOf(draft.skin))] || 'Custom';
+  $('ed-hairname').textContent = HAIR_STYLES[draft.hair] || '—';
+  $('ed-haircolorname').textContent = HAIR_COLOR_NAMES[Math.max(0, HAIR_COLORS.indexOf(draft.hairColor))] || 'Custom';
+  $('ed-shirtname').textContent = OUTFIT_NAMES[Math.max(0, OUTFIT_COLORS.indexOf(draft.shirt))] || 'Custom';
   $('ed-accname').textContent = ACCS[draft.acc] || '—';
 }
 function randomizeChar(){
-  draft = {
-    color: COLORS[Math.floor(Math.random()*COLORS.length)],
-    face: Math.floor(Math.random()*FACES.length),
-    hat: Math.floor(Math.random()*HATS.length),
-    acc: Math.floor(Math.random()*ACCS.length)
-  };
+  draft = getChar();
   drawEditor();
 }
 function openEditor(){
-  draft = { color:COLORS[0], face:0, hat:0, acc:0, ...(meData?.character||{}) };
+  draft = getChar(meData?.character);
   drawEditor();
   open('ed-m');
 }
@@ -1208,7 +1441,7 @@ $('profile-edit').onclick = (e) => { e.stopPropagation(); openEditor(); };
 $('ed-m').addEventListener('click', e => {
   if (e.target.id === 'ed-m') return close('ed-m');
   const b = e.target.closest('[data-k]'); if (!b) return;
-  draft[b.dataset.k] = b.dataset.k === 'color' ? b.dataset.v : +b.dataset.v;
+  draft[b.dataset.k] = b.dataset.k === 'skin' || b.dataset.k === 'hairColor' || b.dataset.k === 'shirt' ? b.dataset.v : +b.dataset.v;
   drawEditor();
 });
 $('ed-x').onclick = () => close('ed-m');
@@ -1228,7 +1461,7 @@ async function openFriendProfile(f){
   $('fp-av').innerHTML = avatar(f);
   $('fp-name').textContent = fname(f);
   $('fp-rank').textContent = `${rank.name} · ${(f.xp||0).toLocaleString()} XP`;
-  $('fp-char').innerHTML = charSvg(f.character);
+  $('fp-char').innerHTML = humanSvg(f.character);
   $('fp-wins').textContent = f.wins || 0;
   $('fp-games').textContent = f.gamesPlayed || 0;
   $('fp-xp').textContent = (f.xp||0).toLocaleString();

@@ -80,11 +80,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .obj .dot { width: 12px; height: 12px; border-radius: 50%; background: #555; border: 2px solid #888; }
 .obj.red .dot { background: var(--red); border-color: var(--red); }
 .obj.blue .dot { background: var(--blue); border-color: var(--blue); }
+
+/* Debug Box */
+#debug { position: fixed; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: #ff3333; font-family: monospace; font-size: 12px; padding: 10px; z-index: 100; pointer-events: none; display: none; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="vignette"></div><div id="grain"></div>
+<div id="debug"></div>
 
 <div id="hud" class="hide">
   <div id="compass">N 000°</div>
@@ -98,7 +102,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
   <div id="bottom-right">
     <div class="hud-row">
-      <!-- SVG Heart Icon -->
       <div class="hud-icon">
         <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
@@ -109,7 +112,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
       <div id="hud-percent">100%</div>
     </div>
     <div class="hud-row" style="margin-top:10px">
-      <!-- SVG Gun Icon -->
       <div class="hud-icon">
         <svg viewBox="0 0 24 24"><path d="M19 10h-2V7h2v3zm-2-5H7v2h10V5zm-8 9H3v2h6v-2zm4-5H9v2h4V9zm-2 5H5v2h6v-2zm6-2v2h4v-2h-4zm0-6h-2v2h2V6z"/></svg>
       </div>
@@ -178,7 +180,7 @@ let camYaw=0,camPitch=.1,shake=0,lastSend=0,sliding=false,sprinting=false,lastRy
 const mp={x:0,z:0,ry:0},keys={};let jx=0,jy=0;
 
 let grenades=[];
-let smokeGrenades=[]; // New Smoke Grenades array
+let smokeGrenades=[];
 let objState={A:'neutral', B:'neutral', C:'neutral'};
 let teamScores={red:0, blue:0};
 let lastObjectiveTick=0;
@@ -198,14 +200,13 @@ ren.shadowMap.enabled=true;
 ren.shadowMap.type=T.PCFSoftShadowMap;
 
 const scene=new T.Scene();
-scene.background=new T.Color(0x87CEEB); // Fallback sky
+scene.background=new T.Color(0x87CEEB);
 scene.fog=new T.FogExp2(0x8c959e,.008);
 
 const cam=new T.PerspectiveCamera(75,1,.1,500);
 const rc=new T.Raycaster();
 let composer=null;
 
-// Post-processing (Bloom + Color Grade)
 if(T.EffectComposer){
   composer=new T.EffectComposer(ren);
   composer.addPass(new T.RenderPass(scene,cam));
@@ -233,15 +234,11 @@ if(T.EffectComposer){
 /* ---------- REAL BACKGROUND (HDR) ---------- */
 const pmremGenerator = new T.PMREMGenerator(ren);
 pmremGenerator.compileEquirectangularShader();
-
 new T.TextureLoader().load('https://threejs.org/examples/textures/2294472375_24a3b8ef46_o.jpg', (texture) => {
   texture.mapping = T.EquirectangularReflectionMapping;
   texture.encoding = T.sRGBEncoding;
-  
   scene.background = texture;
   scene.environment = pmremGenerator.fromEquirectangular(texture).texture;
-}, undefined, (err) => {
-  console.warn("Could not load HDR background, using fallback.");
 });
 
 /* ---------- Textures & Materials ---------- */
@@ -467,10 +464,18 @@ function swap(k) {
 let tmpl=null;const anims={};
 const ld=u=>new Promise(r=>new T.GLTFLoader().load(u,r,undefined,()=>r(null)));
 async function loadModels(){
- const[c,i]=await Promise.all([ld(MODEL_FILES.character),ld(MODEL_FILES.character2)]);
- const base=c||i;
- if(base){tmpl=base.scene;tmpl.traverse(o=>{if(o.isMesh)o.castShadow=true})}
- await Promise.all(['idle','walk','run','slide'].map(async k=>{const g=k==='idle'?i:await ld(MODEL_FILES[k]);if(g&&g.animations[0])anims[k]=g.animations[0]}));
+  const dbg = $('debug');
+  
+  const[c,i]=await Promise.all([ld(MODEL_FILES.character),ld(MODEL_FILES.character2)]);
+  const base=c||i;
+  if(base){
+    tmpl=base.scene;
+    tmpl.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  } else {
+    dbg.style.display = 'block';
+    dbg.innerHTML += "ERROR: Soldier.glb NOT FOUND<br>";
+  }
+  await Promise.all(['idle','walk','run','slide'].map(async k=>{const g=k==='idle'?i:await ld(MODEL_FILES[k]);if(g&&g.animations[0])anims[k]=g.animations[0]}));
 }
 
 function buildHuman(hex,seed){
@@ -609,7 +614,7 @@ function updateGrenades(dt) {
       if (s.time > 2) {
         s.active = true;
         s.time = 0;
-        scene.remove(s.mesh); // Hide the grenade mesh
+        scene.remove(s.mesh);
         s.smokeParticles = [];
         for(let j=0; j<30; j++) {
           const sm = new T.Mesh(new T.SphereGeometry(1, 8, 8), smokeMat.clone());
@@ -927,7 +932,30 @@ function step(dt,now){
   const aiming=ads||now-lastShot<700,target=aiming?Math.atan2(fx,fz):lastRy;let d=Math.atan2(Math.sin(target-mp.ry),Math.cos(target-mp.ry));mp.ry+=d*Math.min(1,dt*12);
   vmMove=moved;meP.mesh.position.set(mp.x,0,mp.z);meP.mesh.rotation.y=mp.ry;
   
-  meP.mesh.visible = tmpl ? !fpv : true;
+  // MAKE SURE PLAYER IS ALWAYS VISIBLE IN 3RD PERSON
+  meP.mesh.visible = true;
+  
+  // Attach gun to character in 3rd person
+  if (!fpv) {
+    vm.visible = false;
+    // Find or attach gun to right hand
+    const hand = meP.mesh.getObjectByName('mixamorigRightHand') || meP.mesh.getObjectByName('RightHand');
+    if (hand && !hand.children.find(c => c === gunModels[myGun])) {
+      if(gunModels[myGun] && gunModels[myGun].parent !== hand) {
+        hand.add(gunModels[myGun]);
+        gunModels[myGun].position.set(0, 0, 0);
+        gunModels[myGun].rotation.set(-Math.PI/2, 0, 0);
+        gunModels[myGun].visible = true;
+      }
+    }
+  } else {
+    // Reset gun to camera in 1st person
+    if(gunModels[myGun] && gunModels[myGun].parent !== vm) {
+       vm.add(gunModels[myGun]);
+       gunModels[myGun].position.set(0, 0, 0);
+       gunModels[myGun].rotation.set(0, 0, 0);
+    }
+  }
   
   animate(meP.mesh,dt,moved,sliding&&moved>0);
   if(now-lastSend>150)send();
@@ -959,6 +987,7 @@ function step(dt,now){
     cam.position.copy(camP);
     cam.lookAt(camP.x-off.x,camP.y-off.y,camP.z-off.z)
  } else {
+    // Pull back so you can see character
     cam.position.copy(camP);
     cam.lookAt(pivot)
  }

@@ -906,7 +906,6 @@ function step(dt,now){
     cam.position.copy(camP);
     cam.lookAt(camP.x-off.x,camP.y-off.y,camP.z-off.z)
  } else {
-    // 3rd Person Camera Pull Back
     cam.position.copy(camP);
     cam.lookAt(pivot)
  }
@@ -920,7 +919,6 @@ function step(dt,now){
 
 /* ---------- Minimap ---------- */
 const mm=$('minimap').getContext('2d');
-const mapCanvas=$('mapCanvas').getContext('2d');
 function drawMap(){
   const W=160,s=W/(2*MAP),X=v=>(v+MAP)*s;
   mm.clearRect(0,0,W,W);
@@ -947,34 +945,6 @@ function drawMap(){
   
   mm.strokeStyle='#ffffff22';mm.lineWidth=2;mm.beginPath();mm.arc(W/2,W/2,W/2-2,0,7);mm.stroke();
   mm.fillStyle='#ccff00';mm.font='bold 10px Rajdhani';mm.textAlign='center';mm.fillText('N',W/2,12);
-}
-
-// Fullscreen Map Draw
-function drawFullMap() {
-  if(!$('fullmap').classList.contains('on')) return;
-  const W=800,s=W/(2*MAP),X=v=>(v+MAP)*s;
-  mapCanvas.clearRect(0,0,W,W);
-  mapCanvas.fillStyle='#111';mapCanvas.fillRect(0,0,W,W);
-  
-  mapCanvas.fillStyle='#333';colliders.forEach(c=>mapCanvas.fillRect(X(c.x-c.hw),X(c.z-c.hd),c.hw*2*s,c.hd*2*s));
-  
-  OBJ_ZONES.forEach(z => {
-    const col = objState[z.id] === 'red' ? '#ff3366' : objState[z.id] === 'blue' ? '#00d4ff' : '#888';
-    mapCanvas.fillStyle = col; mapCanvas.beginPath(); mapCanvas.arc(X(z.x), X(z.z), z.r*s, 0, 7); mapCanvas.fill();
-    mapCanvas.fillStyle = '#fff'; mapCanvas.font='bold 20px Rajdhani'; mapCanvas.textAlign='center'; mapCanvas.fillText(z.id, X(z.x), X(z.z)+8);
-  });
-  
-  mapCanvas.fillStyle='#fff';vehicles.forEach(v=>mapCanvas.fillRect(X(v.x)-4,X(v.z)-4,8,8));
-  
-  for(const[u,p]of Object.entries(P)){
-    if(!p.alive||u===me.uid)continue;
-    mapCanvas.fillStyle= p.team===myTeam ? '#ccff00' : '#ff3366';
-    mapCanvas.fillRect(X(p.mesh.position.x)-3,X(p.mesh.position.z)-3,6,6);
-  }
-  
-  mapCanvas.save();mapCanvas.translate(X(mp.x),X(mp.z));mapCanvas.rotate(-mp.ry+Math.PI);
-  mapCanvas.fillStyle='#fff';mapCanvas.beginPath();mapCanvas.moveTo(0,-10);mapCanvas.lineTo(8,8);mapCanvas.lineTo(-8,8);mapCanvas.fill();
-  mapCanvas.restore();
 }
 
 function updSquad(){
@@ -1017,13 +987,6 @@ async function onMatch(s){
    await updateDoc(mref,{['teams.'+t]:arrayUnion(me.uid)}).catch(()=>{});
    myTeam=t;
  } else myTeam=teamOf(me.uid);
- 
- if(ph==='lobby'&&isHost()){
-   const teams={red:[...(M.teams?.red||[])],blue:[...(M.teams?.blue||[])]};
-   for(const u of pl){if(teams.red.includes(u)||teams.blue.includes(u))continue;(teams.red.length<=teams.blue.length?teams.red:teams.blue).push(u)}
-   await updateDoc(mref,{status:'active',phase:'active',teams,'g.phase':'play','g.status':'active','g.teamKills':{red:0,blue:0},'g.endsAt':Date.now()+MATCH_MS}).catch(()=>{});
-   return;
- }
  
  // Armory Logic
  if(ph === 'lobby') {

@@ -33,7 +33,7 @@ a{color:inherit;text-decoration:none}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;min-height:100vh;opacity:0;transition:opacity .4s;position:relative;z-index:1}
 .app.ready{opacity:1}
 
-/* LEFT RAIL */
+/* LEFT RAIL (Desktop) */
 .rail{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:rgba(5,5,7,.7);backdrop-filter:blur(14px);display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:26px;font-family:var(--fh);font-weight:800;font-size:1.15rem;letter-spacing:-1px}
 .brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--mint),var(--green));display:grid;place-items:center;color:#050507;font-size:1.05rem}
@@ -283,33 +283,13 @@ a{color:inherit;text-decoration:none}
 .fp-char-display svg{width:100%}
 .fp-msg-btn{width:100%;margin-top:8px}
 
-/* MOBILE SIDEBAR MENU (hidden on desktop) */
+/* MOBILE SIDEBAR MENU */
 .sbd,.msb{display:none}
 .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .msb-top .brand{margin:0;padding:0}
 .msb-x{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:1rem}
-.msb-prof{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:12px}
-.msb-prof .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
-.msb-prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.msb-prof .av svg{width:86%}
-.msb-prof .av .rank-badge{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.5rem;border:2px solid var(--bg);position:absolute;left:-3px;top:-3px}
-.msb-prof .info{flex:1;min-width:0}
-.msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msb-prof .info small{display:block;color:var(--mut);font-size:.75rem;margin-top:1px}
-.msb-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);margin-bottom:16px;font-size:.8rem}
-.msb-id span{color:var(--mut);font-size:.7rem;display:block}
-.msb-id b{font-family:var(--fh);font-size:.82rem;color:var(--mint);letter-spacing:1px}
-.msb-id button{padding:7px 12px;border-radius:9px;background:var(--mint);color:#050507;font-weight:800;font-size:.72rem;display:inline-flex;align-items:center;gap:5px}
-.msb .nav-link{width:100%;text-align:left;font-size:.95rem;padding:12px}
-.msb .nav-head{margin-top:4px}
-.msb .nav-group{margin-bottom:10px}
-.msb .nav-link.danger{color:var(--flare)}
-.msb .nav-link.danger:hover{background:rgba(255,51,102,.1)}
-.msb .discount-card{margin-top:12px}
 
-/* RESPONSIVE */
-@media(max-width:1180px){.app{grid-template-columns:200px minmax(0,1fr) 260px}.notif-panel{right:calc(260px + 28px)}}
-@media(max-width:1080px){.notif-panel{right:14px}}
+/* IMPROVED MOBILE SIDEBAR - LIST STYLE */
 @media(max-width:920px){
   .app{display:block;grid-template-columns:none}
   .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:900;background:rgba(5,5,7,.97);gap:0;overflow:visible}
@@ -367,8 +347,40 @@ a{color:inherit;text-decoration:none}
   /* sidebar menu */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.7);backdrop-filter:blur(4px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
-  .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:310px;max-width:86vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6);border-radius:0 20px 20px 0}
+  
+  /* NEW LIST-STYLE MOBILE SIDEBAR */
+  .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:300px;max-width:85vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6);border-radius:0 20px 20px 0}
   .msb.open{transform:none}
+  
+  .msb-prof{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:16px}
+  .msb-prof .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
+  .msb-prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .msb-prof .av svg{width:86%}
+  .msb-prof .av .rank-badge{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.5rem;border:2px solid var(--bg);position:absolute;left:-3px;top:-3px}
+  .msb-prof .info{flex:1;min-width:0}
+  .msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msb-prof .info small{display:block;color:var(--mut);font-size:.75rem;margin-top:1px}
+  
+  .msb-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);margin-bottom:20px;font-size:.8rem}
+  .msb-id span{color:var(--mut);font-size:.7rem;display:block}
+  .msb-id b{font-family:var(--fh);font-size:.82rem;color:var(--mint);letter-spacing:1px}
+  .msb-id button{padding:7px 12px;border-radius:9px;background:var(--mint);color:#050507;font-weight:800;font-size:.72rem;display:inline-flex;align-items:center;gap:5px}
+  
+  /* List layout */
+  .msb .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+  .msb .nav-head{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;padding:0 12px;margin-bottom:8px;opacity:.7;text-align:left}
+  .msb .nav-link{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:12px;border-radius:12px;font-size:.9rem;text-align:left;transition:.15s;background:none;border:none;color:var(--mut)}
+  .msb .nav-link i{font-size:1.1rem;width:24px;text-align:center;color:var(--mut);transition:.15s}
+  .msb .nav-link span{flex:1}
+  .msb .nav-link:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+  .msb .nav-link.on{background:rgba(204,255,0,.1);color:var(--mint)}
+  .msb .nav-link.on i{color:var(--mint)}
+  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:99px}
+  .msb .nav-link.danger{color:var(--flare)}
+  .msb .nav-link.danger:hover{background:rgba(255,51,102,.1)}
+  
+  .msb-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .msb .discount-card{margin-top:16px}
 }
 
 @media(max-width:420px){
@@ -536,13 +548,13 @@ a{color:inherit;text-decoration:none}
 
   <div class="nav-group">
     <div class="nav-head">Quick actions</div>
-    <button class="nav-link" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus"></i><span>Add a friend</span></button>
-    <button class="nav-link" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Edit character</span></button>
+    <button class="nav-link" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus"></i><span>Add friend</span></button>
+    <button class="nav-link" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Edit char</span></button>
     <a class="nav-link" href="games/imposter.html"><i class="fa-solid fa-user-secret"></i><span>Play Imposter</span></a>
     <a class="nav-link" href="games/war.html"><i class="fa-solid fa-crosshair"></i><span>War Mode</span></a>
   </div>
 
-  <div class="nav-group">
+  <div class="nav-group msb-bottom">
     <div class="nav-head">More</div>
     <a class="nav-link" href="#"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
     <a class="nav-link" href="#"><i class="fa-solid fa-download"></i><span>Downloads</span></a>

@@ -297,7 +297,7 @@ function buildMap(){
     $('debug').innerHTML += "Failed to load City.glb. Are you sure it's in the models folder?<br>";
   });
 
-  // Add objective zones and spawn points
+  // Add objective zones
   const OBJ_ZONES = [
     { id: 'A', x: 0, z: -150, r: 20 },
     { id: 'B', x: -150, z: 150, r: 20 },
@@ -322,12 +322,6 @@ function buildMap(){
 
 function collide(x,z,r){for(const c of colliders){const nx=clamp(x,c.x-c.hw,c.x+c.hw),nz=clamp(z,c.z-c.hd,c.z+c.hd),dx=x-nx,dz=z-nz,d2=dx*dx+dz*dz;
  if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);x=nx+dx/d*r;z=nz+dz/d*r}else{const px=c.hw+r-Math.abs(x-c.x),pz=c.hd+r-Math.abs(z-c.z);if(px<pz)x+=(x>=c.x?1:-1)*px;else z+=(z>=c.z?1:-1)*pz}}}return[x,z]}
-
-const PK=a=>a[Math.floor(R()*a.length)];
-const WC=['#5a5a5a','#4a4a4a','#6a6a6a','#7a7060'];
-const freeAt=(x,z,r)=>!colliders.some(c=>Math.abs(x-c.x)<c.hw+r&&Math.abs(z-c.z)<c.hd+r);
-
-function wallM(col,w,h){const t=wallTex(col).clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/4)),Math.max(1,Math.round(h/3.5)));return std(0xffffff,{map:t,roughness:.95,bumpMap:t,bumpScale:.05})}
 
 let sun;
 function world(){
@@ -669,7 +663,6 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='
  if(k==='tab'){e.preventDefault();showSB(true)}
  if(k>='1'&&k<='9'&&G.phase==='play') { const i = parseInt(k)-1; if(GK[i]) swap(GK[i]); }
  if(k===' ')e.preventDefault();
- if(k==='e'){toggleVehicle();}
  if(k==='g'){throwGrenade();}
  if(k==='f'){throwSmoke();}
  if(k==='m'){$('fullmap').classList.toggle('on');}
@@ -717,52 +710,6 @@ function padLoop(){pollPad();requestAnimationFrame(padLoop)}
 addEventListener('gamepadconnected',e=>{toast('Controller '+e.gamepad.id.split('(')[0].trim())});
 addEventListener('gamepaddisconnected',()=>toast('Controller disconnected'));
 padLoop();
-
-/* ---------- Vehicles ---------- */
-function toggleVehicle() {
-  if (dead) return;
-  if (driving) { driving = null; toast('Exited vehicle'); return; }
-  let closest = null, minDist = 8;
-  for (const v of vehicles) {
-    const d = D(mp.x, mp.z, v.x, v.z);
-    if (d < minDist) { minDist = d; closest = v; }
-  }
-  if (closest) { driving = closest; toast('Entered vehicle'); }
-}
-
-function updateVehicles(dt, now) {
-  for (const v of vehicles) {
-    if (driving === v) {
-      const fw = (keys.w?1:0) - (keys.s?1:0) + (keys.padFw||0);
-      const st = (keys.d?1:0) - (keys.a?1:0) + (keys.padSt||0);
-      
-      v.speed += fw * 20 * dt;
-      v.speed *= 0.95;
-      v.speed = clamp(v.speed, -15, 40);
-      
-      if (Math.abs(v.speed) > 0.5) { v.rot -= st * 2 * dt * (v.speed > 0 ? 1 : -1); }
-      
-      v.x += Math.sin(v.rot) * v.speed * dt;
-      v.z += Math.cos(v.rot) * v.speed * dt;
-      
-      for (const c of colliders) {
-        if (Math.abs(v.x - c.x) < c.hw + 2 && Math.abs(v.z - c.z) < c.hd + 1) {
-          v.speed *= -0.5;
-          v.x -= Math.sin(v.rot) * v.speed * dt * 2;
-          v.z -= Math.cos(v.rot) * v.speed * dt * 2;
-        }
-      }
-      
-      v.mesh.position.set(v.x, 0, v.z);
-      v.mesh.rotation.y = v.rot;
-      
-      mp.x = v.x; mp.z = v.z; mp.ry = v.rot;
-    } else {
-      v.mesh.position.set(v.x, 0, v.z);
-      v.mesh.rotation.y = v.rot;
-    }
-  }
-}
 
 /* ---------- Objectives ---------- */
 function updateObjectives(now) {
@@ -816,7 +763,6 @@ const pivot=new T.Vector3(),camP=new T.Vector3();
 function step(dt,now){
  if(G.phase!=='play'||M.status==='ended'||G.status==='ended')return;
  updateBots(dt,now);
- updateVehicles(dt,now);
  updateGrenades(dt);
  updateObjectives(now);
  

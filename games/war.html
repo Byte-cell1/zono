@@ -3,65 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>War Mode | Tactical</title>
+<title>War Mode | Tactical Simulator</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>const J='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';['loaders/GLTFLoader','utils/SkeletonUtils','shaders/CopyShader','shaders/LuminosityHighPassShader','postprocessing/EffectComposer','postprocessing/ShaderPass','postprocessing/RenderPass','postprocessing/UnrealBloomPass'].forEach(f=>document.write('<script src="'+J+f+'.js"><\/script>'))</script>
 <style>
 :root{
-  --bg:#050507; --panel:rgba(15,15,20,.85); --mint:#ccff00; --red:#ff3366; --blue:#00d4ff;
+  --bg:#050507; --panel:rgba(10,10,15,.7); --mint:#ccff00; --red:#ff3366; --blue:#00d4ff;
   --fh:'Rajdhani',sans-serif; --fb:'Rajdhani',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:var(--fb);user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
-/* --- Cinematic Vignette & Grain --- */
-#vignette{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 40%,#000000dd 100%);opacity:1}
+/* --- Cinematic Post-Processing Overlays --- */
+#vignette{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 50%,#000000dd 100%);opacity:1}
 #grain{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* --- ARMORY UI --- */
-#armory{position:fixed;inset:0;z-index:20;display:flex;background:rgba(5,5,7,0.6);backdrop-filter:blur(8px);pointer-events:auto}
-#armory.hide{display:none}
-.arm-panel{background:var(--panel);border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:12px;backdrop-filter:blur(5px);pointer-events:auto;box-shadow:0 20px 50px #000a}
-#arm-left{position:absolute;left:40px;top:80px;width:300px;display:flex;flex-direction:column;gap:15px}
-#arm-right{position:absolute;right:40px;top:80px;width:300px;display:flex;flex-direction:column;gap:15px}
-.arm-title{font-family:var(--fh);font-size:1.5rem;color:var(--mint);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
-.weapon-btn{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;font-weight:600}
-.weapon-btn:hover{background:rgba(255,255,255,.15)}
-.weapon-btn.active{border-color:var(--mint);background:rgba(204,255,0,.1);color:var(--mint)}
-.mission-box{background:rgba(0,0,0,0.5);border-left:3px solid var(--blue);padding:10px;margin-bottom:10px}
-.mission-title{font-size:0.9rem;color:var(--blue);font-weight:bold}
-.mission-desc{font-size:0.8rem;color:#ccc;margin-top:5px}
-#start-btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--mint);color:#000;font-family:var(--fh);font-size:1.5rem;padding:15px 40px;border-radius:8px;cursor:pointer;font-weight:bold;border:none;box-shadow:0 0 20px var(--mint);pointer-events:auto}
-#start-btn:hover{background:#fff;box-shadow:0 0 30px #fff}
-
-/* --- Modern Tactical HUD --- */
+/* --- Minimalist Tactical HUD --- */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:var(--fh);text-shadow:0 1px 3px #000}
 .hide{display:none!important}
 
-#compass{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:2px;opacity:.8}
-#clock{position:absolute;top:45px;left:50%;transform:translateX(-50%);font-size:.9rem;color:var(--mint);font-weight:600;letter-spacing:1px}
-#minimap-wrap{position:absolute;top:20px;left:20px;width:160px;height:160px;border-radius:50%;border:2px solid rgba(255,255,255,.15);background:#0008;overflow:hidden}
-#minimap{width:100%;height:100%;opacity:.9}
-#squad{position:absolute;bottom:20px;left:20px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600}
-.sq-row{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(0,0,0,.7),transparent);padding:4px 10px 4px 0;border-left:3px solid var(--mint)}
-.sq-hp{width:40px;height:4px;background:#fff3;border-radius:2px;overflow:hidden}
-.sq-hp i{display:block;height:100%;background:var(--mint)}
+#compass{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:2px;opacity:.9}
+#minimap-wrap{position:absolute;top:20px;left:20px;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.2);background:#000a;overflow:hidden;box-shadow:0 0 20px #000}
+#minimap{width:100%;height:100%;opacity:.85}
 
-#bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:12px}
-.hud-row{display:flex;align-items:center;gap:15px}
-.hud-icon svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 2px 2px #000)}
-.hud-bars{display:flex;flex-direction:column;gap:4px;flex-grow:1}
-.hud-bar-bg{width:220px;height:10px;background:#000a;border-radius:20px;overflow:hidden;border:1px solid #333}
-.hud-bar-fill{height:100%;transition:width .1s;border-radius:20px}
-#hp-fill{background:#00ff44;width:100%}
-#armor-fill{background:#00aaff;width:100%}
-.hud-ammo-text{font-family:var(--fh);font-size:2.5rem;font-weight:700;line-height:1;display:flex;align-items:baseline;gap:5px}
-.hud-ammo-text small{font-size:1.2rem;color:#aaa}
-#hud-percent{font-family:var(--fh);font-size:2rem;font-weight:700;color:#ff5500;margin-left:10px}
+#bottom-right{position:absolute;bottom:30px;right:40px;text-align:right;display:flex;flex-direction:column;gap:8px}
+#hp-bar-bg{width:250px;height:6px;background:#000a;border-radius:2px;overflow:hidden;position:relative}
+#hp-fill{height:100%;background:#00ff44;width:100%;transition:width .1s;box-shadow:0 0 10px #00ff44}
+#hp-text{font-size:1.5rem;font-weight:700;color:#fff}
+#ammo-box{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;margin-top:10px}
+#ammo{font-size:3rem;font-weight:700;line-height:1;color:#fff}
+#ammo-reserve{font-size:1.2rem;color:#aaa}
+#gn{font-size:1rem;color:var(--mint);letter-spacing:2px;text-transform:uppercase}
 
-#crosshair{position:fixed;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);z-index:9;pointer-events:none}
+#crosshair{position:fixed;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);z-index:9;pointer-events:none;transition:opacity .1s}
 #crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #crosshair::before{left:9px;top:0;width:2px;height:20px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
 #crosshair::after{top:9px;left:0;height:2px;width:20px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,65% 0,100% 0,100% 100%,65% 100%)}
@@ -86,55 +62,19 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div id="vignette"></div><div id="grain"></div>
 <div id="debug"></div>
 
-<!-- ARMORY SCREEN -->
-<div id="armory">
-  <div id="arm-left" class="arm-panel">
-    <div class="arm-title">Loadout</div>
-    <div id="weapon-list"></div>
-  </div>
-  <div id="arm-right" class="arm-panel">
-    <div class="arm-title">Missions</div>
-    <div class="mission-box">
-      <div class="mission-title">Operation: Sandstorm</div>
-      <div class="mission-desc">Capture and hold zones A, B, and C. First team to 200 points wins.</div>
-    </div>
-    <div class="mission-box">
-      <div class="mission-title">Daily Objective</div>
-      <div class="mission-desc">Get 10 Headshots with the AK-47.</div>
-    </div>
-    <div style="margin-top:20px;font-size:0.8rem;color:#888">
-      <p><b>Controls:</b></p>
-      <p>WASD - Move</p>
-      <p>SHIFT - Sprint</p>
-      <p>C - Slide</p>
-      <p>SPACE - Jump</p>
-      <p>G - Frag Grenade</p>
-      <p>F - Smoke Grenade</p>
-      <p>V - Toggle 1st/3rd Person</p>
-    </div>
-  </div>
-  <button id="start-btn">DEPLOY TO WARZONE</button>
-</div>
-
 <div id="hud" class="hide">
   <div id="compass">N 000°</div>
-  <div id="clock">5:00</div>
-  <div id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
-  <div id="squad"></div>
+  <div id="minimap-wrap"><canvas id="minimap" width="150" height="150"></canvas></div>
   
   <div id="bottom-right">
-    <div class="hud-row">
-      <div class="hud-icon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-      <div class="hud-bars">
-        <div class="hud-bar-bg"><div class="hud-bar-fill" id="hp-fill"></div></div>
-        <div class="hud-bar-bg"><div class="hud-bar-fill" id="armor-fill"></div></div>
+    <div id="hp-text">100</div>
+    <div id="hp-bar-bg"><div id="hp-fill"></div></div>
+    <div id="ammo-box">
+      <div>
+        <div id="gn">ASSAULT</div>
+        <div id="ammo">30</div>
       </div>
-      <div id="hud-percent">100%</div>
-    </div>
-    <div class="hud-row" style="margin-top:10px">
-      <div class="hud-icon"><svg viewBox="0 0 24 24"><path d="M19 10h-2V7h2v3zm-2-5H7v2h10V5zm-8 9H3v2h6v-2zm4-5H9v2h4V9zm-2 5H5v2h6v-2zm6-2v2h4v-2h-4zm0-6h-2v2h2V6z"/></svg></div>
-      <div class="hud-ammo-text"><span id="ammo">30</span><small>/ <span id="ammo-reserve">120</span></small></div>
-      <div style="font-family:var(--fh);font-size:.9rem;color:#aaa;margin-left:15px" id="gn">ASSAULT</div>
+      <div id="ammo-reserve">/ 120</div>
     </div>
   </div>
 </div>
@@ -159,7 +99,7 @@ const D=(a,b,c,d)=>Math.hypot(a-c,b-d),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let seed=[...MID].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
 const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-const RESPAWN_MS=5000,WIN_SCORE=200,MATCH_MS=300000,BOT_COUNT=15;
+const RESPAWN_MS=5000,MATCH_MS=300000,BOT_COUNT=15;
 const MAP=400,BASE={red:{x:-180,z:0},blue:{x:180,z:0}};
 
 const MODEL_FILES={
@@ -183,23 +123,11 @@ const GK=Object.keys(GUNS);
 
 /* ---------- state ---------- */
 let me,myName='Player',myTeam='red',M={},G={phase:'play'},P={},SB={},joining=false;
-let hp=100,armor=100,dead=false,respawnAt=0,spawnProtectUntil=0,lastShot=0,shotCount=0,ready3d=false,ads=false,firing=false,endSent=false,botsOn=false,spawned=false,lastDmg=null,reloading=false,reloadT=0;
+let hp=100,dead=false,respawnAt=0,spawnProtectUntil=0,lastShot=0,shotCount=0,ready3d=false,ads=false,firing=false,botsOn=false,spawned=false,lastDmg=null,reloading=false,reloadT=0;
 let myGun='assault',ammo=GUNS.assault.ammo;
-let fpv=true,vmMove=0,vmKick=0,vmA=0,reloadEnd=0,lastHurtT=0,streak=0,multi=0,lastKillT=0;const vmSway={x:0,y:0};
+let fpv=true,vmMove=0,vmKick=0,vmA=0,reloadEnd=0,lastHurtT=0;const vmSway={x:0,y:0};
 let camYaw=0,camPitch=.1,shake=0,lastSend=0,sliding=false,sprinting=false,lastRy=0;
 const mp={x:0,z:0,ry:0},keys={};let jx=0,jy=0;
-
-let grenades=[];
-let smokeGrenades=[];
-let objState={A:'neutral', B:'neutral', C:'neutral'};
-let teamScores={red:0, blue:0};
-let lastObjectiveTick=0;
-
-const OBJ_ZONES = [
-  { id: 'A', x: 0, z: -150, r: 20 },
-  { id: 'B', x: -150, z: 150, r: 20 },
-  { id: 'C', x: 150, z: 150, r: 20 }
-];
 
 const THEME={bg:0x2a2e35,top:0x505865,fog:0x8c959e,gnd:'#4a4c4f',sun:0xffeebb,si:1.8,leaf:0x3a4a3a};
 
@@ -274,11 +202,9 @@ function box(w,h,d,mat,x,y,z,par){const m=new T.Mesh(new T.BoxGeometry(w,h,d),ma
 const colliders=[],wallMeshes=[];let ground;
 
 function buildMap(){
-  // Fallback ground
   ground=new T.Mesh(new T.PlaneGeometry(MAP*2,MAP*2),std(0x1a1a1c,{roughness:.9}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.1;ground.receiveShadow=true;scene.add(ground);
 
-  // Load the real city
   const mapLoader = new T.GLTFLoader();
   mapLoader.load('models/City.glb', (gltf) => {
     const city = gltf.scene;
@@ -286,11 +212,10 @@ function buildMap(){
       if(o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
-        // Add invisible bounding boxes for collision based on city mesh
         const bb = new T.Box3().setFromObject(o);
         const center = bb.getCenter(new T.Vector3());
         const size = bb.getSize(new T.Vector3());
-        if(size.y > 2) { // Only block tall things (buildings)
+        if(size.y > 2) {
           colliders.push({x:center.x, z:center.z, hw:size.x/2, hd:size.z/2});
         }
         wallMeshes.push(o);
@@ -300,15 +225,6 @@ function buildMap(){
   }, undefined, (e) => {
     $('debug').style.display='block';
     $('debug').innerHTML += "Failed to load City.glb. Are you sure it's in the models folder?<br>";
-  });
-
-  // Add objective zones
-  OBJ_ZONES.forEach(z => {
-    const ring = new T.Mesh(new T.TorusGeometry(z.r, 1, 8, 32), new T.MeshBasicMaterial({color: 0xffffff, transparent:true, opacity:0.3}));
-    ring.rotation.x = Math.PI/2;
-    ring.position.set(z.x, 0.1, z.z);
-    scene.add(ring);
-    z.mesh = ring;
   });
 
   for(const[t,b]of Object.entries(BASE)){
@@ -484,67 +400,6 @@ function sfx(f,dur,vol,noiseOn=true){try{AC=AC||new (window.AudioContext||window
  const o=AC.createOscillator();o.type=noiseOn?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+dur);o.connect(g);o.start(t);o.stop(t+dur)}catch(e){}}
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('s');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('s'),2600)};
 
-/* ---------- Grenades & Smoke ---------- */
-const grenadeGeo = new T.SphereGeometry(0.15, 8, 8);
-const grenadeMat = new T.MeshStandardMaterial({color:0x2a3a2a, roughness:0.6});
-const smokeMat = new T.MeshBasicMaterial({color:0x555555, transparent:true, opacity:0.8, depthWrite:false});
-
-function throwGrenade() {
-  if(dead || grenades.length > 3) return;
-  const [fx,fz] = fwdV();
-  const start = new T.Vector3(mp.x + fx*1, 1.6, mp.z + fz*1);
-  const vel = new T.Vector3(fx*25, 8, fz*25);
-  const mesh = new T.Mesh(grenadeGeo, grenadeMat);
-  mesh.position.copy(start);
-  scene.add(mesh);
-  grenades.push({ mesh, vel, time: 0, type: 'frag' });
-  sfx(400, 0.1, 0.3);
-}
-
-function throwSmoke() {
-  if(dead || smokeGrenades.length > 2) return;
-  const [fx,fz] = fwdV();
-  const start = new T.Vector3(mp.x + fx*1, 1.6, mp.z + fz*1);
-  const vel = new T.Vector3(fx*20, 6, fz*20);
-  const mesh = new T.Mesh(grenadeGeo, smokeMat);
-  mesh.position.copy(start);
-  scene.add(mesh);
-  smokeGrenades.push({ mesh, vel, time: 0, active: false });
-  sfx(300, 0.1, 0.3);
-}
-
-function updateGrenades(dt) {
-  for (let i = grenades.length - 1; i >= 0; i--) {
-    const g = grenades[i];
-    g.time += dt;
-    g.vel.y -= 20 * dt;
-    g.mesh.position.addScaledVector(g.vel, dt);
-    if (g.mesh.position.y < 0.15) { g.mesh.position.y = 0.15; g.vel.y *= -0.4; g.vel.x *= 0.8; g.vel.z *= 0.8; }
-    if (g.time > 2.5) { explode(g.mesh.position, {dmg: 80, splash: 10}); scene.remove(g.mesh); grenades.splice(i, 1); }
-  }
-  for (let i = smokeGrenades.length - 1; i >= 0; i--) {
-    const s = smokeGrenades[i];
-    s.time += dt;
-    if (!s.active) {
-      s.vel.y -= 20 * dt;
-      s.mesh.position.addScaledVector(s.vel, dt);
-      if (s.mesh.position.y < 0.15) { s.mesh.position.y = 0.15; s.vel.y *= -0.4; }
-      if (s.time > 2) {
-        s.active = true; s.time = 0; scene.remove(s.mesh); s.smokeParticles = [];
-        for(let j=0; j<30; j++) {
-          const sm = new T.Mesh(new T.SphereGeometry(1, 8, 8), smokeMat.clone());
-          sm.position.copy(s.mesh.position).add(new T.Vector3((Math.random()-.5)*4, Math.random()*4, (Math.random()-.5)*4));
-          scene.add(sm); s.smokeParticles.push(sm);
-        }
-      }
-    } else {
-      s.time += dt;
-      s.smokeParticles.forEach(p => { p.scale.addScalar(dt * 2); p.material.opacity -= dt * 0.2; });
-      if (s.time > 8) { s.smokeParticles.forEach(p => scene.remove(p)); smokeGrenades.splice(i, 1); }
-    }
-  }
-}
-
 /* ---------- Combat ---------- */
 const fwdV=()=>[-Math.sin(camYaw),-Math.cos(camYaw)],rgtV=()=>[Math.cos(camYaw),-Math.sin(camYaw)];
 function fire(){
@@ -589,6 +444,7 @@ function hurt(d,by){if(dead||G.phase!=='play'||performance.now()<spawnProtectUnt
  const v=$('vignette');v.style.background='radial-gradient(circle,transparent 40%,#ff0000aa)';const now=performance.now();if(now-vigDebounce>60){vigDebounce=now;setTimeout(()=>v.style.background='radial-gradient(circle,transparent 50%,#000000aa 100%)',250)}
  if(hp<=0)die(by)}
 function die(by){dead=true;streak=0;multi=0;respawnAt=performance.now()+RESPAWN_MS;ads=false;setADS(false);firing=false;const k=P[by];
+ if(driving){driving.speed=0;driving=null;}
  if(P[me.uid])P[me.uid].mesh.visible=false;$('respawn').classList.add('on');
  setDoc(doc(pcol,me.uid),{d:increment(1),kb:k?k.name:'?',kt:k?k.team:'red',ku:by,al:false},{merge:true}).catch(()=>{});
  if(k){if(k.isBot)addScore(k.team);else{setDoc(doc(pcol,by),{k:increment(1)},{merge:true}).catch(()=>{});addScore(k.team)}feed(k.name,myName,k.team,myTeam)}}
@@ -739,7 +595,7 @@ function updateObjectives(now) {
 
 /* ---------- Viewmodel Animation ---------- */
 function updVM(dt,now){
-  const show=fpv&&!dead&&G.phase==='play'&&!(ads&&GUNS[myGun].scope)&&!driving;
+  const show=fpv&&!dead&&G.phase==='play'&&!(ads&&GUNS[myGun].scope);
   vm.visible=show;if(!show)return;
   vmKick*=Math.pow(.0005,dt);vmSway.x*=Math.pow(.01,dt);vmSway.y*=Math.pow(.01,dt);
   vmA+=((ads?1:0)-vmA)*Math.min(1,dt*14);
@@ -834,17 +690,11 @@ function step(dt,now){
 /* ---------- Minimap ---------- */
 const mm=$('minimap').getContext('2d');
 function drawMap(){
-  const W=160,s=W/(2*MAP),X=v=>(v+MAP)*s;
+  const W=150,s=W/(2*MAP),X=v=>(v+MAP)*s;
   mm.clearRect(0,0,W,W);
   mm.fillStyle='#111';mm.fillRect(0,0,W,W);
   
   mm.fillStyle='#333';colliders.forEach(c=>mm.fillRect(X(c.x-c.hw),X(c.z-c.hd),c.hw*2*s,c.hd*2*s));
-  
-  OBJ_ZONES.forEach(z => {
-    const col = objState[z.id] === 'red' ? '#ff3366' : objState[z.id] === 'blue' ? '#00d4ff' : '#888';
-    mm.fillStyle = col; mm.beginPath(); mm.arc(X(z.x), X(z.z), z.r*s, 0, 7); mm.fill();
-    mm.fillStyle = '#fff'; mm.font='bold 10px Rajdhani'; mm.textAlign='center'; mm.fillText(z.id, X(z.x), X(z.z)+3);
-  });
   
   for(const[u,p]of Object.entries(P)){
     if(!p.alive||u===me.uid||p.team===myTeam)continue;
@@ -859,17 +709,7 @@ function drawMap(){
   mm.fillStyle='#ccff00';mm.font='bold 10px Rajdhani';mm.textAlign='center';mm.fillText('N',W/2,12);
 }
 
-function updSquad(){
-  if(!me||!P[me.uid])return;
-  const el=$('squad');
-  const mates=Object.entries(P).filter(([u,p])=>u!==me.uid&&p.team===myTeam&&p.alive).slice(0,5);
-  const html=mates.map(([u,p])=>{
-    const d=Math.round(D(mp.x,mp.z,p.mesh.position.x,p.mesh.position.z));
-    const hp=Math.max(0,Math.min(100,p.hp));
-    return`<div class="sq-row"><span class="sq-name">${esc(p.name)}</span><span class="sq-hp"><i style="width:${hp}%"></i></span><span class="sq-dist">${d}m</span></div>`
-  }).join('');
-  if(el._last!==html){el.innerHTML=html;el._last=html}
-}
+function updSquad(){}
 
 /* ---------- Network ---------- */
 function send(force){lastSend=performance.now();if(!me)return;

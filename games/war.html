@@ -38,7 +38,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sq-name{width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sq-dist{color:#aaa;font-size:.7rem}
 
-/* --- NEW MATCHING HUD BOTTOM RIGHT --- */
+/* --- MATCHING HUD BOTTOM RIGHT --- */
 #bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:8px}
 .hud-row{display:flex;align-items:center;gap:15px}
 .hud-icon{font-size:1.5rem;filter:drop-shadow(0 2px 2px #000)}
@@ -74,12 +74,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sb-team table{width:100%;border-collapse:collapse;font-size:1rem}
 .sb-team th,.sb-team td{text-align:left;padding:8px;border-bottom:1px solid #222}
 .sb-team th{color:#888;font-size:.8rem;letter-spacing:1px}
-
-#objective { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; font-family: var(--fh); font-size: 1rem; font-weight: bold; }
-.obj { display: flex; gap: 5px; align-items: center; }
-.obj .dot { width: 12px; height: 12px; border-radius: 50%; background: #555; border: 2px solid #888; }
-.obj.red .dot { background: var(--red); border-color: var(--red); }
-.obj.blue .dot { background: var(--blue); border-color: var(--blue); }
 </style>
 </head>
 <body>
@@ -90,7 +84,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <div id="compass">N 000°</div>
   <div id="clock">5:00</div>
   
-  <!-- MATCHING HUD -->
   <div id="bottom-right">
     <div class="hud-row">
       <div class="hud-icon">❤️</div>
@@ -139,10 +132,10 @@ const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+M
 const RESPAWN_MS=5000,WIN_SCORE=200,MATCH_MS=300000,BOT_COUNT=12;
 const MAP=200,BASE={red:{x:-180,z:0},blue:{x:180,z:0}};
 
-// --- UPDATED MODEL FILES ---
+// --- MODEL FILES ---
 const MODEL_FILES={
-  character:'models/Soldier.glb', // Loads Soldier
-  character2:'models/Character.glb', // Fallback
+  character:'models/Soldier.glb',
+  character2:'models/Character.glb',
   idle:'models/idle.glb',
   walk:'models/walk.glb',
   run:'models/run.glb',
@@ -187,8 +180,8 @@ ren.shadowMap.enabled=true;
 ren.shadowMap.type=T.PCFSoftShadowMap;
 
 const scene=new T.Scene();
-scene.background=new T.Color(0x87CEEB); // Blue sky fallback
-scene.fog=new T.FogExp2(0x8c959e,.008); // Warzone fog
+scene.background=new T.Color(0x87CEEB); // Fallback sky
+scene.fog=new T.FogExp2(0x8c959e,.008);
 
 const cam=new T.PerspectiveCamera(75,1,.1,500);
 const rc=new T.Raycaster();
@@ -218,6 +211,21 @@ if(T.EffectComposer){
   });
   composer.addPass(shaderPass);
 }
+
+/* ---------- REAL BACKGROUND (HDR) ---------- */
+const pmremGenerator = new T.PMREMGenerator(ren);
+pmremGenerator.compileEquirectangularShader();
+
+new T.TextureLoader().load('https://threejs.org/examples/textures/2294472375_24a3b8ef46_o.jpg', (texture) => {
+  texture.mapping = T.EquirectangularReflectionMapping;
+  texture.encoding = T.sRGBEncoding;
+  
+  // Set background and environment
+  scene.background = texture;
+  scene.environment = pmremGenerator.fromEquirectangular(texture).texture;
+}, undefined, (err) => {
+  console.warn("Could not load HDR background, using fallback.");
+});
 
 /* ---------- Textures & Materials ---------- */
 function cTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rep)t.repeat.set(rep,rep);return t}
@@ -387,7 +395,6 @@ const gunModels = {};
 
 function loadWeapons() {
   cam.add(vm);
-  // Place the gun correctly on the screen (bottom right)
   vm.position.set(0.3, -0.25, -0.5);
   vmMuzzle.position.set(0, 0, -0.8);
   vm.add(vmMuzzle);
@@ -397,17 +404,14 @@ function loadWeapons() {
     weaponLoader.load(gun.file, (gltf) => {
       const model = gltf.scene;
       
-      // Auto-scale
       const bb = new T.Box3().setFromObject(model);
       const size = bb.getSize(new T.Vector3());
       const scale = 0.5 / Math.max(size.x, size.y, size.z);
       model.scale.setScalar(scale);
       
-      // Center
       const center = bb.getCenter(new T.Vector3());
       model.position.sub(center.multiplyScalar(scale));
       
-      // Offset
       model.position.set(0, 0, 0);
       
       model.traverse(o => { if(o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -420,7 +424,6 @@ function loadWeapons() {
         vmMuzzle.position.set(0, 0, -size.z * scale * 0.8);
       }
     }, undefined, () => {
-      // Fallback
       const fallback = box(.08, .12, .6, std(0x222222), 0, 0, -0.3, vm);
       gunModels[key] = fallback;
       fallback.visible = (key === myGun);
@@ -621,18 +624,15 @@ function setADS(v){ads=v;const s=!!GUNS[myGun].scope&&v;$('scope').classList.tog
 function updHud(){
   const g=GUNS[myGun];
   $('ammo').textContent=ammo;
-  $('ammo-reserve').textContent=g.ammo; // Just showing max ammo for the style
+  $('ammo-reserve').textContent=g.ammo;
   $('gn').textContent=g.name;
-  $('hp-text').textContent=Math.ceil(hp);
   
-  // Update new HUD bars
   const hpf = $('hp-fill');
   hpf.style.width = hp + '%';
   $('hud-percent').textContent = Math.ceil(hp) + '%';
   $('hud-percent').style.color = hp > 50 ? '#ff5500' : (hp > 25 ? '#ffaa00' : '#ff0000');
   
   $('ammo').classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
-  $('wpType').textContent=g.label||'WEAPON';
 }
 
 function updReloadBar(){if(!reloading){$('reloadbar').classList.remove('on');return}
@@ -810,7 +810,6 @@ function updVM(dt,now){
   vmA+=((ads?1:0)-vmA)*Math.min(1,dt*14);
   
   const bobA=Math.min(1,vmMove/5)*(1-vmA*.8),bt=now/(sprinting?95:140);
-  // FIX: Lowered y to put gun in bottom right corner
   let x=0.3*(1-vmA)+Math.sin(bt)*.012*bobA-clamp(vmSway.x,-30,30)*.0008;
   let y=-0.25+vmA*.1-Math.abs(Math.cos(bt))*.012*bobA+clamp(vmSway.y,-30,30)*.0006;
   let z=-0.5+vmKick*.5;

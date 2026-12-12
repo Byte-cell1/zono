@@ -215,22 +215,35 @@ a{color:inherit;text-decoration:none}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#fff}
 .ch{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600;font-size:.85rem}.ch.on{background:var(--mint);color:#050507;border-color:var(--mint)}
 
-/* CHAT DRAWER */
-.drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s}
+/* CHAT DRAWER — upgraded */
+.drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .drawer.open{right:0}
-.dh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top))}
+.dh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
 .dh .x{margin-left:auto;background:none;border:0;color:var(--mut);font-size:1.3rem}
 .dh .fi b{display:block;font-size:.95rem}
 .dh .fi small{color:var(--mut);font-size:.75rem}
-.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:78%;padding:9px 13px;border-radius:16px;overflow-wrap:anywhere;font-size:.95rem}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at 10% 10%, rgba(204,255,0,.03), transparent 40%)}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;overflow-wrap:anywhere;font-size:.95rem;position:relative;word-break:break-word}
 .msg.me{align-self:flex-end;color:#050507;background:var(--mint);border-bottom-right-radius:4px}
 .msg.th{align-self:flex-start;background:var(--card-2);border-bottom-left-radius:4px}
 .msg small{display:block;font-size:.68rem;opacity:.6;margin-top:3px}
-.cin{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.msg .reply-preview{background:rgba(0,0,0,.15);border-left:3px solid rgba(255,255,255,.3);padding:4px 8px;border-radius:4px;font-size:.78rem;margin-bottom:6px;opacity:.8;font-style:italic;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg img.msg-img{max-width:100%;max-height:200px;border-radius:12px;margin-top:4px;cursor:pointer;border:1px solid rgba(255,255,255,.1)}
+.msg .msg-actions{display:flex;gap:6px;margin-top:4px;opacity:0;transition:opacity .15s}
+.msg:hover .msg-actions{opacity:1}
+.msg .msg-actions button{font-size:.65rem;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.15);color:inherit;border:1px solid rgba(255,255,255,.1)}
+.msg .msg-actions button:hover{background:rgba(0,0,0,.3)}
+.msg .msg-actions .reply-btn{color:var(--blue)}
+.reply-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card-2);border-top:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.reply-bar .reply-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
+.reply-bar button{background:rgba(255,255,255,.06);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:.7rem;color:var(--mut)}
+.cin{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:2}
 .cin input{flex:1;min-width:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:#fff;font:16px var(--fb);outline:none}
 .cin input:focus{border-color:var(--mint)}
-.cin button{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507}
+.cin .img-btn{width:46px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:var(--mut);display:grid;place-items:center;font-size:1.1rem;border:1px solid var(--line);transition:.15s}
+.cin .img-btn:hover{color:var(--mint);border-color:var(--mint)}
+.cin .send-btn{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1.1rem}
+#img-preview{max-width:200px;max-height:120px;border-radius:10px;margin:8px 0;display:none;border:1px solid var(--line)}
 
 /* INVITE POPUP */
 .inv{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;background:var(--card);border:1px solid var(--mint);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:10005;max-width:360px;box-shadow:0 12px 40px #000a;animation:pop .3s}
@@ -249,6 +262,26 @@ a{color:inherit;text-decoration:none}
 .rank-badge.platinum{background:#a6f0ff;color:#000}
 .rank-badge.diamond{background:#a678ff;color:#000}
 .rank-badge.legend{background:#ff3366;color:#fff}
+
+/* FRIEND PROFILE MODAL */
+#friend-profile-m .md{max-width:520px}
+.fp-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.fp-header .av{width:80px;height:80px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative;flex-shrink:0}
+.fp-header .av svg{width:86%}
+.fp-header .info h3{font-family:var(--fh);font-size:1.2rem;margin-bottom:2px}
+.fp-header .info small{color:var(--mut);font-size:.8rem}
+.fp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.fp-stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.fp-stat b{display:block;font-family:var(--fh);font-size:1.2rem;color:var(--mint)}
+.fp-stat span{font-size:.7rem;color:var(--mut)}
+.fp-section{margin-bottom:16px}
+.fp-section h4{font-family:var(--fh);font-size:.85rem;margin-bottom:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.fp-collection{display:flex;flex-wrap:wrap;gap:8px}
+.fp-coll-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.8rem}
+.fp-coll-item i{color:var(--mint)}
+.fp-char-display{width:120px;margin:0 auto 10px}
+.fp-char-display svg{width:100%}
+.fp-msg-btn{width:100%;margin-top:8px}
 
 /* MOBILE SIDEBAR MENU (hidden on desktop) */
 .sbd,.msb{display:none}
@@ -294,7 +327,8 @@ a{color:inherit;text-decoration:none}
 
   .topbar{gap:8px}
   .icon-btn{width:38px;height:38px}
-  .icon-btn.menu-btn{display:grid}
+  .icon-btn.menu-btn{display:grid;background:rgba(204,255,0,.1);border-color:rgba(204,255,0,.35);color:var(--mint);transition:.2s}
+  .icon-btn.menu-btn:active{transform:scale(.92)}
 
   .notif-panel{top:60px;left:12px;right:12px;width:auto;max-width:none}
 
@@ -333,7 +367,7 @@ a{color:inherit;text-decoration:none}
   /* sidebar menu */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.7);backdrop-filter:blur(4px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
-  .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:310px;max-width:86vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6)}
+  .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:310px;max-width:86vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6);border-radius:0 20px 20px 0}
   .msb.open{transform:none}
 }
 
@@ -549,10 +583,48 @@ a{color:inherit;text-decoration:none}
   <div class="acts"><button class="btn gho" id="ed-x">Cancel</button><button class="btn pri" id="ed-ok">Save character</button></div>
 </div></div>
 
+<!-- FRIEND PROFILE MODAL -->
+<div class="mb" id="friend-profile-m"><div class="md">
+  <div class="fp-header">
+    <div class="av" id="fp-av"></div>
+    <div class="info">
+      <h3 id="fp-name">Friend</h3>
+      <small id="fp-rank">Bronze · 0 XP</small>
+    </div>
+  </div>
+  <div class="fp-char-display" id="fp-char"></div>
+  <div class="fp-stats">
+    <div class="fp-stat"><b id="fp-wins">0</b><span>Wins</span></div>
+    <div class="fp-stat"><b id="fp-games">0</b><span>Matches</span></div>
+    <div class="fp-stat"><b id="fp-xp">0</b><span>XP</span></div>
+  </div>
+  <div class="fp-section">
+    <h4>Collection</h4>
+    <div class="fp-collection" id="fp-collection"></div>
+  </div>
+  <button class="btn pri fp-msg-btn" id="fp-msg-btn"><i class="fa-solid fa-comment"></i> Message</button>
+  <div class="acts"><button class="btn gho" id="fp-close">Close</button></div>
+</div></div>
+
 <div class="drawer" id="drawer">
-  <div class="dh"><div class="av" id="c-av"></div><div class="fi"><b id="c-name">Chat</b><small id="c-st"></small></div><button class="x" id="c-x" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="dh">
+    <div class="av" id="c-av" style="width:40px;height:40px"></div>
+    <div class="fi"><b id="c-name">Chat</b><small id="c-st"></small></div>
+    <button class="x" id="c-x" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
+  </div>
   <div class="msgs" id="msgs"></div>
-  <div class="cin"><input id="c-in" placeholder="Type a message…" maxlength="500" autocomplete="off"><button id="c-send" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button></div>
+  <div class="reply-bar" id="reply-bar" style="display:none">
+    <i class="fa-solid fa-reply" style="color:var(--blue)"></i>
+    <span class="reply-text" id="reply-text"></span>
+    <button id="reply-cancel"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div style="padding:0 12px"><img id="img-preview" src="" alt="preview"></div>
+  <div class="cin">
+    <button class="img-btn" id="img-btn" type="button" aria-label="Send image"><i class="fa-regular fa-image"></i></button>
+    <input type="file" id="img-input" accept="image/*" style="display:none">
+    <input id="c-in" placeholder="Type a message…" maxlength="500" autocomplete="off">
+    <button class="send-btn" id="c-send" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
 </div>
 
 <!-- NOTIFICATIONS PANEL -->
@@ -570,13 +642,14 @@ a{color:inherit;text-decoration:none}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs, deleteDoc, addDoc, orderBy, limit, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8", authDomain: "zonoco.firebaseapp.com", projectId: "zonoco",
   storageBucket: "zonoco.firebasestorage.app", messagingSenderId: "157338128433",
   appId: "1:157338128433:web:52e35cf7483d5d65cec510", measurementId: "G-GCH7HHM66Q"
 });
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const $ = id => document.getElementById(id);
 const fname = f => (f && (f.displayName || f.email || f.zonoId)) || 'Friend';
 const isOn = f => {
@@ -590,6 +663,8 @@ let me = null, meData = null, chatUnsub = null, chatFriend = null, friends = [],
 let draft = null;
 let friendUnsub = null, reqUnsub = null, invUnsub = null, notifUnsub = null;
 let notifications = [];
+let replyTo = null; // { id, text, senderName }
+let pendingImageFile = null;
 
 /* ---------- RANKS ---------- */
 const RANKS = [
@@ -757,7 +832,6 @@ function startNotifListener(){
     });
     renderNotifList();
     updateNotifBadge();
-    // ping only when a new mention arrives
     const newUnread = notifications.filter(n => !n.read).length;
     if (newUnread > prevUnread){
       const newest = notifications.find(n => !n.read && n.type === 'mention');
@@ -950,7 +1024,8 @@ function friendsListener(){
       const el = document.createElement('div');
       el.className = 'friend-row';
       el.innerHTML = `<div class="av">${avatar(f, isOn(f))}</div><div class="fi"><b>${esc(fname(f))}</b><small>${isOn(f)?'Online':'Offline'}</small></div>`;
-      el.addEventListener('click', () => openChat(f));
+      // click to open profile view
+      el.addEventListener('click', () => openFriendProfile(f));
       box.appendChild(el);
     });
   };
@@ -1133,7 +1208,37 @@ $('ed-ok').onclick = async () => {
   } catch(e){ console.error(e); toast('Could not save character', true); }
 };
 
-/* ---------- chat ---------- */
+/* ---------- friend profile viewer ---------- */
+let profileFriend = null;
+async function openFriendProfile(f){
+  profileFriend = f;
+  const rank = rankFor(f.xp || 0);
+  $('fp-av').innerHTML = avatar(f);
+  $('fp-name').textContent = fname(f);
+  $('fp-rank').textContent = `${rank.name} · ${(f.xp||0).toLocaleString()} XP`;
+  $('fp-char').innerHTML = charSvg(f.character);
+  $('fp-wins').textContent = f.wins || 0;
+  $('fp-games').textContent = f.gamesPlayed || 0;
+  $('fp-xp').textContent = (f.xp||0).toLocaleString();
+  // collection — show unlocked character parts based on rank & progress
+  const coll = [];
+  if ((f.xp||0) >= 0) coll.push({ icon:'fa-palette', label: 'Basic colors' });
+  if ((f.xp||0) >= 500) coll.push({ icon:'fa-shirt', label: 'Silver shirt' });
+  if ((f.xp||0) >= 1500) coll.push({ icon:'fa-hat-cowboy', label: 'Gold hat' });
+  if ((f.wins||0) >= 5) coll.push({ icon:'fa-medal', label: '5 Win badge' });
+  if ((f.gamesPlayed||0) >= 20) coll.push({ icon:'fa-dice', label: '20 Matches played' });
+  if ((f.xp||0) >= 7000) coll.push({ icon:'fa-gem', label: 'Diamond frame' });
+  $('fp-collection').innerHTML = coll.length ? coll.map(c => `<div class="fp-coll-item"><i class="fa-solid ${c.icon}"></i> ${esc(c.label)}</div>`).join('') : '<div style="color:var(--mut);font-size:.8rem">No items yet.</div>';
+  open('friend-profile-m');
+}
+$('fp-close').onclick = () => close('friend-profile-m');
+$('friend-profile-m').addEventListener('click', e => { if (e.target.id === 'friend-profile-m') close('friend-profile-m'); });
+$('fp-msg-btn').onclick = () => {
+  close('friend-profile-m');
+  if (profileFriend) openChat(profileFriend);
+};
+
+/* ---------- chat (upgraded: replies + images) ---------- */
 const roomId = (a,b) => [a,b].sort().join('_');
 function openChat(f){
   chatFriend = f;
@@ -1142,6 +1247,7 @@ function openChat(f){
   $('c-av').innerHTML = avatar(f, isOn(f));
   $('drawer').classList.add('open');
   $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Loading messages…</div>';
+  clearReply();
   if (chatUnsub){ chatUnsub(); chatUnsub = null; }
   const q = query(collection(db,'chats',roomId(me.uid,f.uid),'messages'), orderBy('createdAt','asc'), limit(200));
   chatUnsub = onSnapshot(q, snap => {
@@ -1152,26 +1258,91 @@ function openChat(f){
       const el = document.createElement('div');
       const t = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
       el.className = 'msg ' + (m.senderId === me.uid ? 'me' : 'th');
-      el.innerHTML = `${esc(m.text)}<small>${esc(t)}</small>`;
+      el.dataset.id = d.id;
+      let html = '';
+      if (m.replyTo && m.replyTo.text) {
+        html += `<div class="reply-preview"><i class="fa-solid fa-reply" style="font-size:.6rem;margin-right:4px"></i>${esc(m.replyTo.text)}</div>`;
+      }
+      if (m.text) html += esc(m.text);
+      if (m.imageUrl) html += `<img class="msg-img" src="${esc(m.imageUrl)}" alt="sent image" loading="lazy">`;
+      html += `<small>${esc(t)}</small>`;
+      html += `<div class="msg-actions"><button class="reply-btn" data-reply="${d.id}" data-text="${esc(m.text || 'image')}" data-sender="${esc(m.senderId === me.uid ? 'You' : fname(f))}"><i class="fa-solid fa-reply"></i> Reply</button></div>`;
+      el.innerHTML = html;
       box.appendChild(el);
     });
     box.scrollTop = box.scrollHeight;
+    // attach reply listeners
+    box.querySelectorAll('[data-reply]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const text = btn.dataset.text || 'image';
+        replyTo = { id: btn.dataset.reply, text: text.length > 60 ? text.slice(0,60)+'…' : text, senderName: btn.dataset.sender };
+        $('reply-text').textContent = `Replying to ${replyTo.senderName}: ${replyTo.text}`;
+        $('reply-bar').style.display = 'flex';
+        $('c-in').focus();
+      });
+    });
   }, err => { console.error(err); $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Could not load messages.</div>'; });
   setTimeout(() => $('c-in').focus(), 350);
 }
-$('c-x').onclick = () => { $('drawer').classList.remove('open'); if (chatUnsub){ chatUnsub(); chatUnsub = null; } chatFriend = null; };
+function clearReply(){
+  replyTo = null;
+  $('reply-bar').style.display = 'none';
+  $('reply-text').textContent = '';
+}
+$('c-x').onclick = () => { $('drawer').classList.remove('open'); if (chatUnsub){ chatUnsub(); chatUnsub = null; } chatFriend = null; clearReply(); };
+$('reply-cancel').onclick = clearReply;
+
 async function send(){
   const text = $('c-in').value.trim();
-  if (!text || !chatFriend) return;
-  $('c-in').value = '';
+  const hasImage = !!pendingImageFile;
+  if (!text && !hasImage) return;
+  if (!chatFriend) return;
   const r = roomId(me.uid, chatFriend.uid);
+  const replyPayload = replyTo ? { id: replyTo.id, text: replyTo.text, senderName: replyTo.senderName } : null;
   try {
-    await addDoc(collection(db,'chats',r,'messages'), { senderId:me.uid, text, createdAt:serverTimestamp() });
-    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage:text, lastAt:serverTimestamp() }, { merge:true });
-  } catch(e){ console.error(e); toast('Failed to send message.', true); $('c-in').value = text; }
+    let imageUrl = null;
+    if (hasImage) {
+      const file = pendingImageFile;
+      const storagePath = `chat-images/${r}/${Date.now()}_${file.name}`;
+      const sRef = storageRef(storage, storagePath);
+      await uploadBytes(sRef, file);
+      imageUrl = await getDownloadURL(sRef);
+    }
+    const msgData = { senderId: me.uid, text, createdAt: serverTimestamp() };
+    if (replyPayload) msgData.replyTo = replyPayload;
+    if (imageUrl) msgData.imageUrl = imageUrl;
+    await addDoc(collection(db,'chats',r,'messages'), msgData);
+    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp() }, { merge:true });
+    $('c-in').value = '';
+    clearReply();
+    clearImage();
+  } catch(e){ console.error(e); toast('Failed to send message.', true); }
 }
 $('c-send').onclick = send;
-$('c-in').addEventListener('keypress', e => { if (e.key==='Enter') send(); });
+$('c-in').addEventListener('keypress', e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+
+/* image picking */
+$('img-btn').onclick = () => $('img-input').click();
+$('img-input').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('Only images allowed', true); return; }
+  if (file.size > 5 * 1024 * 1024) { toast('Image must be under 5MB', true); return; }
+  pendingImageFile = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    $('img-preview').src = ev.target.result;
+    $('img-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+};
+function clearImage(){
+  pendingImageFile = null;
+  $('img-preview').src = '';
+  $('img-preview').style.display = 'none';
+  $('img-input').value = '';
+}
 
 /* ---------- logout ---------- */
 $('logout').onclick = async () => {

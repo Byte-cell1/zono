@@ -3,26 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>War Mode | Tactical</title>
+<title>War Mode | Armory</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>const J='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';['loaders/GLTFLoader','utils/SkeletonUtils','shaders/CopyShader','shaders/LuminosityHighPassShader','postprocessing/EffectComposer','postprocessing/ShaderPass','postprocessing/RenderPass','postprocessing/UnrealBloomPass'].forEach(f=>document.write('<script src="'+J+f+'.js"><\/script>'))</script>
 <style>
 :root{
-  --bg:#050507; --panel:rgba(15,15,20,.6); --mint:#ccff00; --red:#ff3366; --blue:#00d4ff;
+  --bg:#050507; --panel:rgba(15,15,20,.85); --mint:#ccff00; --red:#ff3366; --blue:#00d4ff;
   --fh:'Rajdhani',sans-serif; --fb:'Rajdhani',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:var(--fb);user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
-/* Cinematic Vignette & Grain */
+/* --- Cinematic Vignette & Grain --- */
 #vignette{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 40%,#000000dd 100%);opacity:1}
 #grain{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* HUD */
+/* --- ARMORY UI --- */
+#armory{position:fixed;inset:0;z-index:20;display:flex;background:rgba(5,5,7,0.7);backdrop-filter:blur(10px);pointer-events:auto}
+#armory.hide{display:none}
+.arm-panel{background:var(--panel);border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:12px;backdrop-filter:blur(5px);pointer-events:auto}
+#arm-left{position:absolute;left:40px;top:80px;width:300px;display:flex;flex-direction:column;gap:15px}
+#arm-right{position:absolute;right:40px;top:80px;width:300px;display:flex;flex-direction:column;gap:15px}
+.arm-title{font-family:var(--fh);font-size:1.5rem;color:var(--mint);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+.weapon-btn{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;cursor:pointer;transition:0.2s;font-weight:600}
+.weapon-btn:hover{background:rgba(255,255,255,.15)}
+.weapon-btn.active{border-color:var(--mint);background:rgba(204,255,0,.1);color:var(--mint)}
+.mission-box{background:rgba(0,0,0,0.5);border-left:3px solid var(--blue);padding:10px;margin-bottom:10px}
+.mission-title{font-size:0.9rem;color:var(--blue);font-weight:bold}
+.mission-desc{font-size:0.8rem;color:#ccc;margin-top:5px}
+#start-btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--mint);color:#000;font-family:var(--fh);font-size:1.5rem;padding:15px 40px;border-radius:8px;cursor:pointer;font-weight:bold;border:none;box-shadow:0 0 20px var(--mint);pointer-events:auto}
+#start-btn:hover{background:#fff;box-shadow:0 0 30px #fff}
+
+/* --- Modern Tactical HUD --- */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:var(--fh);text-shadow:0 1px 3px #000}
 .hide{display:none!important}
+
 #compass{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:2px;opacity:.8}
 #clock{position:absolute;top:45px;left:50%;transform:translateX(-50%);font-size:.9rem;color:var(--mint);font-weight:600;letter-spacing:1px}
 #minimap-wrap{position:absolute;top:20px;left:20px;width:160px;height:160px;border-radius:50%;border:2px solid rgba(255,255,255,.15);background:#0008;overflow:hidden}
@@ -32,7 +49,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sq-hp{width:40px;height:4px;background:#fff3;border-radius:2px;overflow:hidden}
 .sq-hp i{display:block;height:100%;background:var(--mint)}
 
-/* Bottom Right HUD */
 #bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:12px}
 .hud-row{display:flex;align-items:center;gap:15px}
 .hud-icon svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 2px 2px #000)}
@@ -45,7 +61,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .hud-ammo-text small{font-size:1.2rem;color:#aaa}
 #hud-percent{font-family:var(--fh);font-size:2rem;font-weight:700;color:#ff5500;margin-left:10px}
 
-/* Crosshair & Scope */
 #crosshair{position:fixed;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);z-index:9;pointer-events:none}
 #crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #crosshair::before{left:9px;top:0;width:2px;height:20px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
@@ -56,22 +71,51 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #scope::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#000}
 #scope::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#000}
 
-/* Fullscreen Map */
-#fullmap{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#000c;backdrop-filter:blur(5px);font-family:var(--fh)}
-#fullmap.on{display:grid}
-#fullmap canvas{background:#111;border:2px solid var(--mint);box-shadow:0 0 50px #000}
+#killfeed{position:fixed;top:20px;right:20px;z-index:10;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none;font-size:.85rem}
+.kf{background:#0008;padding:4px 10px;border-radius:2px;animation:kfIn .3s}
+@keyframes kfIn{from{opacity:0;transform:translateX(20px)}}
 
 #toast{position:fixed;top:15%;left:50%;transform:translateX(-50%);z-index:40;background:#000c;border-left:3px solid var(--mint);padding:10px 20px;font-weight:600;opacity:0;transition:.3s;pointer-events:none}
 #toast.s{opacity:1}
 
-/* Debug Box */
-#debug { position: fixed; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: #ff3333; font-family: monospace; font-size: 12px; padding: 10px; z-index: 100; pointer-events: none; display: none; max-height: 200px; overflow-y: auto; width: 300px; }
+#debug { position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.8); color: #ff3333; font-family: monospace; font-size: 12px; padding: 10px; z-index: 100; pointer-events: none; display: none; max-height: 200px; overflow-y: auto; width: 300px; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="vignette"></div><div id="grain"></div>
 <div id="debug"></div>
+
+<!-- ARMORY SCREEN -->
+<div id="armory">
+  <div id="arm-left" class="arm-panel">
+    <div class="arm-title">Loadout</div>
+    <div id="weapon-list"></div>
+  </div>
+  <div id="arm-right" class="arm-panel">
+    <div class="arm-title">Missions</div>
+    <div class="mission-box">
+      <div class="mission-title">Operation: Sandstorm</div>
+      <div class="mission-desc">Capture and hold zones A, B, and C. First team to 200 points wins.</div>
+    </div>
+    <div class="mission-box">
+      <div class="mission-title">Daily Objective</div>
+      <div class="mission-desc">Get 10 Headshots with the AK-47.</div>
+    </div>
+    <div style="margin-top:20px;font-size:0.8rem;color:#888">
+      <p><b>Controls:</b></p>
+      <p>WASD - Move</p>
+      <p>SHIFT - Sprint</p>
+      <p>C - Slide</p>
+      <p>SPACE - Jump</p>
+      <p>E - Enter Vehicle</p>
+      <p>G - Frag Grenade</p>
+      <p>F - Smoke Grenade</p>
+      <p>V - Toggle 1st/3rd Person</p>
+    </div>
+  </div>
+  <button id="start-btn">DEPLOY TO WARZONE</button>
+</div>
 
 <div id="hud" class="hide">
   <div id="compass">N 000°</div>
@@ -98,7 +142,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
 <div id="crosshair" class="hide"></div>
 <div id="scope"></div>
-<div id="fullmap"><canvas id="mapCanvas" width="800" height="800"></canvas></div>
+<div id="killfeed"></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -140,8 +184,8 @@ const GK=Object.keys(GUNS);
 
 /* ---------- state ---------- */
 let me,myName='Player',myTeam='red',M={},G={phase:'play'},P={},SB={},joining=false;
-let hp=100,dead=false,respawnAt=0,spawnProtectUntil=0,lastShot=0,shotCount=0,ready3d=false,ads=false,firing=false,endSent=false,botsOn=false,spawned=false,lastDmg=null,reloading=false,reloadT=0;
-let myGun='assault',ammo=GUNS.assault.ammo,reserve=120;
+let hp=100,armor=100,dead=false,respawnAt=0,spawnProtectUntil=0,lastShot=0,shotCount=0,ready3d=false,ads=false,firing=false,endSent=false,botsOn=false,spawned=false,lastDmg=null,reloading=false,reloadT=0;
+let myGun='assault',ammo=GUNS.assault.ammo;
 let fpv=true,vmMove=0,vmKick=0,vmA=0,reloadEnd=0,lastHurtT=0,streak=0,multi=0,lastKillT=0;const vmSway={x:0,y:0};
 let camYaw=0,camPitch=.1,shake=0,lastSend=0,sliding=false,sprinting=false,lastRy=0;
 const mp={x:0,z:0,ry:0},keys={};let jx=0,jy=0;
@@ -287,20 +331,16 @@ function buildMap(){
 
   [[0,-MAP-1,2*MAP,10,2],[0,MAP+1,2*MAP,10,2],[-MAP-1,0,2,10,2*MAP],[MAP+1,0,2,10,2*MAP]].forEach(([x,z,w,h,d])=>solid(x,z,w,h,d,std(0x222)));
 
-  // ZONE 1: City (North)
   for(let i=0;i<40;i++){
     const bx=(R()-.5)*150, bz=-80-(R()*150);
     if(Math.abs(bx)<20) continue;
     ruinedBuilding(bx, bz, 15+R()*20, 15+R()*20, 10+R()*20);
   }
-  // ZONE 2: Forest Camp (South West)
   for(let i=0;i<80;i++){ spawnTrees(-80-R()*150, 80+R()*150); }
-  // ZONE 3: Military Base (South East)
   solid(150, 150, 80, 20, 80, wallM('#a08860', 80, 20)); 
   for(let i=0;i<20;i++) barrier(100+i*8, 150, 0);
   for(let i=0;i<30;i++) sandbag(150+(R()-.5)*60, 100+(R()-.5)*100);
 
-  // Vehicles
   for(let i=0;i<10;i++) spawnCar((R()-.5)*200, (R()-.5)*200, R()>.5?0:Math.PI/2, 0x3a402a);
   
   OBJ_ZONES.forEach(z => {
@@ -446,7 +486,7 @@ function animate(mesh,dt,speed,slide){const u=mesh.userData;if(u.human){humanAni
 function ensurePlayer(uid,name,team,isBot){
  if(P[uid]||!ready3d)return;const m=mkHumanoid(name,team),b=BASE[team]||BASE.red;
  m.position.set(b.x+(Math.random()-.5)*5,0,b.z+(Math.random()-.5)*5);scene.add(m);
- P[uid]={mesh:m,name,tx:m.position.x,tz:m.position.z,ry:0,team,alive:true,hp:100,isBot:!!isBot,seen:Date.now(),lastX:m.position.x,lastZ:m.position.z,
+ P[uid]={mesh:m,name,tx:m.position.x,tz:m.position.z,ry:0,team,alive:true,hp:100,armor:100,isBot:!!isBot,seen:Date.now(),lastX:m.position.x,lastZ:m.position.z,
   botState:isBot?{target:null,nextShot:0,nextMove:0,nextLos:0,wp:{x:b.x,z:b.z},td:0}:null};
  rebuildTargets();
 }
@@ -584,7 +624,7 @@ function die(by){dead=true;streak=0;multi=0;respawnAt=performance.now()+RESPAWN_
  if(P[me.uid])P[me.uid].mesh.visible=false;$('respawn').classList.add('on');
  setDoc(doc(pcol,me.uid),{d:increment(1),kb:k?k.name:'?',kt:k?k.team:'red',ku:by,al:false},{merge:true}).catch(()=>{});
  if(k){if(k.isBot)addScore(k.team);else{setDoc(doc(pcol,by),{k:increment(1)},{merge:true}).catch(()=>{});addScore(k.team)}feed(k.name,myName,k.team,myTeam)}}
-function respawn(){dead=false;hp=100;ammo=GUNS[myGun].ammo;reloading=false;const b=BASE[myTeam];mp.x=b.x+(Math.random()-.5)*6;mp.z=b.z+(Math.random()-.5)*6;
+function respawn(){dead=false;hp=100;armor=100;ammo=GUNS[myGun].ammo;reloading=false;const b=BASE[myTeam];mp.x=b.x+(Math.random()-.5)*6;mp.z=b.z+(Math.random()-.5)*6;
  const[nx,nz]=collide(mp.x,mp.z,.6);mp.x=nx;mp.z=nz;
  spawnProtectUntil=performance.now()+2500;if(P[me.uid])P[me.uid].mesh.visible=true;$('respawn').classList.remove('on');updHud();send(true)}
 function reload(){if(reloading||ammo===GUNS[myGun].ammo)return;reloading=true;reloadEnd=performance.now()+GUNS[myGun].reload;updHud();sfx(400,.06,.2,false);const g=myGun;
@@ -769,9 +809,6 @@ function updateObjectives(now) {
     
     const color = objState[z.id] === 'red' ? 0xff3366 : objState[z.id] === 'blue' ? 0x00d4ff : 0x555555;
     z.mesh.material.color.setHex(color);
-    
-    const el = $('obj' + z.id);
-    if(el) el.className = 'obj ' + objState[z.id];
   });
   
   if (objState.A === myTeam) teamScores[myTeam] += 1;
@@ -823,7 +860,6 @@ function step(dt,now){
   vmMove=moved;meP.mesh.position.set(mp.x,0,mp.z);meP.mesh.rotation.y=mp.ry;
   meP.mesh.visible = true;
   
-  // Attach gun based on view
   if (!fpv) {
     vm.visible = false;
     const hand = meP.mesh.getObjectByName('mixamorigRightHand') || meP.mesh.getObjectByName('RightHand');
@@ -871,7 +907,6 @@ function step(dt,now){
     cam.position.copy(camP);
     cam.lookAt(camP.x-off.x,camP.y-off.y,camP.z-off.z)
  } else {
-    // 3rd Person Camera Pull Back
     cam.position.copy(camP);
     cam.lookAt(pivot)
  }
@@ -885,7 +920,6 @@ function step(dt,now){
 
 /* ---------- Minimap ---------- */
 const mm=$('minimap').getContext('2d');
-const mapCanvas=$('mapCanvas').getContext('2d');
 function drawMap(){
   const W=160,s=W/(2*MAP),X=v=>(v+MAP)*s;
   mm.clearRect(0,0,W,W);
@@ -914,34 +948,6 @@ function drawMap(){
   mm.fillStyle='#ccff00';mm.font='bold 10px Rajdhani';mm.textAlign='center';mm.fillText('N',W/2,12);
 }
 
-// Fullscreen Map Draw
-function drawFullMap() {
-  if(!$('fullmap').classList.contains('on')) return;
-  const W=800,s=W/(2*MAP),X=v=>(v+MAP)*s;
-  mapCanvas.clearRect(0,0,W,W);
-  mapCanvas.fillStyle='#111';mapCanvas.fillRect(0,0,W,W);
-  
-  mapCanvas.fillStyle='#333';colliders.forEach(c=>mapCanvas.fillRect(X(c.x-c.hw),X(c.z-c.hd),c.hw*2*s,c.hd*2*s));
-  
-  OBJ_ZONES.forEach(z => {
-    const col = objState[z.id] === 'red' ? '#ff3366' : objState[z.id] === 'blue' ? '#00d4ff' : '#888';
-    mapCanvas.fillStyle = col; mapCanvas.beginPath(); mapCanvas.arc(X(z.x), X(z.z), z.r*s, 0, 7); mapCanvas.fill();
-    mapCanvas.fillStyle = '#fff'; mapCanvas.font='bold 20px Rajdhani'; mapCanvas.textAlign='center'; mapCanvas.fillText(z.id, X(z.x), X(z.z)+8);
-  });
-  
-  mapCanvas.fillStyle='#fff';vehicles.forEach(v=>mapCanvas.fillRect(X(v.x)-4,X(v.z)-4,8,8));
-  
-  for(const[u,p]of Object.entries(P)){
-    if(!p.alive||u===me.uid)continue;
-    mapCanvas.fillStyle= p.team===myTeam ? '#ccff00' : '#ff3366';
-    mapCanvas.fillRect(X(p.mesh.position.x)-3,X(p.mesh.position.z)-3,6,6);
-  }
-  
-  mapCanvas.save();mapCanvas.translate(X(mp.x),X(mp.z));mapCanvas.rotate(-mp.ry+Math.PI);
-  mapCanvas.fillStyle='#fff';mapCanvas.beginPath();mapCanvas.moveTo(0,-10);mapCanvas.lineTo(8,8);mapCanvas.lineTo(-8,8);mapCanvas.fill();
-  mapCanvas.restore();
-}
-
 function updSquad(){
   if(!me||!P[me.uid])return;
   const el=$('squad');
@@ -957,13 +963,7 @@ function updSquad(){
 /* ---------- Network ---------- */
 function send(force){lastSend=performance.now();if(!me)return;
  setDoc(doc(pcol,me.uid),{x:+mp.x.toFixed(2),z:+mp.z.toFixed(2),ry:+mp.ry.toFixed(2),t:myTeam,n:myName,al:!dead,sc:shotCount,ts:Date.now()},{merge:true}).catch(()=>{})}
-function showSB(on){$('scoreboard').classList.toggle('on',on);if(!on)return;
- const teams={red:[],blue:[]};
- for(const[u,d]of Object.entries(SB)){const t=d.t==='red'?'red':'blue';teams[t].push([u,d])}
- const rows=t=>teams[t].sort((a,b)=>(b[1].k||0)-(a[1].k||0)).map(([u,d])=>`<tr><td>${esc(d.n||'Player')}${u===me.uid?' <span style="color:var(--mint)">(you)</span>':''}</td><td>${d.k||0}</td><td>${d.d||0}</td></tr>`).join('');
- $('sbTeams').innerHTML=
-  `<div class="sb-team red"><h3>AREA BOYS</h3><table><tr><th>Player</th><th>K</th><th>D</th></tr>${rows('red')}</table></div>`+
-  `<div class="sb-team blue"><h3>STREET KINGS</h3><table><tr><th>Player</th><th>K</th><th>D</th></tr>${rows('blue')}</table></div>`}
+
 const U={};
 const isHost=()=>me&&(M.host?M.host===me.uid:(M.players||[])[0]===me.uid);
 const teamOf=u=>(M.teams?.red||[]).includes(u)?'red':(M.teams?.blue||[]).includes(u)?'blue':null;
@@ -989,11 +989,11 @@ async function onMatch(s){
    myTeam=t;
  } else myTeam=teamOf(me.uid);
  
- if(ph==='lobby'&&isHost()){
-   const teams={red:[...(M.teams?.red||[])],blue:[...(M.teams?.blue||[])]};
-   for(const u of pl){if(teams.red.includes(u)||teams.blue.includes(u))continue;(teams.red.length<=teams.blue.length?teams.red:teams.blue).push(u)}
-   await updateDoc(mref,{status:'active',phase:'active',teams,'g.phase':'play','g.status':'active','g.teamKills':{red:0,blue:0},'g.endsAt':Date.now()+MATCH_MS}).catch(()=>{});
-   return;
+ // Armory Logic
+ if(ph === 'lobby') {
+   $('armory').classList.remove('hide');
+ } else {
+   $('armory').classList.add('hide');
  }
  
  G.phase = 'play';
@@ -1010,22 +1010,34 @@ async function onMatch(s){
  }
  if(!botsOn)spawnBots();
  
- const ended=M.status==='ended'||G.status==='ended';
- if(ended){firing=false;document.exitPointerLock&&document.exitPointerLock();}
  rebuildTargets();
 }
 
+/* ---------- Armory UI ---------- */
+const weaponListEl = $('weapon-list');
+GK.forEach(key => {
+  const div = document.createElement('div');
+  div.className = 'weapon-btn' + (key === myGun ? ' active' : '');
+  div.innerHTML = `<span>${GUNS[key].name}</span><span>${GUNS[key].dmg} DMG</span>`;
+  div.onclick = () => {
+    document.querySelectorAll('.weapon-btn').forEach(el => el.classList.remove('active'));
+    div.classList.add('active');
+    myGun = key;
+    ammo = GUNS[key].ammo;
+    updHud();
+    swap(key);
+  };
+  weaponListEl.appendChild(div);
+});
+
+$('start-btn').onclick = () => {
+  $('armory').classList.add('hide');
+  toast('Match Started');
+};
+
 /* ---------- Loop & Boot ---------- */
 let last=performance.now();
-function loop(t){
-  requestAnimationFrame(loop);
-  const dt=Math.min((t-last)/1000,.05);last=t;
-  if(!ready3d||!me)return;
-  step(dt,t);
-  updFx(dt);
-  drawFullMap();
-  composer?composer.render():ren.render(scene,cam);
-}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(!ready3d||!me)return;step(dt,t);updFx(dt);composer?composer.render():ren.render(scene,cam)}
 
 onAuthStateChanged(auth,async user=>{
  if(!user){location.href='../login.html';return}

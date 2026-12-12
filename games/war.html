@@ -38,12 +38,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sq-name{width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sq-dist{color:#aaa;font-size:.7rem}
 
-/* --- MATCHING HUD BOTTOM RIGHT --- */
-#bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:8px}
+/* --- HUD BOTTOM RIGHT (SVG ICONS) --- */
+#bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:12px}
 .hud-row{display:flex;align-items:center;gap:15px}
-.hud-icon{font-size:1.5rem;filter:drop-shadow(0 2px 2px #000)}
+.hud-icon svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 2px 2px #000)}
 .hud-bars{display:flex;flex-direction:column;gap:4px;flex-grow:1}
-.hud-bar-bg{width:220px;height:12px;background:#000a;border-radius:20px;overflow:hidden;position:relative}
+.hud-bar-bg{width:220px;height:10px;background:#000a;border-radius:20px;overflow:hidden;position:relative;border:1px solid #333}
 .hud-bar-fill{height:100%;transition:width .1s;border-radius:20px}
 #hp-fill{background:#00ff44;width:100%;box-shadow:0 0 10px #00ff4488}
 #armor-fill{background:#00aaff;width:100%;box-shadow:0 0 10px #00aaff88}
@@ -98,7 +98,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
   <div id="bottom-right">
     <div class="hud-row">
-      <div class="hud-icon">❤️</div>
+      <!-- SVG Heart Icon -->
+      <div class="hud-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
       <div class="hud-bars">
         <div class="hud-bar-bg"><div class="hud-bar-fill" id="hp-fill"></div></div>
         <div class="hud-bar-bg"><div class="hud-bar-fill" id="armor-fill"></div></div>
@@ -106,7 +109,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
       <div id="hud-percent">100%</div>
     </div>
     <div class="hud-row" style="margin-top:10px">
-      <div class="hud-icon">🔫</div>
+      <!-- SVG Gun Icon -->
+      <div class="hud-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 10h-2V7h2v3zm-2-5H7v2h10V5zm-8 9H3v2h6v-2zm4-5H9v2h4V9zm-2 5H5v2h6v-2zm6-2v2h4v-2h-4zm0-6h-2v2h2V6z"/></svg>
+      </div>
       <div class="hud-ammo-text">
         <span id="ammo">30</span><small>/ <span id="ammo-reserve">120</span></small>
       </div>
@@ -123,7 +129,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div id="killfeed"></div>
 <div id="respawn"><div><b>DOWN</b><small id="rsp" style="display:block;margin-top:10px;color:#fff;font-size:1.2rem"></small></div></div>
 <div id="toast"></div>
-<div id="padStatus">🎮 CONTROLLER CONNECTED</div>
+<div id="padStatus">CONTROLLER CONNECTED</div>
 <div id="scoreboard"><div class="sb-inner"><h2 style="text-align:center;color:var(--mint);margin-bottom:20px;letter-spacing:2px">MATCH STATUS</h2><div id="sbTeams"></div></div></div>
 
 <script type="module">
@@ -638,16 +644,20 @@ function updHud(){
   $('gn').textContent=g.name;
   
   const hpf = $('hp-fill');
-  hpf.style.width = hp + '%';
-  $('hud-percent').textContent = Math.ceil(hp) + '%';
-  $('hud-percent').style.color = hp > 50 ? '#ff5500' : (hp > 25 ? '#ffaa00' : '#ff0000');
+  if(hpf) hpf.style.width = hp + '%';
+  const hpP = $('hud-percent');
+  if(hpP) { hpP.textContent = Math.ceil(hp) + '%'; hpP.style.color = hp > 50 ? '#ff5500' : (hp > 25 ? '#ffaa00' : '#ff0000'); }
   
   $('ammo').classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
 }
 
-function updReloadBar(){if(!reloading){$('reloadbar').classList.remove('on');return}
- const el=$('reloadbar');if(!el.classList.contains('on'))el.classList.add('on');
- const p=clamp(1-(reloadEnd-performance.now())/GUNS[myGun].reload,0,1);el.firstElementChild.style.width=(p*100)+'%'}
+function updReloadBar(){
+  if(!reloading){const el=$('reloadbar'); if(el) el.classList.remove('on'); return}
+ const el=$('reloadbar');if(!el)return;
+ if(!el.classList.contains('on'))el.classList.add('on');
+ const p=clamp(1-(reloadEnd-performance.now())/GUNS[myGun].reload,0,1);
+ if(el.firstElementChild) el.firstElementChild.style.width=(p*100)+'%';
+}
 
 /* ---------- Bots ---------- */
 function spawnBots(){if(botsOn)return;botsOn=true;for(let i=0;i<BOT_COUNT;i++)ensurePlayer('bot_'+i,'Striker '+(i+1),i%2?'blue':'red',true)}
@@ -701,7 +711,7 @@ function pollPad(){
  const gps=navigator.getGamepads?navigator.getGamepads():[];
  let gp=null;for(const g of gps){if(g&&g.connected){gp=g;break}}
  if(!gp){if(padState.connected){padState.connected=false;$('padStatus').classList.remove('on');toast('Controller disconnected')}return}
- if(!padState.connected){padState.connected=true;$('padStatus').classList.add('on');setTimeout(()=>$('padStatus').classList.remove('on'),2500);toast('🎮 Controller connected')}
+ if(!padState.connected){padState.connected=true;$('padStatus').classList.add('on');setTimeout(()=>$('padStatus').classList.remove('on'),2500);toast('Controller connected')}
  if(G.phase!=='play'||!me)return;
  const b=gp.buttons,ax=gp.axes;
  const pressed=(i)=>b[i]&&b[i].pressed;
@@ -731,7 +741,7 @@ function pollPad(){
  if(rt){if(!firing){firing=true;if(!['ar','smg'].includes(GUNS[myGun].type))fire()}}else firing=false;
 }
 function padLoop(){pollPad();requestAnimationFrame(padLoop)}
-addEventListener('gamepadconnected',e=>{toast('🎮 '+e.gamepad.id.split('(')[0].trim())});
+addEventListener('gamepadconnected',e=>{toast('Controller '+e.gamepad.id.split('(')[0].trim())});
 addEventListener('gamepaddisconnected',()=>toast('Controller disconnected'));
 padLoop();
 
@@ -804,7 +814,7 @@ function updateObjectives(now) {
     z.mesh.material.color.setHex(color);
     
     const el = $('obj' + z.id);
-    el.className = 'obj ' + objState[z.id];
+    if(el) el.className = 'obj ' + objState[z.id];
   });
   
   if (objState.A === myTeam) teamScores[myTeam] += 1;

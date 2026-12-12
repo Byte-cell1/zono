@@ -108,7 +108,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
       <p>SHIFT - Sprint</p>
       <p>C - Slide</p>
       <p>SPACE - Jump</p>
-      <p>E - Enter Vehicle</p>
       <p>G - Frag Grenade</p>
       <p>F - Smoke Grenade</p>
       <p>V - Toggle 1st/3rd Person</p>
@@ -195,6 +194,12 @@ let smokeGrenades=[];
 let objState={A:'neutral', B:'neutral', C:'neutral'};
 let teamScores={red:0, blue:0};
 let lastObjectiveTick=0;
+
+const OBJ_ZONES = [
+  { id: 'A', x: 0, z: -150, r: 20 },
+  { id: 'B', x: -150, z: 150, r: 20 },
+  { id: 'C', x: 150, z: 150, r: 20 }
+];
 
 const THEME={bg:0x2a2e35,top:0x505865,fog:0x8c959e,gnd:'#4a4c4f',sun:0xffeebb,si:1.8,leaf:0x3a4a3a};
 
@@ -298,12 +303,6 @@ function buildMap(){
   });
 
   // Add objective zones
-  const OBJ_ZONES = [
-    { id: 'A', x: 0, z: -150, r: 20 },
-    { id: 'B', x: -150, z: 150, r: 20 },
-    { id: 'C', x: 150, z: 150, r: 20 }
-  ];
-
   OBJ_ZONES.forEach(z => {
     const ring = new T.Mesh(new T.TorusGeometry(z.r, 1, 8, 32), new T.MeshBasicMaterial({color: 0xffffff, transparent:true, opacity:0.3}));
     ring.rotation.x = Math.PI/2;
@@ -590,7 +589,6 @@ function hurt(d,by){if(dead||G.phase!=='play'||performance.now()<spawnProtectUnt
  const v=$('vignette');v.style.background='radial-gradient(circle,transparent 40%,#ff0000aa)';const now=performance.now();if(now-vigDebounce>60){vigDebounce=now;setTimeout(()=>v.style.background='radial-gradient(circle,transparent 50%,#000000aa 100%)',250)}
  if(hp<=0)die(by)}
 function die(by){dead=true;streak=0;multi=0;respawnAt=performance.now()+RESPAWN_MS;ads=false;setADS(false);firing=false;const k=P[by];
- if(driving){driving.speed=0;driving=null;}
  if(P[me.uid])P[me.uid].mesh.visible=false;$('respawn').classList.add('on');
  setDoc(doc(pcol,me.uid),{d:increment(1),kb:k?k.name:'?',kt:k?k.team:'red',ku:by,al:false},{merge:true}).catch(()=>{});
  if(k){if(k.isBot)addScore(k.team);else{setDoc(doc(pcol,by),{k:increment(1)},{merge:true}).catch(()=>{});addScore(k.team)}feed(k.name,myName,k.team,myTeam)}}
@@ -770,7 +768,7 @@ function step(dt,now){
  if(!dead&&hp<100&&now-lastHurtT>5000){hp=Math.min(100,hp+22*dt);updHud()}
  
  const meP=P[me.uid];
- if(!dead&&meP&&!driving){
+ if(!dead&&meP){
   if(firing&&['ar','smg'].includes(GUNS[myGun].type))fire();
   const[fx,fz]=fwdV(),[rx,rz]=rgtV();
   const fw=(keys.w?1:0)-(keys.s?1:0)+jy+(keys.padFw||0);
@@ -802,10 +800,6 @@ function step(dt,now){
   animate(meP.mesh,dt,moved,sliding&&moved>0);
   if(now-lastSend>150)send();
  }
- if(driving && meP) {
-   meP.mesh.position.set(mp.x, -2, mp.z);
-   if(now-lastSend>150)send();
- }
  
  for(const[u,p]of Object.entries(P)){if(u===me.uid||p.isBot)continue;const m=p.mesh,ox=m.position.x,oz=m.position.z;
   m.position.x+=(p.tx-ox)*Math.min(1,dt*10);m.position.z+=(p.tz-oz)*Math.min(1,dt*10);
@@ -820,10 +814,7 @@ function step(dt,now){
  rc.set(pivot,off);rc.far=dist+.3;const ch=rc.intersectObjects([...wallMeshes,ground]);const dd=ch.length?Math.max(.4,ch[0].distance-.3):dist;
  camP.copy(pivot).addScaledVector(off,dd);if(shake>.001){camP.x+=(Math.random()-.5)*shake;camP.y+=(Math.random()-.5)*shake;shake*=.85}
  
- if(driving) {
-    cam.position.set(mp.x - Math.sin(mp.ry)*8, 5, mp.z - Math.cos(mp.ry)*8);
-    cam.lookAt(mp.x + Math.sin(mp.ry)*5, 2, mp.z + Math.cos(mp.ry)*5);
- } else if(fpv){
+ if(fpv){
     const bob=Math.min(1,vmMove/5)*Math.abs(Math.sin(now/(sprinting?110:150)))*.04*(ads?.3:1);
     camP.set(mp.x+(Math.random()-.5)*shake*.4,1.62+bob+(Math.random()-.5)*shake*.4,mp.z);
     cam.position.copy(camP);
@@ -854,8 +845,6 @@ function drawMap(){
     mm.fillStyle = col; mm.beginPath(); mm.arc(X(z.x), X(z.z), z.r*s, 0, 7); mm.fill();
     mm.fillStyle = '#fff'; mm.font='bold 10px Rajdhani'; mm.textAlign='center'; mm.fillText(z.id, X(z.x), X(z.z)+3);
   });
-  
-  mm.fillStyle='#fff';vehicles.forEach(v=>mm.fillRect(X(v.x)-2,X(v.z)-2,4,4));
   
   for(const[u,p]of Object.entries(P)){
     if(!p.alive||u===me.uid||p.team===myTeam)continue;

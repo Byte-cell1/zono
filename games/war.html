@@ -178,6 +178,7 @@ let camYaw=0,camPitch=.1,shake=0,lastSend=0,sliding=false,sprinting=false,lastRy
 const mp={x:0,z:0,ry:0},keys={};let jx=0,jy=0;
 
 let grenades=[];
+let smokeGrenades=[]; // New Smoke Grenades array
 let objState={A:'neutral', B:'neutral', C:'neutral'};
 let teamScores={red:0, blue:0};
 let lastObjectiveTick=0;
@@ -541,9 +542,10 @@ function sfx(f,dur,vol,noiseOn=true){try{AC=AC||new (window.AudioContext||window
  const o=AC.createOscillator();o.type=noiseOn?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+dur);o.connect(g);o.start(t);o.stop(t+dur)}catch(e){}}
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('s');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('s'),2600)};
 
-/* ---------- Grenades ---------- */
+/* ---------- Grenades & Smoke ---------- */
 const grenadeGeo = new T.SphereGeometry(0.15, 8, 8);
 const grenadeMat = new T.MeshStandardMaterial({color:0x2a3a2a, roughness:0.6});
+const smokeMat = new T.MeshBasicMaterial({color:0x555555, transparent:true, opacity:0.8, depthWrite:false});
 
 function throwGrenade() {
   if(dead || grenades.length > 3) return;
@@ -555,8 +557,22 @@ function throwGrenade() {
   mesh.position.copy(start);
   scene.add(mesh);
   
-  grenades.push({ mesh, vel, time: 0 });
+  grenades.push({ mesh, vel, time: 0, type: 'frag' });
   sfx(400, 0.1, 0.3);
+}
+
+function throwSmoke() {
+  if(dead || smokeGrenades.length > 2) return;
+  const [fx,fz] = fwdV();
+  const start = new T.Vector3(mp.x + fx*1, 1.6, mp.z + fz*1);
+  const vel = new T.Vector3(fx*20, 6, fz*20);
+  
+  const mesh = new T.Mesh(grenadeGeo, smokeMat);
+  mesh.position.copy(start);
+  scene.add(mesh);
+  
+  smokeGrenades.push({ mesh, vel, time: 0, active: false });
+  sfx(300, 0.1, 0.3);
 }
 
 function updateGrenades(dt) {
@@ -576,6 +592,42 @@ function updateGrenades(dt) {
       explode(g.mesh.position, {dmg: 80, splash: 10});
       scene.remove(g.mesh);
       grenades.splice(i, 1);
+    }
+  }
+
+  // Update Smoke
+  for (let i = smokeGrenades.length - 1; i >= 0; i--) {
+    const s = smokeGrenades[i];
+    s.time += dt;
+    if (!s.active) {
+      s.vel.y -= 20 * dt;
+      s.mesh.position.addScaledVector(s.vel, dt);
+      if (s.mesh.position.y < 0.15) {
+        s.mesh.position.y = 0.15;
+        s.vel.y *= -0.4;
+      }
+      if (s.time > 2) {
+        s.active = true;
+        s.time = 0;
+        scene.remove(s.mesh); // Hide the grenade mesh
+        s.smokeParticles = [];
+        for(let j=0; j<30; j++) {
+          const sm = new T.Mesh(new T.SphereGeometry(1, 8, 8), smokeMat.clone());
+          sm.position.copy(s.mesh.position).add(new T.Vector3((Math.random()-.5)*4, Math.random()*4, (Math.random()-.5)*4));
+          scene.add(sm);
+          s.smokeParticles.push(sm);
+        }
+      }
+    } else {
+      s.time += dt;
+      s.smokeParticles.forEach(p => {
+        p.scale.addScalar(dt * 2);
+        p.material.opacity -= dt * 0.2;
+      });
+      if (s.time > 8) {
+        s.smokeParticles.forEach(p => scene.remove(p));
+        smokeGrenades.splice(i, 1);
+      }
     }
   }
 }
@@ -639,24 +691,25 @@ function setADS(v){ads=v;const s=!!GUNS[myGun].scope&&v;$('scope').classList.tog
 
 function updHud(){
   const g=GUNS[myGun];
-  $('ammo').textContent=ammo;
-  $('ammo-reserve').textContent=g.ammo;
-  $('gn').textContent=g.name;
+  const a = $('ammo'), ar = $('ammo-reserve'), gn = $('gn');
+  if(a) a.textContent=ammo;
+  if(ar) ar.textContent=g.ammo;
+  if(gn) gn.textContent=g.name;
   
   const hpf = $('hp-fill');
   if(hpf) hpf.style.width = hp + '%';
   const hpP = $('hud-percent');
   if(hpP) { hpP.textContent = Math.ceil(hp) + '%'; hpP.style.color = hp > 50 ? '#ff5500' : (hp > 25 ? '#ffaa00' : '#ff0000'); }
   
-  $('ammo').classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
+  if(a) a.classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
 }
 
 function updReloadBar(){
   if(!reloading){const el=$('reloadbar'); if(el) el.classList.remove('on'); return}
- const el=$('reloadbar');if(!el)return;
- if(!el.classList.contains('on'))el.classList.add('on');
- const p=clamp(1-(reloadEnd-performance.now())/GUNS[myGun].reload,0,1);
- if(el.firstElementChild) el.firstElementChild.style.width=(p*100)+'%';
+  const el=$('reloadbar');if(!el)return;
+  if(!el.classList.contains('on'))el.classList.add('on');
+  const p=clamp(1-(reloadEnd-performance.now())/GUNS[myGun].reload,0,1);
+  if(el.firstElementChild) el.firstElementChild.style.width=(p*100)+'%';
 }
 
 /* ---------- Bots ---------- */
@@ -700,7 +753,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='
  if(k>='1'&&k<='9'&&G.phase==='play') { const i = parseInt(k)-1; if(GK[i]) swap(GK[i]); }
  if(k===' ')e.preventDefault();
  if(k==='e'){toggleVehicle();}
- if(k==='g'){throwGrenade();}});
+ if(k==='g'){throwGrenade();}
+ if(k==='f'){throwSmoke();}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift')sprinting=false;if(k==='c')sliding=false;if(k==='tab')showSB(false)});
 
 /* Gamepad Support */

@@ -74,6 +74,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sb-team table{width:100%;border-collapse:collapse;font-size:1rem}
 .sb-team th,.sb-team td{text-align:left;padding:8px;border-bottom:1px solid #222}
 .sb-team th{color:#888;font-size:.8rem;letter-spacing:1px}
+
+#objective { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; font-family: var(--fh); font-size: 1rem; font-weight: bold; }
+.obj { display: flex; gap: 5px; align-items: center; }
+.obj .dot { width: 12px; height: 12px; border-radius: 50%; background: #555; border: 2px solid #888; }
+.obj.red .dot { background: var(--red); border-color: var(--red); }
+.obj.blue .dot { background: var(--blue); border-color: var(--blue); }
 </style>
 </head>
 <body>
@@ -84,6 +90,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <div id="compass">N 000°</div>
   <div id="clock">5:00</div>
   
+  <div id="objective">
+    <div class="obj" id="objA"><div class="dot"></div> A</div>
+    <div class="obj" id="objB"><div class="dot"></div> B</div>
+    <div class="obj" id="objC"><div class="dot"></div> C</div>
+  </div>
+
   <div id="bottom-right">
     <div class="hud-row">
       <div class="hud-icon">❤️</div>
@@ -132,7 +144,6 @@ const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+M
 const RESPAWN_MS=5000,WIN_SCORE=200,MATCH_MS=300000,BOT_COUNT=12;
 const MAP=200,BASE={red:{x:-180,z:0},blue:{x:180,z:0}};
 
-// --- MODEL FILES ---
 const MODEL_FILES={
   character:'models/Soldier.glb',
   character2:'models/Character.glb',
@@ -220,7 +231,6 @@ new T.TextureLoader().load('https://threejs.org/examples/textures/2294472375_24a
   texture.mapping = T.EquirectangularReflectionMapping;
   texture.encoding = T.sRGBEncoding;
   
-  // Set background and environment
   scene.background = texture;
   scene.environment = pmremGenerator.fromEquirectangular(texture).texture;
 }, undefined, (err) => {

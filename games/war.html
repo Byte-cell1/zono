@@ -38,20 +38,18 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sq-name{width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sq-dist{color:#aaa;font-size:.7rem}
 
-#bottom-right{position:absolute;bottom:20px;right:20px;text-align:right}
-#hp-bar{width:200px;height:6px;background:#0008;border:1px solid #fff3;margin-left:auto;margin-bottom:8px;position:relative}
-#hp-bar i{display:block;height:100%;background:#fff;width:100%;transition:width .1s}
-#hp-text{font-size:1.2rem;font-weight:700;margin-bottom:2px}
-
-#ammo-box{display:flex;align-items:baseline;justify-content:flex-end;gap:5px}
-#ammo{font-size:3rem;font-weight:700;line-height:1}
-#ammo-reserve{font-size:1.2rem;color:#aaa;font-weight:600}
-#gn{font-size:1rem;color:#ccc;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
-#wpType{font-size:.8rem;color:var(--mint);letter-spacing:1px;margin-top:4px}
-#ammo.low{color:var(--red);animation:pulse .7s infinite}
-#reloadbar{width:100px;height:3px;background:#0008;margin-top:5px;margin-left:auto;display:none}
-#reloadbar.on{display:block}
-#reloadbar i{display:block;height:100%;background:var(--mint);width:0}
+/* --- NEW MATCHING HUD BOTTOM RIGHT --- */
+#bottom-right{position:absolute;bottom:30px;right:40px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.hud-row{display:flex;align-items:center;gap:15px}
+.hud-icon{font-size:1.5rem;filter:drop-shadow(0 2px 2px #000)}
+.hud-bars{display:flex;flex-direction:column;gap:4px;flex-grow:1}
+.hud-bar-bg{width:220px;height:12px;background:#000a;border-radius:20px;overflow:hidden;position:relative}
+.hud-bar-fill{height:100%;transition:width .1s;border-radius:20px}
+#hp-fill{background:#00ff44;width:100%;box-shadow:0 0 10px #00ff4488}
+#armor-fill{background:#00aaff;width:100%;box-shadow:0 0 10px #00aaff88}
+.hud-ammo-text{font-family:var(--fh);font-size:2.5rem;font-weight:700;line-height:1;display:flex;align-items:baseline;gap:5px}
+.hud-ammo-text small{font-size:1.2rem;color:#aaa}
+#hud-percent{font-family:var(--fh);font-size:2rem;font-weight:700;color:#ff5500;margin-left:10px}
 
 #crosshair{position:fixed;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);z-index:9;pointer-events:none;transition:opacity .1s}
 #crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
@@ -62,11 +60,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #scope.on{display:block}
 #scope::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#000}
 #scope::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#000}
-
-.dmg{position:fixed;top:50%;left:50%;width:400px;height:400px;margin:-200px 0 0 -200px;z-index:9;pointer-events:none;animation:dm .8s forwards}
-.dmg::before{content:"";position:absolute;top:0;left:150px;right:150px;height:60px;border-radius:50%/100% 100% 0 0;background:linear-gradient(#ff1f3d,transparent)}
-@keyframes dm{to{opacity:0}}
-@keyframes pulse{50%{opacity:.5}}
 
 #toast{position:fixed;top:15%;left:50%;transform:translateX(-50%);z-index:40;background:#000c;border-left:3px solid var(--mint);padding:10px 20px;font-weight:600;opacity:0;transition:.3s;pointer-events:none}
 #toast.s{opacity:1}
@@ -96,26 +89,28 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div id="hud" class="hide">
   <div id="compass">N 000°</div>
   <div id="clock">5:00</div>
-  <div id="objective">
-    <div class="obj" id="objA"><div class="dot"></div> A</div>
-    <div class="obj" id="objB"><div class="dot"></div> B</div>
-    <div class="obj" id="objC"><div class="dot"></div> C</div>
+  
+  <!-- MATCHING HUD -->
+  <div id="bottom-right">
+    <div class="hud-row">
+      <div class="hud-icon">❤️</div>
+      <div class="hud-bars">
+        <div class="hud-bar-bg"><div class="hud-bar-fill" id="hp-fill"></div></div>
+        <div class="hud-bar-bg"><div class="hud-bar-fill" id="armor-fill"></div></div>
+      </div>
+      <div id="hud-percent">100%</div>
+    </div>
+    <div class="hud-row" style="margin-top:10px">
+      <div class="hud-icon">🔫</div>
+      <div class="hud-ammo-text">
+        <span id="ammo">30</span><small>/ <span id="ammo-reserve">120</span></small>
+      </div>
+      <div style="font-family:var(--fh);font-size:.9rem;color:#aaa;margin-left:15px" id="gn">ASSAULT</div>
+    </div>
   </div>
+
   <div id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
   <div id="squad"></div>
-  <div id="bottom-right">
-    <div id="hp-text">100</div>
-    <div id="hp-bar"><i></i></div>
-    <div id="ammo-box">
-      <div>
-        <div id="gn">ASSAULT</div>
-        <div id="ammo">30</div>
-      </div>
-      <div id="ammo-reserve">/ 120</div>
-    </div>
-    <div id="wpType">ASSAULT RIFLE</div>
-    <div id="reloadbar"><i></i></div>
-  </div>
 </div>
 
 <div id="crosshair" class="hide"></div>
@@ -143,14 +138,24 @@ const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+M
 
 const RESPAWN_MS=5000,WIN_SCORE=200,MATCH_MS=300000,BOT_COUNT=12;
 const MAP=200,BASE={red:{x:-180,z:0},blue:{x:180,z:0}};
-const MODEL_FILES={character:'models/character.glb',idle:'models/idle.glb',walk:'models/walk.glb',run:'models/run.glb',slide:'models/slide.glb'};
 
-// YOUR CUSTOM GUNS
+// --- UPDATED MODEL FILES ---
+const MODEL_FILES={
+  character:'models/Soldier.glb', // Loads Soldier
+  character2:'models/Character.glb', // Fallback
+  idle:'models/idle.glb',
+  walk:'models/walk.glb',
+  run:'models/run.glb',
+  slide:'models/slide.glb'
+};
+
 const GUNS={
   assault: { name:'ASSAULT', dmg:32, cooldown:95, range:80, ammo:30, reload:2100, spread:.015, recoil:.05, zoom:1.4, snd:880, type:'ar', label:'ASSAULT RIFLE', file:'models/assault.glb' },
   smg: { name:'SMG', dmg:22, cooldown:65, range:50, ammo:35, reload:1800, spread:.025, recoil:.03, zoom:1.3, snd:1100, type:'smg', label:'SUBMACHINE GUN', file:'models/SMG.glb' },
   shotgun: { name:'SHOTGUN', dmg:18, cooldown:750, range:20, ammo:8, reload:2600, spread:.12, recoil:.15, zoom:1.1, snd:300, pellets:6, type:'shotgun', label:'SHOTGUN', file:'models/Shotgun.glb' },
-  ak47: { name:'AK-47', dmg:45, cooldown:130, range:75, ammo:30, reload:2400, spread:.02, recoil:.09, zoom:1.5, snd:660, type:'ar', label:'ASSAULT RIFLE', file:'models/Ak-47.glb' }
+  ak47: { name:'AK-47', dmg:45, cooldown:130, range:75, ammo:30, reload:2400, spread:.02, recoil:.09, zoom:1.5, snd:660, type:'ar', label:'ASSAULT RIFLE', file:'models/Ak-47.glb' },
+  rifle: { name:'RIFLE', dmg:40, cooldown:120, range:90, ammo:20, reload:2200, spread:.01, recoil:.07, zoom:1.6, snd:800, type:'ar', label:'RIFLE', file:'models/Rifle.glb' },
+  pistol: { name:'PISTOL', dmg:25, cooldown:150, range:40, ammo:12, reload:1500, spread:.03, recoil:.04, zoom:1.2, snd:1200, type:'pistol', label:'PISTOL', file:'models/Pistol.glb' }
 };
 const GK=Object.keys(GUNS);
 
@@ -162,13 +167,11 @@ let fpv=true,vmMove=0,vmKick=0,vmA=0,reloadEnd=0,lastHurtT=0,streak=0,multi=0,la
 let camYaw=0,camPitch=.1,shake=0,lastSend=0,sliding=false,sprinting=false,lastRy=0;
 const mp={x:0,z:0,ry:0},keys={};let jx=0,jy=0;
 
-// Grenade & Objective State
 let grenades=[];
 let objState={A:'neutral', B:'neutral', C:'neutral'};
 let teamScores={red:0, blue:0};
 let lastObjectiveTick=0;
 
-// Vehicle State
 let driving=null;
 const vehicles=[];
 
@@ -176,7 +179,7 @@ const THEME={bg:0x2a2e35,top:0x505865,fog:0x8c959e,gnd:'#4a4c4f',sun:0xffeebb,si
 
 /* ---------- renderer / PBR Setup ---------- */
 const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:"high-performance"});
-ren.setPixelRatio(Math.min(devicePixelRatio,2.0)); // 4K Support
+ren.setPixelRatio(Math.min(devicePixelRatio,2.0));
 ren.outputEncoding=T.sRGBEncoding;
 ren.toneMapping=T.ACESFilmicToneMapping;
 ren.toneMappingExposure=1.25; 
@@ -184,8 +187,8 @@ ren.shadowMap.enabled=true;
 ren.shadowMap.type=T.PCFSoftShadowMap;
 
 const scene=new T.Scene();
-scene.background=new T.Color(THEME.bg);
-scene.fog=new T.FogExp2(THEME.fog,.008);
+scene.background=new T.Color(0x87CEEB); // Blue sky fallback
+scene.fog=new T.FogExp2(0x8c959e,.008); // Warzone fog
 
 const cam=new T.PerspectiveCamera(75,1,.1,500);
 const rc=new T.Raycaster();
@@ -284,7 +287,6 @@ function spawnTrees(x,z) {
   colliders.push({x, z, hw:0.5, hd:0.5});
 }
 
-// Objective Zones
 const OBJ_ZONES = [
   { id: 'A', x: 0, z: -100, r: 15 },
   { id: 'B', x: -100, z: 100, r: 15 },
@@ -352,8 +354,8 @@ let sun;
 function world(){
   buildMap();
   scene.add(cam);
-  loadWeapons(); // Load custom guns
-  loadModels();  // Load characters
+  loadWeapons();
+  loadModels();
   
   scene.add(new T.HemisphereLight(THEME.top,THEME.gnd,.6));
   sun=new T.DirectionalLight(THEME.sun,THEME.si);
@@ -379,34 +381,34 @@ addEventListener('resize',resize);
 
 /* ---------- Load Weapons (.glb) ---------- */
 const weaponLoader = new T.GLTFLoader();
-const vm = new T.Group(); // Viewmodel container
+const vm = new T.Group();
 let vmMuzzle = new T.Object3D();
 const gunModels = {};
 
 function loadWeapons() {
   cam.add(vm);
-  vm.position.set(0.2, -0.2, -0.4);
-  vmMuzzle.position.set(0, 0.02, -0.6);
+  // Place the gun correctly on the screen (bottom right)
+  vm.position.set(0.3, -0.25, -0.5);
+  vmMuzzle.position.set(0, 0, -0.8);
   vm.add(vmMuzzle);
 
-  // Load each gun
   GK.forEach(key => {
     const gun = GUNS[key];
     weaponLoader.load(gun.file, (gltf) => {
       const model = gltf.scene;
       
-      // Auto-scale the model to fit the screen
+      // Auto-scale
       const bb = new T.Box3().setFromObject(model);
       const size = bb.getSize(new T.Vector3());
-      const scale = 0.6 / Math.max(size.x, size.y, size.z);
+      const scale = 0.5 / Math.max(size.x, size.y, size.z);
       model.scale.setScalar(scale);
       
-      // Center the model
+      // Center
       const center = bb.getCenter(new T.Vector3());
       model.position.sub(center.multiplyScalar(scale));
       
-      // Position it in front of camera
-      model.position.set(0.2, -0.15, -0.4);
+      // Offset
+      model.position.set(0, 0, 0);
       
       model.traverse(o => { if(o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       
@@ -415,12 +417,10 @@ function loadWeapons() {
       vm.add(model);
       
       if (key === myGun) {
-        // Update muzzle position based on this gun's length
         vmMuzzle.position.set(0, 0, -size.z * scale * 0.8);
       }
-    }, undefined, (err) => {
-      console.warn("Could not load " + gun.file + ", using fallback.");
-      // Fallback box gun
+    }, undefined, () => {
+      // Fallback
       const fallback = box(.08, .12, .6, std(0x222222), 0, 0, -0.3, vm);
       gunModels[key] = fallback;
       fallback.visible = (key === myGun);
@@ -434,7 +434,6 @@ function swap(k) {
   reloading = false;
   $('reloadbar').classList.remove('on');
   
-  // Hide old model, show new
   if(gunModels[myGun]) gunModels[myGun].visible = false;
   myGun = k;
   if(gunModels[myGun]) gunModels[myGun].visible = true;
@@ -448,7 +447,8 @@ function swap(k) {
 let tmpl=null;const anims={};
 const ld=u=>new Promise(r=>new T.GLTFLoader().load(u,r,undefined,()=>r(null)));
 async function loadModels(){
- const[c,i]=await Promise.all([ld(MODEL_FILES.character),ld(MODEL_FILES.idle)]);const base=c||i;
+ const[c,i]=await Promise.all([ld(MODEL_FILES.character),ld(MODEL_FILES.character2)]);
+ const base=c||i;
  if(base){tmpl=base.scene;tmpl.traverse(o=>{if(o.isMesh)o.castShadow=true})}
  await Promise.all(['idle','walk','run','slide'].map(async k=>{const g=k==='idle'?i:await ld(MODEL_FILES[k]);if(g&&g.animations[0])anims[k]=g.animations[0]}));
 }
@@ -618,12 +618,23 @@ function reload(){if(reloading||ammo===GUNS[myGun].ammo)return;reloading=true;re
  reloadT=setTimeout(()=>{if(g!==myGun)return;reloading=false;ammo=GUNS[g].ammo;updHud();sfx(600,.06,.2,false);$('reloadbar').classList.remove('on')},GUNS[myGun].reload)}
 function setADS(v){ads=v;const s=!!GUNS[myGun].scope&&v;$('scope').classList.toggle('on',s);$('crosshair').classList.toggle('scoped',s)}
 
-function updHud(){const g=GUNS[myGun];
- $('ammo').textContent=ammo;$('gn').textContent=g.name;$('hp-text').textContent=Math.ceil(hp);
- const i=$('hp-bar').firstElementChild;i.style.width=hp+'%';
- $('ammo').classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
- $('wpType').textContent=g.label||'WEAPON';
+function updHud(){
+  const g=GUNS[myGun];
+  $('ammo').textContent=ammo;
+  $('ammo-reserve').textContent=g.ammo; // Just showing max ammo for the style
+  $('gn').textContent=g.name;
+  $('hp-text').textContent=Math.ceil(hp);
+  
+  // Update new HUD bars
+  const hpf = $('hp-fill');
+  hpf.style.width = hp + '%';
+  $('hud-percent').textContent = Math.ceil(hp) + '%';
+  $('hud-percent').style.color = hp > 50 ? '#ff5500' : (hp > 25 ? '#ffaa00' : '#ff0000');
+  
+  $('ammo').classList.toggle('low',!reloading&&ammo<=g.ammo*.25);
+  $('wpType').textContent=g.label||'WEAPON';
 }
+
 function updReloadBar(){if(!reloading){$('reloadbar').classList.remove('on');return}
  const el=$('reloadbar');if(!el.classList.contains('on'))el.classList.add('on');
  const p=clamp(1-(reloadEnd-performance.now())/GUNS[myGun].reload,0,1);el.firstElementChild.style.width=(p*100)+'%'}
@@ -666,7 +677,7 @@ cv.addEventListener('pointermove',e=>{if(touchLook&&touchLook.id===e.pointerId){
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='shift')sprinting=true;if(k==='c')sliding=true;if(k==='r')reload();if(k==='v')fpv=!fpv;
  if(k==='tab'){e.preventDefault();showSB(true)}
- if(k>='1'&&k<='4'&&G.phase==='play') swap(GK[+k-1]);
+ if(k>='1'&&k<='9'&&G.phase==='play') { const i = parseInt(k)-1; if(GK[i]) swap(GK[i]); }
  if(k===' ')e.preventDefault();
  if(k==='e'){toggleVehicle();}
  if(k==='g'){throwGrenade();}});
@@ -799,9 +810,10 @@ function updVM(dt,now){
   vmA+=((ads?1:0)-vmA)*Math.min(1,dt*14);
   
   const bobA=Math.min(1,vmMove/5)*(1-vmA*.8),bt=now/(sprinting?95:140);
-  let x=0.2*(1-vmA)+Math.sin(bt)*.012*bobA-clamp(vmSway.x,-30,30)*.0008;
-  let y=-0.15+vmA*.08-Math.abs(Math.cos(bt))*.012*bobA+clamp(vmSway.y,-30,30)*.0006;
-  let z=-0.4+vmKick*.5;
+  // FIX: Lowered y to put gun in bottom right corner
+  let x=0.3*(1-vmA)+Math.sin(bt)*.012*bobA-clamp(vmSway.x,-30,30)*.0008;
+  let y=-0.25+vmA*.1-Math.abs(Math.cos(bt))*.012*bobA+clamp(vmSway.y,-30,30)*.0006;
+  let z=-0.5+vmKick*.5;
   let rx=-vmKick*1.2,ry=0,rz=0;
   
   if(reloading){const k=Math.sin(clamp(1-(reloadEnd-now)/GUNS[myGun].reload,0,1)*Math.PI);y-=k*.25;rx+=k*.7;rz-=k*.4}

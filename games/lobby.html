@@ -1,179 +1,691 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zono | Match Lobby</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-dark: #050507; --bg-card: #131318; --text-main: #fff; --text-muted: #8b8b93;
-            --primary: #ccff00; --primary-glow: rgba(204,255,0,.4); --accent-red: #ff3366;
-            --font-heading: 'Orbitron', sans-serif; --font-body: 'Rajdhani', sans-serif;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg-dark); color: var(--text-main); font-family: var(--font-body);
-            min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            background-image:
-                radial-gradient(circle at 20% 30%, rgba(204,255,0,.06), transparent 40%),
-                radial-gradient(circle at 80% 70%, rgba(255,51,102,.06), transparent 40%);
-        }
-        .lobby {
-            background: var(--bg-card); border: 1px solid rgba(255,255,255,.08);
-            border-radius: 16px; padding: 40px; max-width: 560px; width: 90%;
-            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5);
-        }
-        h1 { font-family: var(--font-heading); color: var(--primary); font-size: 1.6rem; letter-spacing: 2px; margin-bottom: 8px; }
-        .subtitle { color: var(--text-muted); margin-bottom: 30px; font-size: .9rem; }
-        .game-badge {
-            display: inline-block; padding: 6px 14px; border-radius: 20px;
-            background: rgba(204,255,0,.1); border: 1px solid rgba(204,255,0,.3);
-            color: var(--primary); font-family: var(--font-heading);
-            font-size: .8rem; letter-spacing: 1px; margin-bottom: 30px;
-        }
-        .players-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin-bottom: 30px; }
-        .player-card {
-            background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
-            border-radius: 12px; padding: 20px; transition: all .3s;
-        }
-        .player-card.me { border-color: rgba(204,255,0,.4); }
-        .player-card.ready { border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,.2); }
-        .player-avatar { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 10px; overflow: hidden; border: 2px solid var(--primary); }
-        .player-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .player-avatar .avatar-initial { width: 100%; height: 100%; background: var(--primary); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.5rem; font-family: var(--font-heading); }
-        .player-name { font-weight: 700; font-size: 1.05rem; }
-        .player-status { font-size: .8rem; color: var(--text-muted); margin-top: 4px; }
-        .player-status.ready { color: #00ff88; }
-        .vs { font-family: var(--font-heading); font-size: 1.8rem; color: var(--text-muted); }
-        .btn-ready {
-            background: var(--primary); color: #000; border: none; padding: 16px 40px;
-            font-family: var(--font-heading); font-weight: 700; font-size: 1rem; border-radius: 10px;
-            cursor: pointer; transition: all .2s; box-shadow: 0 0 20px var(--primary-glow);
-        }
-        .btn-ready:hover { background: #b3e600; transform: translateY(-2px); }
-        .btn-ready:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-        .btn-ready.ready-state { background: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,.4); }
-        .btn-leave {
-            display: block; margin-top: 20px; color: var(--text-muted);
-            text-decoration: none; font-size: .9rem;
-        }
-        .btn-leave:hover { color: var(--accent-red); }
-        .waiting-text { color: var(--text-muted); font-style: italic; margin-top: 20px; display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zono | Lobby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg:#050507; --bg-deep:#0a0a12; --panel:rgba(15,15,19,.85); --card:#131318; --card-2:#1a1a22;
+  --tx:#ffffff; --mut:#8b8b93; --line:rgba(255,255,255,.07);
+  --mint:#ccff00; --flare:#ff3366; --blue:#00d4ff; --violet:#a678ff;
+  --amber:#ff9f1c; --green:#2bd67b; --pink:#ff8fab; --teal:#14d9c5;
+  --r:16px; --fh:'Unbounded',sans-serif; --fb:'Outfit',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(900px 500px at 70% -10%,rgba(166,120,255,.18),transparent),
+  radial-gradient(700px 500px at 0% 110%,rgba(255,51,102,.12),transparent);
+  pointer-events:none;z-index:0}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:grid;place-items:center;transition:opacity .3s}
+#loading b{font-family:var(--fh);font-size:2rem;color:var(--mint);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.35}}
+.app{display:flex;flex-direction:column;min-height:100vh;opacity:0;transition:opacity .25s;position:relative;z-index:1;max-width:1200px;margin:0 auto}
+.app.ready{opacity:1}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line);background:rgba(5,5,7,.7);backdrop-filter:blur(14px);position:sticky;top:0;z-index:100}
+.back-btn{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);transition:.15s;flex-shrink:0}
+.back-btn:hover{color:var(--tx);background:rgba(255,255,255,.1)}
+.game-info{flex:1;min-width:0}
+.game-info h1{font-family:var(--fh);font-size:1.2rem;line-height:1.1;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-info p{color:var(--mut);font-size:.8rem}
+.lobby-code{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);font-size:.8rem;font-family:var(--fh);letter-spacing:1px;color:var(--mint);cursor:pointer;transition:.15s}
+.lobby-code:hover{background:rgba(204,255,0,.12)}
+.lobby-code i{font-size:.7rem}
+
+/* CONTENT */
+.content{flex:1;display:grid;grid-template-columns:1fr 340px;gap:24px;padding:24px}
+.players-section{display:flex;flex-direction:column;gap:20px}
+.players-head{display:flex;justify-content:space-between;align-items:center}
+.players-head h2{font-family:var(--fh);font-size:1rem}
+.players-head span{font-size:.8rem;color:var(--mut);background:rgba(255,255,255,.05);padding:4px 10px;border-radius:8px}
+
+/* TEAMS */
+.team-container{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team-col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.team-col.red{border-color:rgba(255,51,102,.3);background:linear-gradient(180deg,rgba(255,51,102,.05),transparent)}
+.team-col.blue{border-color:rgba(0,212,255,.3);background:linear-gradient(180deg,rgba(0,212,255,.05),transparent)}
+.team-title{font-family:var(--fh);font-size:.85rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.team-title.red{color:var(--flare)}
+.team-title.blue{color:var(--blue)}
+.team-title span{margin-left:auto;font-size:.7rem;color:var(--mut);font-family:var(--fb)}
+.team-slots{display:flex;flex-direction:column;gap:8px}
+
+.player-slot{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;position:relative;transition:.2s;min-height:66px}
+.player-slot.empty{opacity:.5;border-style:dashed;justify-content:center;color:var(--mut);font-size:.8rem;cursor:pointer}
+.player-slot.empty:hover{background:rgba(255,255,255,.02)}
+.player-slot .av{width:42px;height:42px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
+.player-slot .av svg{width:100%}
+.player-slot .fi{flex:1;min-width:0}
+.player-slot .fi b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-slot .fi small{color:var(--mut);font-size:.65rem}
+.player-slot .status{position:absolute;top:8px;right:8px;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}
+.player-slot .status.ready{background:rgba(43,214,123,.15);color:var(--green)}
+.player-slot .status.waiting{background:rgba(255,159,28,.15);color:var(--amber)}
+.player-slot .status.host-tag{background:rgba(255,215,0,.15);color:#ffd700}
+.player-slot .status.bot-tag{background:rgba(166,120,255,.15);color:var(--violet)}
+
+/* CHAT */
+.chat-section{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:calc(100vh - 200px);overflow:hidden}
+.chat-head{padding:14px 16px;border-bottom:1px solid var(--line);font-family:var(--fh);font-size:.85rem;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.02)}
+.chat-head i{color:var(--mint)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;flex-direction:column;gap:2px;max-width:90%}
+.chat-msg .name{font-size:.7rem;color:var(--mut);margin-left:4px}
+.chat-msg .bubble{padding:8px 12px;border-radius:12px;font-size:.85rem;background:rgba(255,255,255,.06);border-bottom-left-radius:4px;word-break:break-word}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-msg.me .name{margin-left:0;margin-right:4px}
+.chat-msg.me .bubble{background:var(--mint);color:#050507;border-bottom-left-radius:12px;border-bottom-right-radius:4px}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
+.chat-input input{flex:1;min-width:0;padding:10px 14px;background:var(--card-2);border:1px solid var(--line);border-radius:10px;color:#fff;font:14px var(--fb);outline:none}
+.chat-input input:focus{border-color:var(--mint)}
+.chat-input button{width:42px;border-radius:10px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1rem}
+
+/* ACTIONS */
+.actions-bar{position:sticky;bottom:0;padding:16px 24px;background:rgba(5,5,7,.85);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:100}
+.btn{padding:14px 24px;border-radius:12px;font-weight:700;font-size:.95rem;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--mint);color:#050507;box-shadow:0 4px 20px rgba(204,255,0,.3)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(204,255,0,.4)}
+.btn.pri:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.gho{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx)}
+.btn.gho:hover{background:rgba(255,255,255,.1)}
+.btn.out{background:rgba(255,51,102,.1);border:1px solid rgba(255,51,102,.3);color:var(--flare)}
+.btn.out:hover{background:rgba(255,51,102,.2)}
+.btn.bot-fill{background:rgba(166,120,255,.15);border:1px solid rgba(166,120,255,.4);color:var(--violet)}
+.btn.bot-fill:hover{background:rgba(166,120,255,.25)}
+.ready-toggle{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.ready-toggle:hover{background:rgba(255,255,255,.08)}
+.ready-toggle.on{background:rgba(43,214,123,.1);border-color:var(--green);color:var(--green)}
+.ready-toggle input{display:none}
+.ready-toggle .check{width:20px;height:20px;border-radius:6px;border:2px solid var(--mut);display:grid;place-items:center;transition:.15s}
+.ready-toggle.on .check{background:var(--green);border-color:var(--green);color:#050507}
+.ready-toggle .check i{font-size:.6rem;opacity:0}
+.ready-toggle.on .check i{opacity:1}
+
+#toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);background:var(--card-2);border:1px solid var(--mint);padding:13px 22px;border-radius:14px;z-index:10010;opacity:0;transition:.3s;font-weight:600;max-width:90vw;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{border-color:var(--flare)}
+
+.mb{position:fixed;inset:0;background:rgba(5,2,12,.85);backdrop-filter:blur(8px);z-index:10001;display:none;align-items:center;justify-content:center;padding:16px}
+.mb.on{display:flex}
+.md{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+.md h3{font-family:var(--fh);font-size:1.05rem;margin-bottom:6px}
+.md p{color:var(--mut);font-size:.9rem;margin-bottom:16px}
+.pick{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);width:100%;margin-bottom:8px;text-align:left;transition:.15s}
+.pick:hover{background:rgba(255,255,255,.05)}
+.pick.sel{border-color:var(--mint);background:rgba(204,255,0,.1)}
+.pick .ck{margin-left:auto;color:var(--mint);opacity:0}
+.pick.sel .ck{opacity:1}
+.acts{display:flex;gap:10px;margin-top:18px}.acts .btn{flex:1}
+
+.rank-badge.bronze{background:linear-gradient(135deg,#cd7f32,#8b5a2b);color:#fff;box-shadow:0 0 8px rgba(205,127,50,.5)}
+.rank-badge.silver{background:linear-gradient(135deg,#e0e0e0,#a0a0a0);color:#000;box-shadow:0 0 8px rgba(192,192,192,.5)}
+.rank-badge.gold{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;box-shadow:0 0 8px rgba(255,215,0,.5)}
+.rank-badge.platinum{background:linear-gradient(135deg,#e5e4e2,#a6f0ff);color:#000;box-shadow:0 0 8px rgba(166,240,255,.5)}
+.rank-badge.diamond{background:linear-gradient(135deg,#b9f2ff,#a678ff);color:#000;box-shadow:0 0 8px rgba(166,120,255,.5)}
+.rank-badge.legend{background:linear-gradient(135deg,#ff3366,#ff8ba5);color:#fff;box-shadow:0 0 10px rgba(255,51,102,.8);animation:pulseGlow 2s infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 8px rgba(255,51,102,.6)}50%{box-shadow:0 0 15px rgba(255,51,102,1)}}
+.rank-badge{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.5rem;border:2px solid var(--bg);position:absolute;left:-2px;top:-2px}
+
+@media(max-width:900px){
+  .content{grid-template-columns:1fr}
+  .chat-section{height:400px}
+  .team-container{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .topbar{padding:14px 16px}
+  .content{padding:16px;gap:16px}
+  .actions-bar{padding:12px 16px;flex-wrap:wrap}
+  .btn{flex:1}
+  .lobby-code{display:none}
+  .player-slot{padding:10px}
+  .player-slot .av{width:36px;height:36px}
+}
+
+.hero{display:flex;gap:18px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(166,120,255,.14),rgba(204,255,0,.05))}
+.hav{width:100px;flex-shrink:0;animation:bob 3s ease-in-out infinite;border-bottom:3px solid var(--mint);padding-bottom:4px}.hav svg{width:100%;display:block}.hav.red{border-color:var(--flare)}.hav.blue{border-color:var(--blue)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hinfo{flex:1;min-width:0}.hinfo h3{font-family:var(--fh);font-size:1.05rem;margin:2px 0 8px}.hinfo small{color:var(--mut)}
+.xp{height:6px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin:6px 0}.xp i{display:block;height:100%;background:var(--mint)}
+.hrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.hrow span{color:var(--mut);font-size:.75rem;margin-left:6px}
+.hrow button,.tabs button,.side{padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:.8rem;font-weight:600}
+.hrow button.on,.tabs button.on{border-color:var(--mint);color:var(--mint)}.side{color:var(--amber)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.muted{color:var(--mut);text-align:center;padding:10px}.pick{cursor:pointer}
+.player-slot{min-height:120px}.player-slot.red{border-left:4px solid var(--flare)}.player-slot.blue{border-left:4px solid var(--blue)}
+.player-slot .av{width:64px;height:100px;border-radius:14px;overflow:hidden}.player-slot .av>svg{height:100%;width:auto;animation:bob 3.4s ease-in-out infinite}
+.odot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.chat-tgl{display:none}
+@media(max-width:900px){.chat-section{position:fixed;left:0;right:0;bottom:0;height:60vh;z-index:200;transform:translateY(105%);transition:.25s;border-radius:18px 18px 0 0}.chat-section.open{transform:none}.chat-tgl{display:inline-flex}.hero{padding:12px}.hav{width:76px}}
+@media(max-height:520px){.topbar{padding:8px 14px}.game-info h1{font-size:1rem}.content{padding:12px;gap:12px}.player-grid{grid-template-columns:repeat(2,1fr)}.actions-bar{padding:8px 14px}.btn{padding:10px 16px}.player-slot{min-height:100px}}
+@media(max-width:600px){.actions-bar .btn{padding:12px}.hrow span{display:none}}
+</style>
 </head>
 <body>
-    <div class="lobby">
-        <h1>MATCH LOBBY</h1>
-        <p class="subtitle">Waiting for both players to ready up</p>
-        <div class="game-badge" id="game-badge">GAME</div>
-        <div class="players-grid">
-            <div class="player-card" id="player-1">
-                <div class="player-avatar"></div>
-                <div class="player-name">Player 1</div>
-                <div class="player-status">Loading…</div>
-            </div>
-            <div class="vs">VS</div>
-            <div class="player-card" id="player-2">
-                <div class="player-avatar"></div>
-                <div class="player-name">Player 2</div>
-                <div class="player-status">Loading…</div>
-            </div>
+<div id="loading"><b>ZONO</b></div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="back-btn" onclick="window.location.href='../dashboard.html'"><i class="fa-solid fa-arrow-left"></i></button>
+    <div class="game-info">
+      <h1 id="lobby-game-name">Loading…</h1>
+      <p id="lobby-game-desc">Waiting room</p>
+    </div>
+    <div class="lobby-code" id="lobby-code" title="Tap to copy">
+      <i class="fa-solid fa-hashtag"></i>
+      <span id="match-id">...</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="players-section">
+      <div class="hero" id="hero"></div>
+      <div class="players-head">
+        <h2>Teams</h2>
+        <span id="player-count">0 / 8</span>
+      </div>
+      <div class="team-container">
+        <div class="team-col red">
+          <div class="team-title red"><i class="fa-solid fa-fire"></i> Team Red <span id="red-count">0/4</span></div>
+          <div id="red-slots" class="team-slots"></div>
         </div>
-        <button class="btn-ready" id="ready-btn">I'M READY</button>
-        <p class="waiting-text" id="waiting-text">Waiting for opponent to ready up…</p>
-        <a href="../dashboard.html" class="btn-leave">Leave lobby</a>
+        <div class="team-col blue">
+          <div class="team-title blue"><i class="fa-solid fa-snowflake"></i> Team Blue <span id="blue-count">0/4</span></div>
+          <div id="blue-slots" class="team-slots"></div>
+        </div>
+      </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, updateDoc, onSnapshot, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    <div class="chat-section">
+      <div class="chat-head"><i class="fa-solid fa-comments"></i> Lobby Chat</div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-input">
+        <input id="chat-in" placeholder="Say something…" maxlength="200" autocomplete="off">
+        <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8",
-            authDomain: "zonoco.firebaseapp.com", projectId: "zonoco",
-            storageBucket: "zonoco.firebasestorage.app",
-            messagingSenderId: "157338128433",
-            appId: "1:157338128433:web:52e35cf7483d5d65cec510",
-            measurementId: "G-GCH7HHM66Q"
-        };
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+  <footer class="actions-bar">
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="btn out" id="leave-btn"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
+      <button class="btn gho chat-tgl" id="chat-toggle"><i class="fa-solid fa-comments"></i></button><button class="btn gho" id="invite-btn"><i class="fa-solid fa-user-plus"></i> Invite</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="btn bot-fill" id="fill-bots-btn" style="display:none"><i class="fa-solid fa-robot"></i> Fill with Bots</button>
+      <label class="ready-toggle" id="ready-toggle">
+        <input type="checkbox" id="ready-check">
+        <div class="check"><i class="fa-solid fa-check"></i></div>
+        <span id="ready-text">I'm Ready</span>
+      </label>
+      <button class="btn pri" id="start-btn" style="display:none"><i class="fa-solid fa-play"></i> Start Game</button>
+    </div>
+  </footer>
+</div>
 
-        const params = new URLSearchParams(window.location.search);
-        const matchId = params.get('match');
-        if (!matchId) { window.location.href = '../dashboard.html'; }
+<div class="mb" id="inv-m"><div class="md">
+  <h3>Invite to Lobby</h3>
+  <p>Pick friends to invite. They'll receive a notification.</p>
+  <div id="inv-list"></div>
+  <div class="acts"><button class="btn gho" id="inv-x">Cancel</button><button class="btn pri" id="inv-ok">Send Invites</button></div>
+</div></div>
 
-        let currentUser = null;
-        let myReady = false;
-        let matchData = null;
+<div id="toast"></div>
 
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.href = '../login.html'; return; }
-            currentUser = user;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, getDocs, addDoc, deleteDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-            const matchRef = doc(db, 'matches', matchId);
-            const snap = await getDoc(matchRef);
-            if (!snap.exists()) { alert('Match not found'); window.location.href = '../dashboard.html'; return; }
+const app = initializeApp({
+  apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8", authDomain: "zonoco.firebaseapp.com", projectId: "zonoco",
+  storageBucket: "zonoco.firebasestorage.app", messagingSenderId: "157338128433",
+  appId: "1:157338128433:web:52e35cf7483d5d65cec510", measurementId: "G-GCH7HHM66Q"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 
-            onSnapshot(matchRef, async (s) => {
-                matchData = s.data();
-                document.getElementById('game-badge').textContent = (matchData.gameId || 'GAME').toUpperCase();
+const urlParams = new URLSearchParams(window.location.search);
+const matchId = urlParams.get('match');
+let gameId = null;
+let me = null, meData = null;
+let matchData = null;
+let collName = 'matches';
+let playersData = {};
+let chatUnsub = null;
+let matchUnsub = null;
+let isReady = false;
+let redirected = false;
 
-                const [p1, p2] = matchData.players;
-                const [s1, s2] = await Promise.all([
-                    getDoc(doc(db, 'users', p1)),
-                    getDoc(doc(db, 'users', p2))
-                ]);
-                const readyList = matchData.ready || [];
+const LOBBY_GAMES = new Set(['war', 'imposter']);
+const GAMES = {
+  imposter: { name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:3, max:8, time:'5 min', desc:'One of you is faking it. Argue, accuse and vote them out.' },
+  war: { name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:1, max:12, time:'10 min', desc:'Area Boys vs Street Kings. Paintball chaos.' }
+};
 
-                renderPlayer('player-1', s1.data(), p1 === currentUser.uid, readyList.includes(p1));
-                renderPlayer('player-2', s2.data(), p2 === currentUser.uid, readyList.includes(p2));
+const RANKS = [
+  { id:'bronze',   name:'Bronze',    min:0,    next:500,  icon:'fa-shield-halved' },
+  { id:'silver',   name:'Silver',    min:500,  next:1500, icon:'fa-shield' },
+  { id:'gold',     name:'Gold',      min:1500, next:3500, icon:'fa-medal' },
+  { id:'platinum', name:'Platinum',  min:3500, next:7000, icon:'fa-award' },
+  { id:'diamond',  name:'Diamond',   min:7000, next:15000,icon:'fa-gem' },
+  { id:'legend',   name:'Legend',    min:15000,next:999999,icon:'fa-crown' }
+];
+function rankFor(xp){
+  const x = xp || 0;
+  for (let i=RANKS.length-1; i>=0; i--) if (x >= RANKS[i].min) return RANKS[i];
+  return RANKS[0];
+}
 
-                // When both ready → navigate to the game
-                if (readyList.length === 2 && matchData.status === 'active') {
-                    const isFirstTime = !matchData.startedAt;
-                    if (isFirstTime) {
-                        await updateDoc(matchRef, { startedAt: serverTimestamp() });
-                    }
-                    window.location.href = `tictactoe.html?match=${matchId}`;
-                }
-            });
-        });
+const SKIN_TONES = ['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
+const HAIR_COLORS = ['#2B2B3A','#5C3A21','#D4AF37','#A0522D','#E8A76A','#FF3366','#00D4FF'];
+const OUTFIT_COLORS = ['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67b','#ff8fab','#14d9c5','#ff6b35','#ffd23f','#4361ee','#c77dff'];
+function getChar(c) {
+  if (!c) c = {};
+  return {
+    skin: c.skin || SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)],
+    hair: c.hair !== undefined ? c.hair : Math.floor(Math.random()*6),
+    hairColor: c.hairColor || HAIR_COLORS[Math.floor(Math.random()*HAIR_COLORS.length)],
+    shirt: c.shirt || OUTFIT_COLORS[Math.floor(Math.random()*OUTFIT_COLORS.length)],
+    acc: c.acc !== undefined ? c.acc : Math.floor(Math.random()*5)
+  };
+}
+function humanSvg(c){
+  c = getChar(c);
+  const skin = c.skin, hair = c.hair, hairColor = c.hairColor, shirt = c.shirt, acc = c.acc;
+  let svg = `
+    <svg viewBox="0 0 100 160" aria-hidden="true" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
+      <rect x="35" y="110" width="12" height="35" rx="4" fill="${skin}"/>
+      <rect x="53" y="110" width="12" height="35" rx="4" fill="${skin}"/>
+      <rect x="30" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
+      <rect x="52" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
+      <rect x="30" y="65" width="40" height="50" rx="10" fill="${shirt}"/>
+      <rect x="18" y="70" width="12" height="40" rx="6" fill="${skin}"/>
+      <rect x="70" y="70" width="12" height="40" rx="6" fill="${skin}"/>
+      <circle cx="24" cy="112" r="7" fill="${skin}"/>
+      <circle cx="76" cy="112" r="7" fill="${skin}"/>
+      <rect x="42" y="55" width="16" height="15" rx="4" fill="${skin}"/>
+      <circle cx="50" cy="40" r="26" fill="${skin}"/>
+      <circle cx="40" cy="38" r="3.5" fill="#050507"/>
+      <circle cx="60" cy="38" r="3.5" fill="#050507"/>
+      <circle cx="41" cy="37" r="1" fill="#fff"/>
+      <circle cx="61" cy="37" r="1" fill="#fff"/>
+      <path d="M45 50 Q50 54 55 50" stroke="#050507" stroke-width="2" fill="none" stroke-linecap="round"/>
+  `;
+  if (hair === 0) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  else if (hair === 1) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><path d="M24 40 Q24 80 32 90 L38 90 Q30 70 30 40 Z" fill="${hairColor}"/><path d="M76 40 Q76 80 68 90 L62 90 Q70 70 70 40 Z" fill="${hairColor}"/>`;
+  else if (hair === 2) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="28" cy="25" r="8" fill="${hairColor}"/><circle cx="40" cy="12" r="10" fill="${hairColor}"/><circle cx="60" cy="12" r="10" fill="${hairColor}"/><circle cx="72" cy="25" r="8" fill="${hairColor}"/>`;
+  else if (hair === 3) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="50" cy="5" r="12" fill="${hairColor}"/>`;
+  else if (hair === 4) svg += `<path d="M24 40 L26 15 L36 25 L40 10 L50 22 L60 10 L64 25 L74 15 L76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  if (acc === 1) svg += `<rect x="28" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><rect x="54" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><line x1="46" y1="38" x2="54" y2="38" stroke="#050507" stroke-width="2"/>`;
+  else if (acc === 2) svg += `<rect x="22" y="14" width="56" height="10" rx="3" fill="#ff3366"/><rect x="32" y="2" width="36" height="15" rx="5" fill="#ff3366"/>`;
+  else if (acc === 3) svg += `<path d="M18 40 A32 32 0 0 1 82 40" stroke="#050507" stroke-width="4" fill="none"/><rect x="12" y="35" width="12" height="20" rx="4" fill="#050507"/><rect x="76" y="35" width="12" height="20" rx="4" fill="#050507"/>`;
+  else if (acc === 4) svg += `<path d="M30 15 L35 0 L42 10 L50 -5 L58 10 L65 0 L70 15 Z" fill="#ffd23f"/>`;
+  svg += `</svg>`;
+  return svg;
+}
+function avatar(u, dot){
+  u = u || {};
+  const rank = rankFor(u.xp);
+  const inner = humanSvg(u.character);
+  const badge = `<i class="rank-badge ${rank.id}"><i class="fa-solid ${rank.icon}"></i></i>`;
+  return `${inner}${badge}${dot===undefined?'':`<i class="dot ${dot?'on':''}"></i>`}`;
+}
 
-        function renderPlayer(id, data, isMe, isReady) {
-            const card = document.getElementById(id);
-            if (!data) return;
-            card.className = `player-card${isMe ? ' me' : ''}${isReady ? ' ready' : ''}`;
-            const name = data.displayName || data.email || 'Player';
-            const avatarHtml = data.photoURL
-                ? `<img src="${data.photoURL}" alt="">`
-                : `<div class="avatar-initial">${name.charAt(0).toUpperCase()}</div>`;
-            card.innerHTML = `
-                <div class="player-avatar">${avatarHtml}</div>
-                <div class="player-name">${name} ${isMe ? '(You)' : ''}</div>
-                <div class="player-status${isReady ? ' ready' : ''}">${isReady ? '✓ Ready' : 'Not ready'}</div>
-            `;
-        }
+function toast(m, bad){ const t=$('toast'); t.textContent=m; t.style.borderColor = bad?'var(--flare)':'var(--mint)'; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200); }
 
-        document.getElementById('ready-btn').addEventListener('click', async () => {
-            if (myReady) return;
-            const matchRef = doc(db, 'matches', matchId);
-            await updateDoc(matchRef, {
-                ready: arrayUnion(currentUser.uid)
-            });
-            myReady = true;
-            const btn = document.getElementById('ready-btn');
-            btn.textContent = 'READY ✓';
-            btn.classList.add('ready-state');
-            btn.disabled = true;
-            document.getElementById('waiting-text').style.display = 'block';
-        });
-    </script>
+if (!matchId) {
+  document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;color:#fff"><h1>No match ID</h1><p>Go back to the dashboard and pick a game, or join with a room code.</p></div>';
+  throw new Error('No matchId');
+}
+
+/* ---------- REDIRECT EVERYONE WHEN MATCH STARTS ---------- */
+function redirectToGame() {
+  if (redirected) return;
+  redirected = true;
+  window.location.href = `../games/${gameId}.html?match=${matchId}`;
+}
+
+/* ---------- FAST BOOT ---------- */
+onAuthStateChanged(auth, async user => {
+  if (!user) { window.location.href = '../login.html'; return; }
+  me = user;
+
+  const [uSnap, m1, m2] = await Promise.all([getDoc(doc(db,'users',me.uid)), getDoc(doc(db,'matches',matchId)), getDoc(doc(db,'warMatches',matchId))]);
+  meData = uSnap.data() || {};
+  let mSnap = m1.exists() ? m1 : m2;
+  collName = m1.exists() ? 'matches' : 'warMatches';
+  if (!mSnap.exists()) {
+    toast('Lobby not found', true);
+    setTimeout(() => window.location.href = '../dashboard.html', 1500);
+    return;
+  }
+  matchData = mSnap.data();
+  gameId = matchData.gameId;
+
+  if (!LOBBY_GAMES.has(gameId)) {
+    toast('This game does not use a lobby', true);
+    setTimeout(() => window.location.href = `../games/${gameId}.html?match=${matchId}`, 1500);
+    return;
+  }
+
+  const game = GAMES[gameId];
+  $('lobby-game-name').textContent = game.name;
+  $('lobby-game-desc').textContent = game.desc;
+  $('match-id').textContent = matchId.slice(0, 8).toUpperCase();
+
+  $('loading').style.opacity = '0';
+  setTimeout(() => $('loading').style.display = 'none', 200);
+  $('app').classList.add('ready');
+
+  // Copy room code on click
+  $('lobby-code').onclick = () => {
+    navigator.clipboard.writeText(matchId.slice(0, 8).toUpperCase())
+      .then(() => toast('Room code copied!'))
+      .catch(() => toast('Could not copy', true));
+  };
+
+  startMatchListener(game);
+  startChatListener();
+  renderPlayers(game);
+});
+
+/* ---------- MATCH LISTENER (auto-redirect all clients) ---------- */
+function startMatchListener(game) {
+  if (matchUnsub) matchUnsub();
+  matchUnsub = onSnapshot(doc(db, collName, matchId), snap => {
+    if (!snap.exists()) {
+      toast('Lobby closed', true);
+      setTimeout(() => window.location.href = '../dashboard.html', 1200);
+      return;
+    }
+    matchData = snap.data();
+    isReady = (matchData.ready || []).includes(me.uid);
+
+    // >>> KEY FIX: every client redirects when match goes live
+    if (matchData.status === 'playing' || matchData.phase === 'playing') {
+      redirectToGame();
+      return;
+    }
+
+    renderPlayers(game);
+  });
+}
+
+/* ---------- CHAT ---------- */
+function startChatListener() {
+  if (chatUnsub) chatUnsub();
+  const q = query(collection(db, collName, matchId, 'chat'), orderBy('createdAt', 'asc'));
+  chatUnsub = onSnapshot(q, snap => {
+    const box = $('chat-msgs'); box.innerHTML = '';
+    if (snap.empty) {
+      box.innerHTML = '<div style="color:var(--mut);font-size:.8rem;text-align:center;padding:20px">No messages yet. Say hi!</div>';
+      return;
+    }
+    snap.forEach(d => {
+      const c = d.data();
+      const el = document.createElement('div');
+      el.className = 'chat-msg ' + (c.senderId === me.uid ? 'me' : '');
+      el.innerHTML = `<div class="name">${esc(c.senderName)}</div><div class="bubble">${esc(c.text)}</div>`;
+      box.appendChild(el);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+/* ---------- RENDER PLAYERS ---------- */
+async function renderPlayers(game) {
+  if (!matchData) return;
+  const players = matchData.players || [];
+  const ready = matchData.ready || [];
+  const host = matchData.host;
+  const teams = matchData.teams || { red: [], blue: [] };
+
+  $('player-count').textContent = `${players.length} / ${game.max}`;
+
+  // Fetch missing profiles in parallel
+  const missing = players.filter(uid => !playersData[uid] && !uid.startsWith('bot_'));
+  if (missing.length) {
+    const fetched = await Promise.all(missing.map(async uid => {
+      try {
+        const s = await getDoc(doc(db, 'users', uid));
+        return s.exists() ? { uid, ...s.data() } : null;
+      } catch(e) { return null; }
+    }));
+    fetched.forEach(p => { if (p) playersData[p.uid] = p; });
+  }
+
+  // Bots get placeholder profiles
+  players.forEach(uid => {
+    if (uid.startsWith('bot_') && !playersData[uid]) {
+      playersData[uid] = { uid, displayName: 'Bot ' + uid.slice(4, 7).toUpperCase(), xp: 0, isBot: true };
+    }
+  });
+
+  // Assign host to red if no teams yet
+  if (teams.red.length === 0 && teams.blue.length === 0 && players[0]) {
+    teams.red = [players[0]];
+    updateDoc(doc(db, collName, matchId), { 'teams.red': [players[0]] }).catch(()=>{});
+  }
+
+  const redPlayers = teams.red.filter(uid => players.includes(uid));
+  const bluePlayers = teams.blue.filter(uid => players.includes(uid));
+
+  $('red-count').textContent = `${redPlayers.length}/${game.max / 2}`;
+  $('blue-count').textContent = `${bluePlayers.length}/${game.max / 2}`;
+
+  // Render Red
+  const redSlots = $('red-slots');
+  redSlots.innerHTML = '';
+  for (let i = 0; i < game.max / 2; i++) {
+    const uid = redPlayers[i];
+    if (uid) {
+      const p = playersData[uid] || { displayName: 'Player', xp: 0 };
+      const isR = ready.includes(uid) || p.isBot;
+      const el = document.createElement('div');
+      el.className = 'player-slot';
+      el.innerHTML = `
+        <div class="av">${avatar(p)}</div>
+        <div class="fi"><b>${esc(p.displayName || 'Player')} ${uid === me.uid ? '(You)' : ''}</b><small>${p.isBot ? 'AI Bot' : rankFor(p.xp).name}</small></div>
+        <div class="status ${p.isBot ? 'bot-tag' : isR ? 'ready' : 'waiting'}">${p.isBot ? 'Bot' : isR ? 'Ready' : 'Wait'}</div>
+      `;
+      redSlots.appendChild(el);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'player-slot empty';
+      el.innerHTML = `<i class="fa-solid fa-plus" style="margin-right:6px"></i> Open`;
+      el.onclick = openInvite;
+      redSlots.appendChild(el);
+    }
+  }
+
+  // Render Blue
+  const blueSlots = $('blue-slots');
+  blueSlots.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const uid = bluePlayers[i];
+    if (uid) {
+      const p = playersData[uid] || { displayName: 'Player', xp: 0 };
+      const isR = ready.includes(uid) || p.isBot;
+      const el = document.createElement('div');
+      el.className = 'player-slot';
+      el.innerHTML = `
+        <div class="av">${avatar(p)}</div>
+        <div class="fi"><b>${esc(p.displayName || 'Player')} ${uid === me.uid ? '(You)' : ''}</b><small>${p.isBot ? 'AI Bot' : rankFor(p.xp).name}</small></div>
+        <div class="status ${p.isBot ? 'bot-tag' : isR ? 'ready' : 'waiting'}">${p.isBot ? 'Bot' : isR ? 'Ready' : 'Wait'}</div>
+      `;
+      blueSlots.appendChild(el);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'player-slot empty';
+      el.innerHTML = `<i class="fa-solid fa-plus" style="margin-right:6px"></i> Open`;
+      el.onclick = openInvite;
+      blueSlots.appendChild(el);
+    }
+  }
+
+  renderHero();ensureTeam(players);
+  // Actions bar
+  const iAmHost = me.uid === host;
+  const allReady = players.length > 0 && players.every(uid => ready.includes(uid) || uid === host || uid.startsWith('bot_'));
+  const enough = players.length >= game.min;
+  const totalNeeded = game.max;
+
+  if (iAmHost) {
+    $('ready-toggle').style.display = 'none';
+    $('start-btn').style.display = 'inline-flex';
+
+    if (players.length < totalNeeded) $('fill-bots-btn').style.display = 'inline-flex';
+    else $('fill-bots-btn').style.display = 'none';
+
+    if (!enough) {
+      $('start-btn').disabled = true;
+      $('start-btn').innerHTML = `<i class="fa-solid fa-users"></i> Need ${game.min - players.length} more`;
+    } else if (!allReady) {
+      $('start-btn').disabled = true;
+      $('start-btn').innerHTML = `<i class="fa-solid fa-clock"></i> Waiting…`;
+    } else {
+      $('start-btn').disabled = false;
+      $('start-btn').innerHTML = `<i class="fa-solid fa-play"></i> Start Game`;
+    }
+  } else {
+    $('ready-toggle').style.display = 'flex';
+    $('start-btn').style.display = 'none';
+    $('fill-bots-btn').style.display = 'none';
+    $('ready-toggle').classList.toggle('on', isReady);
+    $('ready-text').textContent = isReady ? 'Ready!' : "I'm Ready";
+    $('ready-check').checked = isReady;
+  }
+}
+
+
+/* ---------- v4: teams, hero, online players ---------- */
+const teamOf=u=>(matchData?.teams?.red||[]).includes(u)?'red':(matchData?.teams?.blue||[]).includes(u)?'blue':'';
+const teamLabel=u=>gameId!=='war'?'':teamOf(u)==='red'?' · Area Boys':teamOf(u)==='blue'?' · Street Kings':' · No team';
+const isOnline=u=>u.online===true||u.isOnline===true||['lastSeen','lastActive','lastOnline','presence'].some(k=>{const t=u[k]&&u[k].toMillis?u[k].toMillis():u[k];return typeof t==='number'&&Date.now()-t<300000});
+let ensuring=false;
+async function ensureTeam(pl){if(gameId!=='war'||ensuring||!pl.includes(me.uid)||teamOf(me.uid))return;ensuring=true;const r=(matchData.teams?.red||[]).length,b=(matchData.teams?.blue||[]).length;try{await updateDoc(doc(db,collName,matchId),{['teams.'+(r<=b?'red':'blue')]:arrayUnion(me.uid)})}catch(e){}ensuring=false}
+async function fillTeams(){if(gameId!=='war'||matchData.host!==me.uid)return;const red=[...(matchData.teams?.red||[])],blue=[...(matchData.teams?.blue||[])];for(const u of matchData.players||[])if(!red.includes(u)&&!blue.includes(u))(red.length<=blue.length?red:blue).push(u);await updateDoc(doc(db,collName,matchId),{'teams.red':red,'teams.blue':blue})}
+async function switchTeam(){const t=teamOf(me.uid);if(!t)return;const o=t==='red'?'blue':'red';try{await updateDoc(doc(db,collName,matchId),{['teams.'+o]:arrayUnion(me.uid)});await updateDoc(doc(db,collName,matchId),{['teams.'+t]:arrayRemove(me.uid)})}catch(e){toast('Could not switch team',true)}}
+function renderHero(){const h=$('hero');if(!h||!meData)return;const rk=rankFor(meData.xp),pct=Math.min(100,Math.max(0,Math.round(((meData.xp||0)-rk.min)/(rk.next-rk.min)*100))),t=teamOf(me.uid),ch=localStorage.getItem('wchar')||'soldier';
+ h.innerHTML='<div class="hav '+t+'">'+humanSvg(meData.character)+'</div><div class="hinfo"><small>YOUR OPERATOR</small><h3>'+esc(meData.displayName||'Player')+'</h3><div class="xp"><i style="width:'+pct+'%"></i></div><small>'+rk.name+' · '+(meData.xp||0)+' XP</small>'
+ +(gameId==='war'?'<div class="hrow"><button id="hteam" class="on">'+(t==='blue'?'Street Kings':'Area Boys')+' · Switch</button><span>In-game skin</span><button data-c="soldier" class="hc '+(ch==='soldier'?'on':'')+'">Soldier</button><button data-c="character" class="hc '+(ch==='character'?'on':'')+'">Operator</button></div>':'')+'</div>';
+ const bt=$('hteam');if(bt)bt.onclick=switchTeam;h.querySelectorAll('.hc').forEach(b=>b.onclick=()=>{localStorage.setItem('wchar',b.dataset.c);renderHero();toast('In-game character: '+b.textContent)})}
+$('chat-toggle').onclick=()=>document.querySelector('.chat-section').classList.toggle('open');
+document.querySelector('.chat-head').onclick=()=>{if(innerWidth<=900)document.querySelector('.chat-section').classList.remove('open')};
+
+/* ---------- ACTIONS ---------- */
+$('ready-toggle').onclick = async () => {
+  try {
+    if (isReady) await updateDoc(doc(db, collName, matchId), { ready: arrayRemove(me.uid) });
+    else await updateDoc(doc(db, collName, matchId), { ready: arrayUnion(me.uid) });
+  } catch(e) { toast('Could not update ready status', true); }
+};
+
+$('start-btn').onclick = async () => {
+  $('start-btn').disabled = true;
+  try {
+    await fillTeams();await updateDoc(doc(db, collName, matchId), { status: 'playing', phase: 'playing', launched: true });
+    toast('Game starting!');
+    redirectToGame();
+  } catch(e) {
+    toast('Could not start game', true);
+    $('start-btn').disabled = false;
+  }
+};
+
+$('fill-bots-btn').onclick = async () => {
+  const teams = matchData.teams || { red: [], blue: [] };
+  const newRed = [...teams.red];
+  const newBlue = [...teams.blue];
+  const playersToAdd = [];
+
+  while (newRed.length < GAMES[gameId].max / 2) {
+    const botId = 'bot_' + Math.random().toString(36).substring(7);
+    newRed.push(botId);
+    playersToAdd.push(botId);
+  }
+  while (newBlue.length < GAMES[gameId].max / 2) {
+    const botId = 'bot_' + Math.random().toString(36).substring(7);
+    newBlue.push(botId);
+    playersToAdd.push(botId);
+  }
+
+  try {
+    await updateDoc(doc(db, collName, matchId), {
+      players: arrayUnion(...playersToAdd),
+      'teams.red': newRed,
+      'teams.blue': newBlue
+    });
+    toast('Filled teams with bots!');
+  } catch(e) { toast('Could not add bots', true); }
+};
+
+$('leave-btn').onclick = async () => {
+  try {
+    if (matchData.host === me.uid) {
+      await deleteDoc(doc(db, collName, matchId));
+    } else {
+      await updateDoc(doc(db, collName, matchId), {
+        players: arrayRemove(me.uid),
+        ready: arrayRemove(me.uid),
+        'teams.red': arrayRemove(me.uid),
+        'teams.blue': arrayRemove(me.uid)
+      });
+    }
+  } catch(e) {}
+  window.location.href = '../dashboard.html';
+};
+
+$('chat-send').onclick = async () => {
+  const text = $('chat-in').value.trim();
+  if (!text) return;
+  $('chat-in').value = '';
+  try {
+    await addDoc(collection(db, collName, matchId, 'chat'), {
+      senderId: me.uid,
+      senderName: meData.displayName || me.email,
+      text,
+      createdAt: serverTimestamp()
+    });
+  } catch(e) { toast('Failed to send', true); }
+};
+$('chat-in').addEventListener('keypress', e => { if (e.key === 'Enter') $('chat-send').click(); });
+
+/* ---------- INVITE ---------- */
+let invTab='friends',invSel={};
+async function openInvite(){$('inv-m').classList.add('on');invSel={};await loadInvite()}
+async function loadInvite(){const box=$('inv-list');box.innerHTML='<div class="muted">Loading…</div>';const cur=matchData.players||[],list=[];
+ try{if(invTab==='friends'){const snap=await getDocs(query(collection(db,'friendships'),where('participants','array-contains',me.uid),where('status','==','accepted')));
+   await Promise.all(snap.docs.map(async d=>{const uid=(d.data().participants||[]).find(i=>i!==me.uid);if(uid&&!cur.includes(uid)){const s=await getDoc(doc(db,'users',uid));if(s.exists())list.push({uid,...s.data()})}}))}
+  else{const snap=await getDocs(query(collection(db,'users'),limit(100)));snap.forEach(d=>{if(d.id!==me.uid&&!cur.includes(d.id)){const u={uid:d.id,...d.data()};if(isOnline(u))list.push(u)}})}}catch(e){}
+ list.sort((a,b)=>isOnline(b)-isOnline(a));
+ box.innerHTML='<div class="tabs"><button data-t="friends" class="'+(invTab==='friends'?'on':'')+'">Friends</button><button data-t="online" class="'+(invTab==='online'?'on':'')+'">Online players</button></div>';
+ box.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{invTab=b.dataset.t;loadInvite()});
+ if(!list.length){box.insertAdjacentHTML('beforeend','<div class="muted">'+(invTab==='friends'?'No friends available.':'Nobody else is online right now.')+'</div>');return}
+ list.forEach(f=>{const b=document.createElement('div');b.className='pick'+(invSel[f.uid]?' sel':'');
+  b.innerHTML='<div class="av" style="width:36px;height:56px;overflow:hidden">'+humanSvg(f.character)+'</div><div style="flex:1;text-align:left"><b style="display:block;font-size:.9rem">'+esc(f.displayName||'Player')+(isOnline(f)?' <i class="odot"></i>':'')+'</b><small style="color:var(--mut)">'+rankFor(f.xp).name+'</small></div>'+(gameId==='war'?'<button class="side">'+(invSel[f.uid]==='enemy'?'Enemy':'Ally')+'</button>':'')+'<i class="fa-solid fa-circle-check ck"></i>';
+  b.onclick=e=>{const sd=e.target.closest('.side');if(sd){invSel[f.uid]=invSel[f.uid]==='enemy'?'ally':'enemy';sd.textContent=invSel[f.uid]==='enemy'?'Enemy':'Ally';b.classList.add('sel');return}
+   if(invSel[f.uid]){delete invSel[f.uid];b.classList.remove('sel')}else{invSel[f.uid]='ally';b.classList.add('sel')}};box.appendChild(b)})}
+$('invite-btn').onclick = openInvite;
+$('inv-x').onclick = () => $('inv-m').classList.remove('on');
+$('inv-m').onclick = (e) => { if (e.target.id === 'inv-m') $('inv-m').classList.remove('on'); };
+$('inv-ok').onclick=async()=>{const sel=Object.entries(invSel);if(!sel.length)return toast('Nobody selected',true);$('inv-ok').disabled=true;
+ try{const my=teamOf(me.uid)||'red',other=my==='red'?'blue':'red';
+  await Promise.all(sel.map(([uid,side])=>addDoc(collection(db,'gameInvites'),{from:me.uid,to:uid,fromName:meData.displayName||me.email,gameId,matchId,status:'pending',side:gameId==='war'?side:null,createdAt:serverTimestamp()})));
+  if(gameId==='war'){const t={red:[],blue:[]};sel.forEach(([u,s])=>t[s==='enemy'?other:my].push(u));const up={};if(t.red.length)up['teams.red']=arrayUnion(...t.red);if(t.blue.length)up['teams.blue']=arrayUnion(...t.blue);await updateDoc(doc(db,collName,matchId),up)}
+  toast('Invited '+sel.length+' player(s)!');$('inv-m').classList.remove('on')}catch(e){toast('Could not send invites',true)}finally{$('inv-ok').disabled=false}};
+</script>
 </body>
 </html>

@@ -299,12 +299,14 @@ a{color:inherit;text-decoration:none}
 .gp-actions{display:flex;gap:10px}
 .gp-actions .btn{flex:1}
 
-/* ---------- MOBILE BOTTOM BAR (dark pill, like reference image) ---------- */
-.mob-bar{display:none}
+.sbd,.msb{display:none}
+.msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.msb-top .brand{margin:0;padding:0}
+.msb-x{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:1rem}
+
 @media(max-width:920px){
   .app{display:block;grid-template-columns:none}
   .rail{display:none!important}
-  /* kill old bottom nav — replaced by .mob-bar */
   .main{padding:14px 14px calc(120px + env(safe-area-inset-bottom));gap:18px}
   .side{position:static;height:auto;border-left:0;border-top:1px solid var(--line);padding:18px 14px calc(120px + env(safe-area-inset-bottom))}
 
@@ -344,160 +346,98 @@ a{color:inherit;text-decoration:none}
   .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(110px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
-  /* NEW floating pill bottom bar */
-  .mob-bar{
-    display:flex;
-    position:fixed;
-    bottom:calc(14px + env(safe-area-inset-bottom));
-    left:50%;
-    transform:translateX(-50%);
-    width:calc(100% - 24px);
-    max-width:420px;
-    background:rgba(30,30,34,.88);
-    backdrop-filter:blur(22px) saturate(160%);
-    -webkit-backdrop-filter:blur(22px) saturate(160%);
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:26px;
-    box-shadow:0 12px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
-    padding:8px 6px;
-    align-items:center;
-    justify-content:space-around;
-    z-index:950;
-    gap:2px;
-  }
-  .mob-bar button{
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:3px;
-    padding:8px 4px 6px;
-    border-radius:16px;
-    color:rgba(255,255,255,.55);
-    font-size:.62rem;
-    font-weight:600;
-    transition:.18s;
-    position:relative;
-    min-width:0;
-  }
-  .mob-bar button i{font-size:1.35rem;line-height:1}
-  .mob-bar button .lbl{font-family:var(--fb);letter-spacing:.2px;white-space:nowrap}
-  .mob-bar button:active{transform:scale(.94)}
-  .mob-bar button.on{color:var(--mint)}
-  .mob-bar button.on i{filter:drop-shadow(0 0 8px rgba(204,255,0,.5))}
-  .mob-bar button.on::before{
-    content:"";
-    position:absolute;
-    bottom:0;
-    left:50%;
-    transform:translateX(-50%);
-    width:22px;
-    height:3px;
-    border-radius:99px;
-    background:var(--mint);
-    box-shadow:0 0 10px var(--mint);
-  }
-  .mob-bar button .m-badge{
-    position:absolute;
-    top:4px;
-    right:calc(50% - 22px);
-    min-width:16px;
-    height:16px;
-    border-radius:99px;
-    background:var(--flare);
-    color:#fff;
-    font-size:.55rem;
-    font-weight:800;
-    display:grid;
-    place-items:center;
-    padding:0 4px;
-    border:2px solid rgba(30,30,34,.88);
-  }
-
-  /* ---------- IMPROVED MOBILE SIDEBAR ---------- */
+  /* ---------- IMPROVED MOBILE SIDEBAR - IMAGE STYLE ---------- */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.75);backdrop-filter:blur(6px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
   .msb{
     display:flex;flex-direction:column;
     position:fixed;top:0;bottom:0;left:0;
     width:320px;max-width:88vw;
-    background:linear-gradient(180deg,#0d0d13,#0a0a10);
-    border-right:1px solid var(--line);
+    background:#0a0a10;
     z-index:10004;
     transform:translateX(-102%);
     transition:transform .3s cubic-bezier(.32,.72,0,1);
-    padding:calc(18px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
     overflow-y:auto;
     overflow-x:hidden;
     box-shadow:16px 0 50px rgba(0,0,0,.7);
-    border-radius:0 22px 22px 0;
+    border-radius:0 24px 24px 0;
   }
   .msb.open{transform:none}
-  .msb::-webkit-scrollbar{width:4px}
-  .msb::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
 
-  .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .msb-top .brand{margin:0;padding:0;font-size:1.05rem}
-  .msb-x{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:.9rem}
-
-  /* profile card */
-  .msb-prof{
-    display:flex;align-items:center;gap:12px;
-    padding:14px;border-radius:18px;
-    background:linear-gradient(140deg,rgba(204,255,0,.08),rgba(166,120,255,.06));
-    border:1px solid rgba(255,255,255,.08);
-    margin-bottom:12px;position:relative;overflow:hidden;
+  /* Header colored area */
+  .msb-header{
+    background:linear-gradient(135deg, var(--flare), var(--amber));
+    padding:24px 18px 16px;
+    border-radius:0 24px 0 24px;
+    color:#fff;
+    position:relative;
   }
-  .msb-prof::after{content:"";position:absolute;right:-25px;top:-25px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.15),transparent 70%)}
-  .msb-prof .av{width:54px;height:54px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
+  .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .msb-top .brand{margin:0;padding:0;color:#fff;font-size:1rem}
+  .msb-top .brand span{color:#fff}
+  .msb-top .logo{background:rgba(255,255,255,.2);color:#fff}
+  .msb-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);border:0;color:#fff;display:grid;place-items:center;font-size:.9rem}
+
+  .msb-prof{display:flex;align-items:center;gap:12px}
+  .msb-prof .av{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;border:2px solid rgba(255,255,255,.4)}
   .msb-prof .av svg{width:100%}
-  .msb-prof .info{flex:1;min-width:0;position:relative;z-index:1}
-  .msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .msb-prof .info small{display:block;color:var(--mint);font-size:.72rem;margin-top:2px;font-weight:700}
+  .msb-prof .info b{display:block;font-size:1rem;color:#fff}
+  .msb-prof .info small{display:block;font-size:.75rem;color:rgba(255,255,255,.9);margin-top:2px}
 
-  /* quick stats */
-  .msb-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-  .msb-quick div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
-  .msb-quick b{display:block;font-family:var(--fh);font-size:1rem;color:var(--mint);line-height:1}
-  .msb-quick span{font-size:.6rem;color:var(--mut);display:block;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+  /* Quick stats inline */
+  .msb-quick{display:flex;gap:12px;margin-top:12px}
+  .msb-quick div{display:flex;align-items:baseline;gap:4px}
+  .msb-quick b{font-family:var(--fh);font-size:.9rem;color:#fff}
+  .msb-quick span{font-size:.65rem;color:rgba(255,255,255,.8)}
 
-  /* zono id */
+  /* Zono ID */
   .msb-id{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:11px 14px;border-radius:14px;
-    border:1px dashed rgba(204,255,0,.35);
-    background:rgba(204,255,0,.05);
-    margin-bottom:16px;font-size:.8rem;
+    padding:10px 14px;border-radius:12px;
+    background:rgba(255,255,255,.08);
+    margin-top:14px;font-size:.8rem;
   }
-  .msb-id span{color:var(--mut);font-size:.62rem;display:block;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
-  .msb-id b{font-family:var(--fh);font-size:.78rem;color:var(--mint);letter-spacing:1px}
-  .msb-id button{padding:8px 12px;border-radius:10px;background:var(--mint);color:#050507;font-weight:800;font-size:.7rem;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .msb-id span{color:rgba(255,255,255,.7);font-size:.62rem;display:block;text-transform:uppercase;letter-spacing:1px}
+  .msb-id b{font-family:var(--fh);font-size:.78rem;color:#fff;letter-spacing:1px}
+  .msb-id button{padding:6px 10px;border-radius:8px;background:#fff;color:#050507;font-weight:800;font-size:.7rem}
 
-  /* nav sections */
-  .msb .nav-group{display:flex;flex-direction:column;gap:1px;margin-bottom:14px}
-  .msb .nav-head{font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;padding:0 12px;margin:4px 0 8px;text-align:left;opacity:.8}
+  /* Clean list card style */
+  .msb-list-card{
+    background:#131318;
+    border-radius:20px;
+    padding:12px 14px;
+    margin-top:16px;
+    margin-left:12px;
+    margin-right:12px;
+    border:1px solid var(--line);
+    box-shadow:0 4px 20px rgba(0,0,0,.3);
+  }
+
+  .msb .nav-group{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+  .msb .nav-head{font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;padding:0 4px;margin:4px 0 8px;text-align:left}
   .msb .nav-link{
     display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
-    padding:11px 12px;border-radius:12px;font-size:.88rem;font-weight:600;
+    padding:12px 12px;border-radius:12px;font-size:.9rem;font-weight:600;
     text-align:left;transition:.15s;background:none;border:none;color:var(--tx);
   }
   .msb .nav-link i{font-size:1.05rem;width:22px;text-align:center;color:var(--mut);flex-shrink:0}
   .msb .nav-link span{flex:1}
-  .msb .nav-link:hover{background:rgba(255,255,255,.05)}
-  .msb .nav-link.on{background:rgba(204,255,0,.1);color:var(--mint)}
+  .msb .nav-link:hover{background:rgba(255,255,255,.04)}
+  .msb .nav-link.on{background:rgba(204,255,0,.08);color:var(--mint)}
   .msb .nav-link.on i{color:var(--mint)}
-  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.6rem;font-weight:800;padding:2px 7px;border-radius:99px;min-width:20px;text-align:center}
+  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:99px;min-width:20px;text-align:center}
   .msb .nav-link.danger{color:var(--flare)}
   .msb .nav-link.danger i{color:var(--flare)}
-  .msb .nav-link.danger:hover{background:rgba(255,51,102,.1)}
-  .msb-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+
+  /* Bottom section */
+  .msb-bottom{margin-top:auto;padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+  .msb-bottom .nav-link{margin-bottom:4px}
+  .msb-bottom .discount-card{margin-top:12px}
 }
 
 @media(max-width:420px){
   .hero-name{font-size:1.3rem}
   .games{grid-template-columns:1fr}
-  .mob-bar button{font-size:.58rem}
-  .mob-bar button i{font-size:1.25rem}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -663,58 +603,65 @@ a{color:inherit;text-decoration:none}
 
 <div class="sbd" id="sbd"></div>
 <aside class="msb" id="msb" aria-label="Menu" aria-hidden="true">
-  <div class="msb-top">
-    <div class="brand"><div class="logo"><i class="fa-solid fa-ghost"></i></div><span>ZONO</span></div>
-    <button class="msb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+  <!-- Colorful header -->
+  <div class="msb-header">
+    <div class="msb-top">
+      <div class="brand"><div class="logo"><i class="fa-solid fa-ghost"></i></div><span>ZONO</span></div>
+      <button class="msb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="msb-prof">
+      <div class="av" id="m-av"></div>
+      <div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small></div>
+    </div>
+
+    <div class="msb-quick">
+      <div><b id="m-wins">0</b><span>Wins</span></div>
+      <div><b id="m-matches">0</b><span>Matches</span></div>
+      <div><b id="m-total-xp">0</b><span>XP</span></div>
+    </div>
+
+    <div class="msb-id">
+      <div><span>Your Zono ID</span><b id="m-zid">ZONO-••••••</b></div>
+      <button type="button" id="m-copy"><i class="fa-regular fa-copy"></i></button>
+    </div>
   </div>
 
-  <div class="msb-prof">
-    <div class="av" id="m-av"></div>
-    <div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small></div>
+  <!-- List card style -->
+  <div class="msb-list-card">
+    <div class="nav-group">
+      <div class="nav-head">Navigate</div>
+      <button class="nav-link" type="button" data-go="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button class="nav-link" type="button" data-go="games"><i class="fa-solid fa-dice-d20"></i><span>Games</span></button>
+      <a class="nav-link" href="tournament.html"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></a>
+      <button class="nav-link" type="button" data-go="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><span class="badge" id="m-badge">0</span></button>
+      <a class="nav-link" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></a>
+      <a class="nav-link" href="leaderboard.html"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-head">Quick actions</div>
+      <button class="nav-link" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus"></i><span>Add friend</span></button>
+      <button class="nav-link" type="button" data-act="joinroom"><i class="fa-solid fa-key"></i><span>Join room</span></button>
+      <button class="nav-link" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Edit char</span></button>
+      <a class="nav-link" href="games/imposter.html"><i class="fa-solid fa-user-secret"></i><span>Play Imposter</span></a>
+      <a class="nav-link" href="games/war.html"><i class="fa-solid fa-crosshair"></i><span>War Mode</span></a>
+    </div>
   </div>
 
-  <div class="msb-quick">
-    <div><b id="m-wins">0</b><span>Wins</span></div>
-    <div><b id="m-matches">0</b><span>Matches</span></div>
-    <div><b id="m-total-xp">0</b><span>XP</span></div>
-  </div>
-
-  <div class="msb-id">
-    <div><span>Your Zono ID</span><b id="m-zid">ZONO-••••••</b></div>
-    <button type="button" id="m-copy"><i class="fa-regular fa-copy"></i> Copy</button>
-  </div>
-
-  <div class="nav-group">
-    <div class="nav-head">Navigate</div>
-    <button class="nav-link" type="button" data-go="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
-    <button class="nav-link" type="button" data-go="games"><i class="fa-solid fa-dice-d20"></i><span>Games</span></button>
-    <a class="nav-link" href="tournament.html"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></a>
-    <button class="nav-link" type="button" data-go="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><span class="badge" id="m-badge">0</span></button>
-    <a class="nav-link" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></a>
-    <a class="nav-link" href="leaderboard.html"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
-  </div>
-
-  <div class="nav-group">
-    <div class="nav-head">Quick actions</div>
-    <button class="nav-link" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus"></i><span>Add friend</span></button>
-    <button class="nav-link" type="button" data-act="joinroom"><i class="fa-solid fa-key"></i><span>Join room</span></button>
-    <button class="nav-link" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Edit char</span></button>
-    <a class="nav-link" href="games/imposter.html"><i class="fa-solid fa-user-secret"></i><span>Play Imposter</span></a>
-    <a class="nav-link" href="games/war.html"><i class="fa-solid fa-crosshair"></i><span>War Mode</span></a>
-  </div>
-
-  <div class="nav-group msb-bottom">
-    <div class="nav-head">More</div>
-    <a class="nav-link" href="#"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
-    <a class="nav-link" href="#"><i class="fa-solid fa-download"></i><span>Downloads</span></a>
-    <a class="nav-link" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
-    <a class="nav-link" href="#"><i class="fa-solid fa-circle-question"></i><span>Help</span></a>
-    <button class="nav-link danger" type="button" data-act="logout"><i class="fa-solid fa-right-from-bracket"></i><span>Exit</span></button>
-  </div>
-
-  <div class="discount-card">
-    <b>50% off</b>
-    <small>on the games in the selection this week</small>
+  <div class="msb-bottom">
+    <div class="nav-group">
+      <div class="nav-head">More</div>
+      <a class="nav-link" href="#"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
+      <a class="nav-link" href="#"><i class="fa-solid fa-download"></i><span>Downloads</span></a>
+      <a class="nav-link" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      <a class="nav-link" href="#"><i class="fa-solid fa-circle-question"></i><span>Help</span></a>
+      <button class="nav-link danger" type="button" data-act="logout"><i class="fa-solid fa-right-from-bracket"></i><span>Exit</span></button>
+    </div>
+    <div class="discount-card">
+      <b>50% off</b>
+      <small>on the games in the selection this week</small>
+    </div>
   </div>
 </aside>
 
@@ -1292,10 +1239,44 @@ onAuthStateChanged(auth, async user => {
 });
 
 $('enable-notif-btn').onclick = requestNotificationPermission;
-$('link-tg-btn').onclick = () => {
-  window.open('https://t.me/zono_games_bot?start=link', '_blank');
-  toast('Open the bot, press Start, then reload this page');
+
+/* --- FIXED: no more tg:// error --- */
+$('link-tg-btn').onclick = async () => {
+  if (!me) return toast('Sign in first', true);
+  try {
+    toast('Preparing link…');
+    const r = await fetch(`${BOT_URL}/api/start-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
+      body: JSON.stringify({ uid: me.uid }),
+    }).then(x => x.json());
+    if (r.url) {
+      window.open(r.url, '_blank');
+      toast('Follow the steps in the new tab');
+    } else {
+      toast('Could not start link', true);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Link failed. Try /link in the bot instead.', true);
+  }
 };
+
+/* --- Read tg_link token from URL --- */
+(async () => {
+  const tgLink = new URLSearchParams(location.search).get('tg_link');
+  if (tgLink) {
+    try {
+      await fetch(`${BOT_URL}/api/verify-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
+        body: JSON.stringify({ token: tgLink, uid: me.uid }),
+      });
+      toast('Almost done — press Start in the bot to finish linking');
+    } catch (e) {}
+    history.replaceState({}, '', location.pathname);
+  }
+})();
 
 function renderFriends(){
   const box = $('friends');

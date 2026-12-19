@@ -34,7 +34,6 @@ a{color:inherit;text-decoration:none}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;min-height:100vh;opacity:0;transition:opacity .4s;position:relative;z-index:1}
 .app.ready{opacity:1}
 
-/* LEFT RAIL */
 .rail{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:rgba(5,5,7,.7);backdrop-filter:blur(14px);display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:26px;font-family:var(--fh);font-weight:800;font-size:1.15rem;letter-spacing:-1px}
 .brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--mint),var(--green));display:grid;place-items:center;color:#050507;font-size:1.05rem}
@@ -54,7 +53,6 @@ a{color:inherit;text-decoration:none}
 .discount-card b{font-family:var(--fh);font-size:1.4rem;display:block;line-height:1}
 .discount-card small{display:block;margin-top:4px;font-size:.72rem;opacity:.95;line-height:1.3}
 
-/* MAIN */
 .main{padding:22px clamp(16px,2.5vw,32px) 40px;display:flex;flex-direction:column;gap:24px;min-width:0;position:relative;z-index:1}
 .topbar{display:flex;align-items:center;gap:12px;position:relative}
 .search{flex:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0}
@@ -66,7 +64,6 @@ a{color:inherit;text-decoration:none}
 .icon-btn .dot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--flare);border:2px solid var(--bg)}
 .icon-btn.menu-btn{display:none;color:var(--mint);border-color:rgba(204,255,0,.3)}
 
-/* NOTIF */
 #notif-btn{position:relative}
 #notif-btn .count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:var(--flare);color:#fff;font-size:.62rem;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg);font-family:var(--fb)}
 #notif-btn.pulse{animation:notifPulse .8s ease}
@@ -92,7 +89,6 @@ a{color:inherit;text-decoration:none}
 .notif-item .body .preview{color:var(--mut);font-size:.75rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notif-empty{padding:30px 14px;text-align:center;color:var(--mut);font-size:.85rem}
 
-/* HERO */
 .hero{position:relative;border-radius:22px;overflow:hidden;min-height:320px;background:linear-gradient(120deg,#1a0a14,#0a0a1a 60%,#0f1a0a);border:1px solid var(--line)}
 .hero::before{content:"";position:absolute;inset:0;background:
   radial-gradient(500px 300px at 80% 20%,rgba(255,51,102,.35),transparent 60%),
@@ -113,6 +109,8 @@ a{color:inherit;text-decoration:none}
 .hero-xp{width:100%;max-width:340px}
 .hero-xp-bar{height:6px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
 .hero-xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--green));width:0;transition:width .6s;box-shadow:0 0 12px rgba(204,255,0,.5)}
+.hero-xp-bar.glow i{animation:xpGlow 2.4s infinite}
+@keyframes xpGlow{0%,100%{box-shadow:0 0 8px rgba(204,255,0,.4)}50%{box-shadow:0 0 22px rgba(204,255,0,.9)}}
 .hero-xp small{display:block;margin-top:5px;color:rgba(255,255,255,.55);font-size:.7rem}
 .hero-stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}
 .hero-stats div{display:flex;flex-direction:column}
@@ -132,14 +130,12 @@ a{color:inherit;text-decoration:none}
 .hero-preview .edit-float:hover{transform:scale(1.1)}
 .hero-preview .edit-float i{color:#050507}
 
-/* SECTION HEADS */
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .sh h2{font-family:var(--fh);font-size:1.05rem}
 .sh-controls{display:flex;gap:8px}
 .sh-controls button{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);display:grid;place-items:center;font-size:.8rem;transition:.15s}
 .sh-controls button:hover{color:var(--mint);border-color:var(--mint)}
 
-/* GAMES */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .tick{--c:var(--flare);position:relative;text-align:left;border:0;background:var(--card);border-radius:var(--r);padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;cursor:pointer}
 .tick:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -153,7 +149,6 @@ a{color:inherit;text-decoration:none}
 .tick.soon{opacity:.55;cursor:not-allowed}
 .new{position:absolute;top:10px;left:10px;background:var(--mint);color:#050507;font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:99px;z-index:2;letter-spacing:.5px}
 
-/* SIDEBAR */
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 18px;border-left:1px solid var(--line);background:rgba(5,5,7,.6);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:22px}
 .profile-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;transition:.2s;position:relative}
 .profile-card:hover{background:rgba(255,255,255,.06);border-color:rgba(204,255,0,.3)}
@@ -168,6 +163,8 @@ a{color:inherit;text-decoration:none}
 
 .side-section h3{font-family:var(--fh);font-size:.85rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .side-section h3 .pill{background:var(--mint);color:#050507;font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:99px;font-family:var(--fb)}
+.empty-cta{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center}
+.empty-cta button{padding:8px 14px;border-radius:8px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem;border:0;cursor:pointer}
 
 .friend-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;transition:.15s;cursor:pointer}
 .friend-row:hover{background:rgba(255,255,255,.04)}
@@ -189,7 +186,6 @@ a{color:inherit;text-decoration:none}
 .played-row .fi .bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .4s}
 .played-row .pct{font-size:.7rem;color:var(--mut);font-weight:700;min-width:32px;text-align:right}
 
-/* MODALS */
 .mb{position:fixed;inset:0;background:rgba(5,2,12,.85);backdrop-filter:blur(8px);z-index:10001;display:none;align-items:center;justify-content:center;padding:16px}
 .mb.on{display:flex}
 .md{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;animation:pop .25s}
@@ -206,7 +202,6 @@ a{color:inherit;text-decoration:none}
 .pick.sel{border-color:var(--mint);background:rgba(204,255,0,.1)}
 .pick .ck{margin-left:auto;color:var(--mint);opacity:0}.pick.sel .ck{opacity:1}
 
-/* EDITOR */
 .ed-prev{width:220px;margin:0 auto 14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.22),transparent 70%);display:grid;place-items:center;position:relative;perspective:1000px}
 .ed-prev .char-wrap{width:100%;height:100%;display:grid;place-items:center;transition:transform .1s ease-out;transform-style:preserve-3d}
 .ed-prev svg{width:90%;height:auto}
@@ -217,10 +212,9 @@ a{color:inherit;text-decoration:none}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#fff}
 .ch{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600;font-size:.85rem}.ch.on{background:var(--mint);color:#050507;border-color:var(--mint)}
 
-/* CHAT */
 .drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .drawer.open{right:0}
-.dh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
+.dh{display:flex;align-item:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
 .dh .x{margin-left:auto;background:none;border:0;color:var(--mut);font-size:1.3rem}
 .dh .fi b{display:block;font-size:.95rem}
 .dh .fi small{color:var(--mut);font-size:.75rem}
@@ -247,7 +241,6 @@ a{color:inherit;text-decoration:none}
 .cin .send-btn{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1.1rem}
 #img-preview{max-width:200px;max-height:120px;border-radius:10px;margin:8px 0;display:none;border:1px solid var(--line)}
 
-/* INVITE POPUP */
 .inv{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;background:var(--card);border:1px solid var(--mint);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:10005;max-width:360px;box-shadow:0 12px 40px #000a;animation:pop .3s}
 .inv .t{flex:1;font-size:.88rem}.inv .t b{color:var(--mint)}
 .inv .ib{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center}
@@ -258,7 +251,6 @@ a{color:inherit;text-decoration:none}
 
 .fab{display:none;position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--mint);color:#050507;border:0;z-index:905;box-shadow:0 8px 24px rgba(204,255,0,.4);font-size:1.3rem;align-items:center;justify-content:center}
 
-/* RANK BADGES */
 .rank-badge.bronze{background:linear-gradient(135deg,#cd7f32,#8b5a2b);color:#fff;box-shadow:0 0 10px rgba(205,127,50,.5)}
 .rank-badge.silver{background:linear-gradient(135deg,#e0e0e0,#a0a0a0);color:#000;box-shadow:0 0 10px rgba(192,192,192,.5)}
 .rank-badge.gold{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;box-shadow:0 0 10px rgba(255,215,0,.5)}
@@ -267,7 +259,6 @@ a{color:inherit;text-decoration:none}
 .rank-badge.legend{background:linear-gradient(135deg,#ff3366,#ff8ba5);color:#fff;box-shadow:0 0 15px rgba(255,51,102,.8);animation:pulseGlow 2s infinite}
 @keyframes pulseGlow{0%,100%{box-shadow:0 0 10px rgba(255,51,102,.6)}50%{box-shadow:0 0 20px rgba(255,51,102,1)}}
 
-/* FRIEND PROFILE */
 #friend-profile-m .md{max-width:520px}
 .fp-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .fp-header .av{width:80px;height:80px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative;flex-shrink:0}
@@ -287,7 +278,6 @@ a{color:inherit;text-decoration:none}
 .fp-char-display svg{width:100%}
 .fp-msg-btn{width:100%;margin-top:8px}
 
-/* GAME PREVIEW */
 #game-preview-m .md{max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .gp-video{width:100%;height:240px;background:linear-gradient(45deg,#1a1a2e,#16213e);position:relative;display:grid;place-items:center;overflow:hidden}
 .gp-video iframe{width:100%;height:100%;border:0}
@@ -301,7 +291,6 @@ a{color:inherit;text-decoration:none}
 .gp-actions{display:flex;gap:10px}
 .gp-actions .btn{flex:1}
 
-/* MOBILE MENU */
 .sbd,.msb{display:none}
 .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .msb-top .brand{margin:0;padding:0}
@@ -407,7 +396,8 @@ a{color:inherit;text-decoration:none}
 <div id="offline"><i class="fa-solid fa-wifi"></i> You're offline — some features won't work</div>
 <div id="loading"><b>ZONO</b></div>
 
-<div class="app" id="app" data-tab="home"><nav class="rail" aria-label="Main">
+<div class="app" id="app" data-tab="home">
+  <nav class="rail" aria-label="Main">
     <div class="brand">
       <div class="logo"><i class="fa-solid fa-ghost"></i></div>
       <span>ZONO</span>
@@ -513,9 +503,9 @@ a{color:inherit;text-decoration:none}
       <i class="fa-brands fa-telegram"></i> Link Telegram
     </button>
 
-<button class="btn gho" id="enable-notif-btn" style="width:100%;padding:10px;font-size:.8rem;border-radius:10px;margin-bottom:-10px;display:none">
-  <i class="fa-solid fa-bell"></i> Enable notifications
-</button>
+    <button class="btn gho" id="enable-notif-btn" style="width:100%;padding:10px;font-size:.8rem;border-radius:10px;margin-bottom:-10px;display:none">
+      <i class="fa-solid fa-bell"></i> Enable notifications
+    </button>
 
     <div class="side-section">
       <h3>Discover Players <button class="btn" id="refresh-discover" style="padding:4px 8px;font-size:.65rem;border-radius:6px;background:rgba(255,255,255,.06)"><i class="fa-solid fa-rotate-right"></i></button></h3>
@@ -598,7 +588,6 @@ a{color:inherit;text-decoration:none}
 
 <button class="fab" id="fab-add" aria-label="Add friend"><i class="fa-solid fa-user-plus"></i></button>
 
-<!-- modals -->
 <div class="mb" id="add-m"><div class="md">
   <h3>Add a friend</h3>
   <p>Enter their Zono ID, like ZONO-A7X9K2.</p>
@@ -721,10 +710,10 @@ const isOn = f => {
 const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 
 /* ---------- TELEGRAM BOT CONFIG ---------- */
-/* ⚠️  Replace these two values with your bot's Render URL and shared secret */
-const BOT_URL    ='https://zono-oy8j.onrender.com';
-const BOT_SECRET ='zono games';
+const BOT_URL    = 'https://zono-oy8j.onrender.com';
+const BOT_SECRET = 'zono games';   // ⚠️ change to a 64-char random hex
 
+/* ---------- FCM ---------- */
 const VAPID_KEY = 'BHhBqA0hBGt-12af1FqIPgoSfosyZottSRBSQg75lT0oR8BpcPZq0MogUiARat66m0q-CMnMUDwIX60cRBLM9Dc';
 let messaging = null;
 try { messaging = getMessaging(app); } catch (e) { console.warn('FCM init:', e); }
@@ -748,16 +737,13 @@ async function initNotifications() {
   if (!messaging) return;
   if (!('Notification' in window)) return;
 
-  // If already granted, just refresh the token
   if (Notification.permission === 'granted') {
     await saveFcmToken();
+    $('enable-notif-btn').style.display = 'none';   // already enabled
     return;
   }
+  if (Notification.permission === 'denied') return;  // user blocked — don't nag
 
-  // Don't nag if user already denied
-  if (Notification.permission === 'denied') return;
-
-  // Show the enable button
   $('enable-notif-btn').style.display = 'inline-flex';
 }
 
@@ -792,13 +778,11 @@ async function saveFcmToken() {
   }
 }
 
-/* Foreground messages — when the tab is open and focused */
 function startForegroundListener() {
   if (!messaging) return;
   onMessage(messaging, (payload) => {
     const title = payload.notification?.title || payload.data?.title || 'Zono';
     const body  = payload.notification?.body  || payload.data?.body  || '';
-    // Show an in-app toast AND a native notification
     toast(`${title}: ${body}`);
     if (Notification.permission === 'granted') {
       new Notification(title, {
@@ -1072,7 +1056,7 @@ function renderDiscover(){
     .filter(u => u.uid !== me?.uid && !friends.some(f => f.uid === u.uid))
     .filter(u => matchesSearch(fname(u)));
   if (!candidates.length){
-    box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-users" style="font-size:1.4rem;opacity:.5"></i>No players found.<button id="empty-refresh" style="padding:8px 14px;border-radius:8px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem;border:0;cursor:pointer">Refresh</button></div>`;
+    box.innerHTML = `<div class="empty-cta"><i class="fa-solid fa-users" style="font-size:1.4rem;opacity:.5"></i>No players found.<button id="empty-refresh">Refresh</button></div>`;
     const btn = box.querySelector('#empty-refresh');
     if (btn) btn.onclick = () => $('refresh-discover').click();
     return;
@@ -1156,7 +1140,8 @@ function updateHero(d){
   $('m-matches').textContent = d.gamesPlayed || 0;
   $('m-total-xp').textContent = (d.xp||0).toLocaleString();
   renderPlayed();
-  // Telegram link button visibility
+
+  // Show/hide Link Telegram button
   if (d.telegramId) $('link-tg-btn').style.display = 'none';
   else $('link-tg-btn').style.display = 'inline-flex';
 }
@@ -1188,11 +1173,6 @@ onAuthStateChanged(auth, async user => {
     window.meData = meData;
     updateHero(meData);
   });
-
-$('enable-notif-btn').onclick = requestNotificationPermission;
-initNotifications();
-startForegroundListener();
-
   setInterval(() => updateDoc(ref, { online:true, lastSeen:serverTimestamp() }).catch(()=>{}), 30000);
   addEventListener('beforeunload', () => { updateDoc(ref, { online:false, lastSeen:serverTimestamp() }).catch(()=>{}); });
 
@@ -1224,14 +1204,27 @@ startForegroundListener();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
   $('app').classList.add('ready');
+
+  // Init browser notifications AFTER we know the user exists
+  initNotifications();
+  startForegroundListener();
 });
+
+/* Wire the enable-notifications button */
+$('enable-notif-btn').onclick = requestNotificationPermission;
+
+/* Wire the Link Telegram button */
+$('link-tg-btn').onclick = () => {
+  window.open('https://t.me/zono_games_bot?start=link', '_blank');
+  toast('Open the bot, press Start, then reload this page');
+};
 
 /* ---------- FRIENDS ---------- */
 function renderFriends(){
   const box = $('friends');
   const filtered = friends.filter(f => matchesSearch(fname(f)));
   if (!filtered.length){
-    box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-user-group" style="font-size:1.4rem;opacity:.5"></i>${friends.length ? 'No matches.' : 'No friends yet.'}<button id="empty-add" style="padding:8px 14px;border-radius:8px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem;border:0;cursor:pointer">Find players</button></div>`;
+    box.innerHTML = `<div class="empty-cta"><i class="fa-solid fa-user-group" style="font-size:1.4rem;opacity:.5"></i>${friends.length ? 'No matches.' : 'No friends yet.'}<button id="empty-add">Find players</button></div>`;
     const btn = box.querySelector('#empty-add');
     if (btn) btn.onclick = () => $('refresh-discover').click();
     return;
@@ -1280,7 +1273,7 @@ function requestsListener(){
     $('r-count').textContent = snap.size;
     const box = $('requests');
     if (snap.empty){
-      box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-inbox" style="font-size:1.4rem;opacity:.5"></i>No pending requests.</div>`;
+      box.innerHTML = `<div class="empty-cta"><i class="fa-solid fa-inbox" style="font-size:1.4rem;opacity:.5"></i>No pending requests.</div>`;
       return;
     }
     box.innerHTML = '';
@@ -1393,12 +1386,6 @@ $('join-room-ok').onclick = async () => {
     $('join-room-err').textContent = 'Could not join. Try again.';
     $('join-room-err').style.display = 'block';
   }
-};
-
-/* ---------- LINK TELEGRAM BUTTON ---------- */
-$('link-tg-btn').onclick = () => {
-  window.open('https://t.me/zono_games_bot?start=link', '_blank');
-  toast('Open the bot and press Start, then reload this page');
 };
 
 /* ---------- INVITE ---------- */
@@ -1636,7 +1623,7 @@ $('img-input').onchange = (e) => {
 };
 function clearImage(){ pendingImageFile = null; $('img-preview').src = ''; $('img-preview').style.display = 'none'; $('img-input').value = ''; }
 
-/* ---------- CREDIT TELEGRAM (call from war.html / tictactoe.html) ---------- */
+/* ---------- CREDIT TELEGRAM ---------- */
 window.creditTelegram = async function({ points = 0, kills = 0, wins = 0, game = '' }) {
   const tgId = window.meData?.telegramId;
   if (!tgId) return;

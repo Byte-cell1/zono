@@ -1,6 +1,6 @@
 /* ============================================================================
- *  ZONO GAMES BOT — Telegram + Firestore (firebase-admin)
- *  Version 2.0
+ *  ZONO GAMES BOT — Telegram + Firestore + FCM Web Push
+ *  Version 2.1
  * ============================================================================ */
 
 const TelegramBot = require('node-telegram-bot-api');
@@ -25,7 +25,7 @@ admin.initializeApp({
     privateKey:  process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
   }),
 });
-const db = admin.firestore();
+const db  = admin.firestore();
 const fcm = admin.messaging();
 const FieldValue = admin.firestore.FieldValue;
 const Timestamp  = admin.firestore.Timestamp;
@@ -35,7 +35,7 @@ const token         = process.env.BOT_TOKEN;
 const SITE          = process.env.SITE || 'https://zono.onrender.com';
 const SHARED_SECRET = process.env.SHARED_SECRET || '';
 const ADMIN_IDS     = (process.env.ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean).map(Number);
-const WEBHOOK_URL   = process.env.WEBHOOK_URL || '';   // optional — set on Render for webhook mode
+const WEBHOOK_URL   = process.env.WEBHOOK_URL || '';
 const PORT          = process.env.PORT || 3000;
 const BOT_USERNAME  = process.env.BOT_USERNAME || 'zono_games_bot';
 
@@ -93,42 +93,6 @@ const tgKey = (id) => 'tg_' + id;
 async function findUser(idOrUid) {
   if (idOrUid === null || idOrUid === undefined) return null;
   const raw = String(idOrUid);
-/* ---------- Send a web push to a user's FCM token ---------- */
-async function sendPushToUser(uid, title, body, url = SITE) {
-  try {
-    const snap = await db.collection('users').doc(uid).get();
-    if (!snap.exists) return;
-    const u = snap.data();
-    const token = u.fcmToken;
-    if (!token) return;
-    if (u.notifications === false) return;
-
-    await fcm.send({
-      token,
-      notification: { title, body, icon: '/icon-192.png' },
-      data: { url, click_action: url },
-      webpush: {
-        fcmOptions: { link: url },
-        notification: {
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
-          vibrate: [100, 50, 100],
-        },
-      },
-    });
-  } catch (e) {
-    // Token may be stale — clean it up
-    if (e.code === 'messaging/registration-token-not-registered' ||
-        e.code === 'messaging/invalid-registration-token') {
-      await db.collection('users').doc(uid).update({
-        fcmToken: admin.firestore.FieldValue.delete(),
-      }).catch(() => {});
-    } else {
-      console.warn('sendPushToUser:', e.message);
-    }
-  }
-}
-
 
   if (raw.startsWith('tg_')) {
     const s = await db.collection('users').doc(raw).get();
@@ -223,6 +187,44 @@ function leaderboardText(rows) {
   return t;
 }
 
+/* ---------- FCM web push helper ---------- */
+async function sendPushToUser(uid, title, body, url = SITE) {
+  try {
+    const snap = await db.collection('users').doc(uid).get();
+    if (!snap.exists) return false;
+    const u = snap.data();
+    const token = u.fcmToken;
+    if (!token) return false;
+    if (u.notifications === false) return false;
+
+    await fcm.send({
+      token,
+      notification: { title, body, icon: '/icon-192.png' },
+      data: { url, click_action: url },
+      webpush: {
+        fcmOptions: { link: url },
+        notification: {
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          vibrate: [100, 50, 100],
+        },
+      },
+    });
+    return true;
+  } catch (e) {
+    // Token may be stale — clean it up
+    if (e.code === 'messaging/registration-token-not-registered' ||
+        e.code === 'messaging/invalid-registration-token') {
+      await db.collection('users').doc(uid).update({
+        fcmToken: FieldValue.delete(),
+      }).catch(() => {});
+    } else {
+      console.warn('sendPushToUser:', e.message);
+    }
+    return false;
+  }
+}
+
 /* ============================================================================
  *  HTTP API (website → bot)
  * ============================================================================ */
@@ -235,6 +237,7 @@ app.get('/healthz', async (req, res) => {
       uptime: Math.floor(process.uptime()),
       users: countSnap.data().count,
       mode: WEBHOOK_URL ? 'webhook' : 'polling',
+      push: 'fcm',
       ts: Date.now(),
     });
   } catch (e) {
@@ -256,6 +259,7 @@ app.get('/api/get-user/:id', rateLimit, async (req, res) => {
         kills: u.kills || 0, gamesPlayed: u.gamesPlayed || 0,
         rank: rankFor(u.xp).name,
         registered: !!u.registered,
+        hasFcm: !!u.fcmToken,
       },
     });
   } catch (e) { console.error('get-user', e); res.status(500).json({ error: 'server_error' }); }
@@ -314,30 +318,23 @@ app.post('/api/add-points', rateLimit, async (req, res) => {
       updatedAt:   FieldValue.serverTimestamp(),
     }, { merge: true });
 
-    // Rank-up notification
-    if (newRank.id !== oldRank.id && u.telegramId) {
-      bot.sendMessage(u.telegramId,
-        `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\n` +
-        `You now have ${fmt(newXp)} XP.`,
-        { parse_mode: 'Markdown' }).catch(() => {});
+    /* --- Rank-up notification: Telegram + FCM --- */
+    if (newRank.id !== oldRank.id) {
+      const title = `🎉 Rank up: ${newRank.name}`;
+      const msg   = `You reached ${newRank.name} with ${fmt(newXp)} XP!`;
+
+      if (u.telegramId) {
+        bot.sendMessage(u.telegramId,
+          `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\n` +
+          `You now have ${fmt(newXp)} XP.`,
+          { parse_mode: 'Markdown' }).catch(() => {});
+      }
+      sendPushToUser(u.id, title, msg, `${SITE}?tg=${u.telegramId || ''}`).catch(() => {});
     }
 
     res.json({ success: true, totalXp: newXp, rank: newRank.name });
   } catch (e) { console.error('add-points', e); res.status(500).json({ error: 'server_error' }); }
 });
-
-// Rank-up notification (Telegram + web push)
-if (newRank.id !== oldRank.id) {
-  const title = `🎉 Rank up: ${newRank.name}`;
-  const msg = `You reached ${newRank.name} with ${fmt(newXp)} XP!`;
-
-  if (u.telegramId) {
-    bot.sendMessage(u.telegramId, `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\nYou now have ${fmt(newXp)} XP.`, { parse_mode: 'Markdown' }).catch(() => {});
-  }
-  if (u.fcmToken) {
-    sendPushToUser(u.id, title, msg, `${SITE}?tg=${u.telegramId || ''}`).catch(() => {});
-  }
-}
 
 /* -------- POST /api/link -------- */
 app.post('/api/link', rateLimit, async (req, res) => {
@@ -377,23 +374,38 @@ app.post('/api/link', rateLimit, async (req, res) => {
   } catch (e) { console.error('link', e); res.status(500).json({ error: 'server_error' }); }
 });
 
-/* -------- POST /api/notify -------- */
-// Website → user's Telegram: { telegramId, title, message }
+/* -------- POST /api/register-fcm -------- */
+// Website can save an FCM token through the bot (fallback if direct Firestore write fails)
+app.post('/api/register-fcm', rateLimit, async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const { uid, fcmToken } = req.body || {};
+  if (!uid || !fcmToken) return res.status(400).json({ error: 'uid + fcmToken required' });
+  try {
+    const u = await findUser(uid);
+    if (!u) return res.json({ error: 'not_registered' });
+    await db.collection('users').doc(u.id).set({
+      fcmToken,
+      fcmUpdatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    res.json({ success: true });
+  } catch (e) { console.error('register-fcm', e); res.status(500).json({ error: 'server_error' }); }
+});
+
+/* -------- POST /api/notify — Telegram + FCM -------- */
 app.post('/api/notify', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   const { telegramId, uid, title, message, url } = req.body || {};
   if (!message) return res.status(400).json({ error: 'message required' });
 
-  let sent = { telegram: false, push: false };
+  const sent = { telegram: false, push: false };
 
   try {
-    // Find the user
     let u = null;
     if (uid) u = await findUser(uid);
     else if (telegramId) u = await findUser(telegramId);
     if (!u) return res.json({ skipped: true, reason: 'user_not_found' });
 
-    // 1. Telegram push
+    // 1. Telegram
     if (u.telegramId && u.notifications !== false) {
       const text = title ? `*${title}*\n${message}` : message;
       await bot.sendMessage(u.telegramId, text, {
@@ -403,23 +415,30 @@ app.post('/api/notify', rateLimit, async (req, res) => {
       sent.telegram = true;
     }
 
-    // 2. Web push (FCM)
+    // 2. Web push
     if (u.fcmToken) {
-      await sendPushToUser(u.id, title || 'Zono', message, url || SITE);
-      sent.push = true;
+      sent.push = await sendPushToUser(u.id, title || 'Zono', message, url || SITE);
     }
 
     res.json({ success: true, sent });
-  } catch (e) {
-    console.error('notify', e);
-    res.status(500).json({ error: 'server_error' });
-  }
+  } catch (e) { console.error('notify', e); res.status(500).json({ error: 'server_error' }); }
 });
 
-app.get('/', (req, res) => res.send('Zono Bot v2.0 live ✅'));
+/* -------- POST /api/test-push — admin only -------- */
+app.post('/api/test-push', rateLimit, async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const { uid, title = 'Test', message = 'Push works!' } = req.body || {};
+  if (!uid) return res.status(400).json({ error: 'uid required' });
+  try {
+    const ok = await sendPushToUser(uid, title, message);
+    res.json({ success: ok });
+  } catch (e) { console.error('test-push', e); res.status(500).json({ error: 'server_error' }); }
+});
+
+app.get('/', (req, res) => res.send('Zono Bot v2.1 · Telegram + Firestore + FCM ✅'));
 
 /* ============================================================================
- *  Menus (inline keyboards)
+ *  Menus
  * ============================================================================ */
 
 function mainMenu() {
@@ -467,11 +486,10 @@ function gamesMenu() {
 }
 
 /* ============================================================================
- *  TicTacToe — MINIMAX (unbeatable)
+ *  TicTacToe — MINIMAX
  * ============================================================================ */
 
-const games = {}; // userId → { board, chatId, msgId, difficulty }
-
+const games = {};
 const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
 function checkWinner(b) {
@@ -480,7 +498,6 @@ function checkWinner(b) {
   }
   return null;
 }
-
 function boardFull(b) { return b.every(c => c !== ''); }
 
 function minimax(board, isMax, depth) {
@@ -515,16 +532,9 @@ function minimax(board, isMax, depth) {
 function bestMove(board, difficulty = 'hard') {
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
   if (!empty.length) return null;
+  if (difficulty === 'easy'   && Math.random() < 0.3) return empty[Math.floor(Math.random() * empty.length)];
+  if (difficulty === 'medium' && Math.random() < 0.1) return empty[Math.floor(Math.random() * empty.length)];
 
-  // easy → 30% chance random
-  if (difficulty === 'easy' && Math.random() < 0.3) {
-    return empty[Math.floor(Math.random() * empty.length)];
-  }
-  // medium → 10% chance random
-  if (difficulty === 'medium' && Math.random() < 0.1) {
-    return empty[Math.floor(Math.random() * empty.length)];
-  }
-  // hard → minimax
   let best = -Infinity, move = empty[0];
   for (const i of empty) {
     board[i] = 'O';
@@ -553,10 +563,9 @@ function newTtt(userId, chatId, difficulty = 'hard') {
 }
 
 /* ============================================================================
- *  Telegram command handlers
+ *  Telegram commands
  * ============================================================================ */
 
-// /start
 bot.onText(/\/start/, async (msg) => {
   const id = msg.from.id;
   const name = msg.from.first_name || 'Player';
@@ -575,7 +584,7 @@ bot.onText(/\/start/, async (msg) => {
         `🎮 Welcome to *Zono*, ${name}!\n\n` +
         `Your account is live. Tap below to get started:\n\n` +
         `💡 Tip: I'll notify you when friends come online, ranks change, or invites arrive.`,
-        { parse_mode: 'Markdown', reply_markup: { ...mainMenu(), ...{ keyboard: persistentKeyboard().keyboard, resize_keyboard: true, persistent: true } } });
+        { parse_mode: 'Markdown', reply_markup: mainMenu() });
     } else {
       await saveTelegramUser(id, {
         registered: true, displayName: name, name,
@@ -588,13 +597,11 @@ bot.onText(/\/start/, async (msg) => {
   } catch (e) { console.error('/start', e); bot.sendMessage(msg.chat.id, '⚠️ Try /start again.'); }
 });
 
-// /menu
 bot.onText(/\/menu/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   bot.sendMessage(msg.chat.id, '📋 *Main Menu*', { parse_mode: 'Markdown', reply_markup: mainMenu() });
 });
 
-// /profile
 bot.onText(/\/profile/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -613,6 +620,7 @@ bot.onText(/\/profile/, async (msg) => {
     text += `\n*Wins:* ${u.wins || 0}\n`;
     text += `*Matches:* ${u.gamesPlayed || 0}\n`;
     text += `*Kills:* ${u.kills || 0}\n`;
+    if (u.fcmToken) text += `*Push:* ✅ enabled\n`; else text += `*Push:* ⚪ not set\n`;
 
     bot.sendMessage(msg.chat.id, text, {
       parse_mode: 'Markdown',
@@ -621,7 +629,6 @@ bot.onText(/\/profile/, async (msg) => {
   } catch (e) { console.error('/profile', e); }
 });
 
-// /stats
 bot.onText(/\/stats/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -646,7 +653,6 @@ bot.onText(/\/stats/, async (msg) => {
   } catch (e) { console.error('/stats', e); }
 });
 
-// /leaderboard
 bot.onText(/\/leaderboard/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -656,7 +662,6 @@ bot.onText(/\/leaderboard/, async (msg) => {
   } catch (e) { console.error('/leaderboard', e); }
 });
 
-// /daily
 bot.onText(/\/daily/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -666,10 +671,9 @@ bot.onText(/\/daily/, async (msg) => {
     if (u.lastDaily === today) {
       return bot.sendMessage(msg.chat.id, '⏳ Already claimed today. Come back tomorrow.');
     }
-    // Streak calculation
     const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     const streak = u.lastDaily === yesterday ? (u.dailyStreak || 0) + 1 : 1;
-    const bonus = 50 + Math.min(streak * 10, 100); // 50 base + streak bonus up to 150
+    const bonus = 50 + Math.min(streak * 10, 100);
 
     await db.collection('users').doc(u.id).set({
       xp: FieldValue.increment(bonus),
@@ -685,7 +689,6 @@ bot.onText(/\/daily/, async (msg) => {
   } catch (e) { console.error('/daily', e); }
 });
 
-// /play
 bot.onText(/\/play/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   const url = `${SITE}?tg=${msg.from.id}`;
@@ -694,7 +697,6 @@ bot.onText(/\/play/, async (msg) => {
   });
 });
 
-// /link
 bot.onText(/\/link/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   const url = `${SITE}?tg=${msg.from.id}&link=1`;
@@ -703,7 +705,6 @@ bot.onText(/\/link/, async (msg) => {
     { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: 'Open Zono', url }]] } });
 });
 
-// /notify
 bot.onText(/\/notify\s*(.*)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -711,20 +712,20 @@ bot.onText(/\/notify\s*(.*)/, async (msg, match) => {
     const u = await findUser(msg.from.id);
     if (arg === 'off') {
       await db.collection('users').doc(u.id).set({ notifications: false }, { merge: true });
-      return bot.sendMessage(msg.chat.id, '🔕 Notifications off.');
+      return bot.sendMessage(msg.chat.id, '🔕 Notifications off (Telegram + web push).');
     }
     if (arg === 'on') {
       await db.collection('users').doc(u.id).set({ notifications: true }, { merge: true });
       return bot.sendMessage(msg.chat.id, '🔔 Notifications on.');
     }
     const status = u.notifications === false ? '🔕 Off' : '🔔 On';
+    const fcmStatus = u.fcmToken ? '✅ connected' : '⚪ not set (open site → Enable notifications)';
     bot.sendMessage(msg.chat.id,
-      `Notifications are currently *${status}*\n\nUse:\n/notify on — enable\n/notify off — disable`,
+      `Notifications: *${status}*\nWeb push: ${fcmStatus}\n\nUse:\n/notify on\n/notify off`,
       { parse_mode: 'Markdown' });
   } catch (e) { console.error('/notify', e); }
 });
 
-// /history
 bot.onText(/\/history/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -745,7 +746,6 @@ bot.onText(/\/history/, async (msg) => {
   } catch (e) { console.error('/history', e); }
 });
 
-// /friends
 bot.onText(/\/friends/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -760,7 +760,7 @@ bot.onText(/\/friends/, async (msg) => {
 
     const friends = [];
     await Promise.all(q.docs.map(async d => {
-const uid = (d.data().participants || []).find(x => x !== u.id);
+      const uid = (d.data().participants || []).find(x => x !== u.id);
       if (!uid) return;
       const s = await db.collection('users').doc(uid).get();
       if (s.exists) friends.push({ uid, ...s.data() });
@@ -776,7 +776,6 @@ const uid = (d.data().participants || []).find(x => x !== u.id);
   } catch (e) { console.error('/friends', e); }
 });
 
-// /invite [code]
 bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -800,7 +799,6 @@ bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
   } catch (e) { console.error('/invite', e); }
 });
 
-// /report [text]
 bot.onText(/\/report\s+(.+)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -815,13 +813,11 @@ bot.onText(/\/report\s+(.+)/, async (msg, match) => {
   } catch (e) { console.error('/report', e); }
 });
 
-// /games
 bot.onText(/\/games/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   bot.sendMessage(msg.chat.id, '🕹 *Choose a game*', { parse_mode: 'Markdown', reply_markup: gamesMenu() });
 });
 
-// /help
 bot.onText(/\/help/, async (msg) => {
   bot.sendMessage(msg.chat.id,
     `🆘 *Zono Bot Help*\n\n` +
@@ -847,7 +843,6 @@ bot.onText(/\/help/, async (msg) => {
     { parse_mode: 'Markdown' });
 });
 
-// /tictactoe [easy|medium|hard]
 bot.onText(/\/tictactoe(?:\s+(easy|medium|hard))?/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -860,23 +855,27 @@ bot.onText(/\/tictactoe(?:\s+(easy|medium|hard))?/, async (msg, match) => {
   } catch (e) { console.error('/tictactoe', e); }
 });
 
-// Text buttons (persistent keyboard)
+/* Persistent keyboard text */
 bot.on('message', async (msg) => {
   const text = msg.text;
   if (!text || text.startsWith('/')) return;
   const id = msg.from.id;
   if (!await isRegistered(id)) return needRegister(msg.chat.id);
 
-  switch (text) {
-    case '🎮 Play':      return bot.emit('text', msg); // fallthrough
-    case '👤 Profile':   return bot.emit('text', msg);
-    case '🏆 Ranks':     return bot.emit('text', msg);
-    case '🎁 Daily':     return bot.emit('text', msg);
-  }
+  const map = {
+    '🎮 Play':     '/play',
+    '👤 Profile':  '/profile',
+    '🏆 Ranks':    '/leaderboard',
+    '🎁 Daily':    '/daily',
+    '🕹 Games':    '/games',
+    '❓ Help':     '/help',
+  };
+  const cmd = map[text];
+  if (cmd) bot.emit('text', { from: msg.from, chat: msg.chat, text: cmd });
 });
 
 /* ============================================================================
- *  Callback query handler (inline buttons)
+ *  Callback query handler
  * ============================================================================ */
 
 bot.on('callback_query', async (q) => {
@@ -885,28 +884,25 @@ bot.on('callback_query', async (q) => {
     const userId = q.from.id;
     const chatId = q.message.chat.id;
 
-    // Start button
     if (data === 'do_start') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/start');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/start' });
     }
-
-    // Menu items
     if (data === 'menu_main') {
       bot.answerCallbackQuery(q.id);
       return bot.editMessageText('📋 *Main Menu*', { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown', reply_markup: mainMenu() });
     }
     if (data === 'menu_profile') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/profile');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/profile' });
     }
     if (data === 'menu_lb') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/leaderboard');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/leaderboard' });
     }
     if (data === 'menu_daily') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/daily');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/daily' });
     }
     if (data === 'menu_games') {
       bot.answerCallbackQuery(q.id);
@@ -914,21 +910,23 @@ bot.on('callback_query', async (q) => {
     }
     if (data === 'menu_stats') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/stats');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/stats' });
     }
     if (data === 'menu_help') {
       bot.answerCallbackQuery(q.id);
-      return bot.emitText(userId, '/help');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/help' });
     }
     if (data === 'menu_settings') {
       bot.answerCallbackQuery(q.id);
       const u = await findUser(userId);
       const notifOn = u?.notifications !== false;
+      const fcmOn = !!u?.fcmToken;
       return bot.editMessageText('⚙️ *Settings*', {
         chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown',
         reply_markup: {
           inline_keyboard: [
             [{ text: notifOn ? '🔔 Notifications: ON' : '🔕 Notifications: OFF', callback_data: notifOn ? 'set_notif_off' : 'set_notif_on' }],
+            [{ text: fcmOn ? '📱 Web push: connected' : '📱 Web push: not set', url: `${SITE}` }],
             [{ text: '🔗 Link account', url: `${SITE}?tg=${userId}&link=1` }],
             [{ text: '⬅ Back', callback_data: 'menu_main' }],
           ],
@@ -939,10 +937,9 @@ bot.on('callback_query', async (q) => {
       const u = await findUser(userId);
       await db.collection('users').doc(u.id).set({ notifications: data === 'set_notif_on' }, { merge: true });
       bot.answerCallbackQuery(q.id, { text: 'Saved' });
-      return bot.emitText(userId, '/menu_settings');
+      return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/menu_settings' });
     }
 
-    // TicTacToe
     if (data.startsWith('ttt_')) {
       const idx = parseInt(data.split('_')[1], 10);
       const g = games[userId];
@@ -952,8 +949,7 @@ bot.on('callback_query', async (q) => {
       g.board[idx] = 'X';
       bot.answerCallbackQuery(q.id);
 
-      const winner = checkWinner(g.board);
-      if (winner === 'X') {
+      if (checkWinner(g.board) === 'X') {
         const u = await findUser(userId);
         const docId = u ? u.id : tgKey(userId);
         await db.collection('users').doc(docId).set({
@@ -970,16 +966,13 @@ bot.on('callback_query', async (q) => {
         delete games[userId];
         return;
       }
-
       if (boardFull(g.board)) {
         await bot.editMessageText('🤝 *Draw!* Send /tictactoe to try again.',
           { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown' });
         delete games[userId];
         return;
       }
-
-      // Bot move — minimax for hard
-      const botIdx = bestMove(g.board, g.difficulty || 'hard');
+const botIdx = bestMove(g.board, g.difficulty || 'hard');
       g.board[botIdx] = 'O';
 
       if (checkWinner(g.board) === 'O') {
@@ -994,17 +987,11 @@ bot.on('callback_query', async (q) => {
         delete games[userId];
         return;
       }
-
       await bot.editMessageText('Your turn — you are *X*',
         { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown', reply_markup: boardKeyboard(g.board) });
     }
   } catch (e) { console.error('callback_query', e); try { bot.answerCallbackQuery(q.id); } catch (_) {} }
 });
-
-// Helper: emit a text command from a callback
-bot.emitText = (userId, text) => {
-  bot.emit('text', { from: { id: userId }, chat: { id: userId }, text });
-};
 
 /* ============================================================================
  *  Admin commands
@@ -1019,13 +1006,13 @@ bot.onText(/\/broadcast\s+(.+)/, async (msg, match) => {
   let sent = 0, failed = 0;
   for (const d of snap.docs) {
     const u = d.data();
-    if (!u.telegramId) continue;
-    try {
-      await bot.sendMessage(u.telegramId, `📢 *Announcement*\n\n${text}`, { parse_mode: 'Markdown' });
-      sent++;
-    } catch { failed++; }
+    if (u.telegramId && u.notifications !== false) {
+      try { await bot.sendMessage(u.telegramId, `📢 *Announcement*\n\n${text}`, { parse_mode: 'Markdown' }); sent++; }
+      catch { failed++; }
+    }
+    if (u.fcmToken) sendPushToUser(d.id, '📢 Zono', text).catch(() => {});
   }
-  bot.sendMessage(msg.chat.id, `📢 Broadcast: ${sent} sent, ${failed} failed`);
+  bot.sendMessage(msg.chat.id, `📢 Broadcast: ${sent} Telegram, web pushes queued`);
 });
 
 bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
@@ -1036,14 +1023,14 @@ bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
   await db.collection('users').doc(u.id).set({ xp: FieldValue.increment(amount) }, { merge: true });
   bot.sendMessage(msg.chat.id, `✅ Gave ${amount} XP to ${u.displayName || u.name}`);
   if (u.telegramId) bot.sendMessage(u.telegramId, `🎁 You received ${amount} XP from an admin!`).catch(() => {});
+  if (u.fcmToken) sendPushToUser(u.id, '🎁 Bonus XP', `You received ${amount} XP from an admin!`).catch(() => {});
 });
 
 /* ============================================================================
- *  Proactive — notify friends when you go online
- *  (fires when `online` changes from false → true via snapshot)
+ *  Proactive — friend online notification (Telegram + FCM)
  * ============================================================================ */
 
-const onlineState = new Map(); // uid → bool
+const onlineState = new Map();
 
 const presenceUnsub = db.collection('users')
   .where('online', '==', true)
@@ -1051,8 +1038,8 @@ const presenceUnsub = db.collection('users')
     snap.docChanges().forEach(change => {
       if (change.type === 'added') {
         const uid = change.doc.id;
-        if (onlineState.has(uid) && !onlineState.get(uid)) {
-          // came back online — notify friends
+        const was = onlineState.get(uid);
+        if (was === false) {
           notifyFriendsOnline(uid, change.doc.data()).catch(() => {});
         }
         onlineState.set(uid, true);
@@ -1082,7 +1069,7 @@ async function notifyFriendsOnline(uid, data) {
       bot.sendMessage(o.telegramId, `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`).catch(() => {});
     }
     // Web push
-    if (o.fcmToken) {
+    if (o.fcmToken && o.notifications !== false) {
       sendPushToUser(other, '🟢 Friend online', `${name} is now online on Zono!`, SITE).catch(() => {});
     }
   }
@@ -1094,15 +1081,15 @@ async function notifyFriendsOnline(uid, data) {
 
 if (!WEBHOOK_URL) {
   const server = app.listen(PORT, () =>
-    console.log(`✅ Zono Bot v2.0 running on port ${PORT} (polling)`));
+    console.log(`✅ Zono Bot v2.1 running on port ${PORT} (polling + FCM)`));
   function shutdown(sig) {
     console.log(`\n${sig} received, shutting down…`);
     try { bot.stopPolling(); } catch (_) {}
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   }
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT',  () => shutdown('SIGINT'));
 } else {
-  console.log(`✅ Zono Bot v2.0 running (webhook mode) on ${WEBHOOK_URL}`);
+  console.log(`✅ Zono Bot v2.1 running (webhook mode + FCM) on ${WEBHOOK_URL}`);
 }

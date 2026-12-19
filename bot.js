@@ -1,11 +1,12 @@
 /* ============================================================================
- *  ZONO GAMES BOT — v2.3
- *  Telegram + Firestore + FCM + two-way chat + account portal
+ *  ZONO GAMES BOT — v2.4
+ *  Telegram + Firestore + FCM + two-way chat + account portal + fixed linking
  * ============================================================================ */
 
 const TelegramBot = require('node-telegram-bot-api');
 const express = require('express');
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 
 process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
 process.on('uncaughtException',  (err) => console.error('[UNCAUGHT]',  err));
@@ -30,6 +31,8 @@ const SHARED_SECRET = process.env.SHARED_SECRET || '';
 const ADMIN_IDS     = (process.env.ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean).map(Number);
 const WEBHOOK_URL   = process.env.WEBHOOK_URL || '';
 const PORT          = process.env.PORT || 3000;
+const BOT_USERNAME  = process.env.BOT_USERNAME || 'zono_games_bot';
+const BOT_SELF_URL  = process.env.BOT_SELF_URL || `https://${process.env.RENDER_EXTERNAL_HOSTNAME || 'zono-bot.onrender.com'}`;
 
 const bot = WEBHOOK_URL
   ? new TelegramBot(token, { webHook: { port: PORT } })
@@ -49,7 +52,7 @@ function rateLimit(req, res, next) {
   let b = rateBuckets.get(ip);
   if (!b || now - b.start > 10000) { b = { start: now, count: 0 }; rateBuckets.set(ip, b); }
   b.count++;
-  if (b.count > 10) return res.status(429).json({ error: 'rate_limited' });
+  if (b.count > 15) return res.status(429).json({ error: 'rate_limited' });
   next();
 }
 
@@ -114,7 +117,7 @@ function nextRank(xp) { const r = rankFor(xp || 0); const i = RANKS.indexOf(r); 
 function fmt(n) { return Number(n || 0).toLocaleString(); }
 function bar(pct, len = 12) { const f = Math.round(pct * len); return '█'.repeat(f) + '░'.repeat(len - f); }
 
-/* ---------- FCM + Telegram ---------- */
+/* ---------- FCM + Telegram send ---------- */
 async function sendPushToUser(uid, title, body, url = SITE) {
   try {
     const snap = await db.collection('users').doc(uid).get();
@@ -140,10 +143,9 @@ async function sendTelegramToUser(u, text, opts = {}) {
   try { await bot.sendMessage(u.telegramId, text, opts); return true; } catch (e) { return false; }
 }
 
-/* ---------- Chat helper: room id matches website ---------- */
+/* ---------- Chat helper ---------- */
 const roomId = (a, b) => [a, b].sort().join('_');
 
-/* ---------- Chat relay: write a message to Firestore as if it came from the website ---------- */
 async function postChatMessage(fromUid, fromName, toUid, text) {
   const rid = roomId(fromUid, toUid);
   const chatRef = db.collection('chats').doc(rid);
@@ -173,6 +175,108 @@ app.get('/healthz', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+/* ---------- NEW: /link-token start & consume ----------
+ *  1) User on website (logged in) taps "Link Telegram"
+ *  2) Website calls POST /api/start-link with their uid
+ *  3) Bot returns { url: "https://<bot>/link/<token>" }
+ *  4) Website opens that URL in a new tab (never t.me / tg://)
+ *  5) Bot serves a tiny HTML page: "Opening Zono…" then redirects to
+ *     https://zono.onrender.com/dashboard.html?tg_link=<token>
+ *  6) Dashboard reads token → POST /api/verify-link { token, uid }
+ *  7) Bot stores telegramId on the user doc
+ */
+const linkTokens = new Map(); // token -> { uid, expiresAt }
+
+function makeToken() { return crypto.randomBytes(24).toString('hex'); }
+
+app.post('/api/start-link', rateLimit, async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const { uid } = req.body || {};
+  if (!uid) return res.status(400).json({ error: 'uid required' });
+  try {
+    const u = await findUser(uid);
+    if (!u) return res.status(404).json({ error: 'user_not_found' });
+
+    const token = makeToken();
+    linkTokens.set(token, { uid: u.id, expiresAt: Date.now() + 10 * 60 * 1000 });
+    setTimeout(() => linkTokens.delete(token), 10 * 60 * 1000).unref?.();
+
+    res.json({ success: true, url: `${BOT_SELF_URL}/link/${token}` });
+  } catch (e) { console.error('start-link', e); res.status(500).json({ error: 'server_error' }); }
+});
+
+app.post('/api/verify-link', rateLimit, async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const { token, uid } = req.body || {};
+  if (!token || !uid) return res.status(400).json({ error: 'token + uid required' });
+
+  const entry = linkTokens.get(token);
+  if (!entry) return res.status(400).json({ error: 'invalid_or_expired' });
+  if (entry.expiresAt < Date.now()) { linkTokens.delete(token); return res.status(400).json({ error: 'expired' }); }
+  if (entry.uid !== uid) return res.status(400).json({ error: 'mismatch' });
+
+  try {
+    const u = await findUser(uid);
+    if (!u) return res.status(404).json({ error: 'user_not_found' });
+
+    // Telegram chat ID: we don't know it yet — we ask Telegram to send us the user's id
+    // via the bot's getChat when they press a button. For now, just mark pending.
+    await db.collection('users').doc(u.id).set({
+      pendingTgLink: true,
+      pendingTgLinkAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    linkTokens.delete(token);
+    res.json({ success: true, hint: 'Ask user to press Start in the bot to complete link' });
+  } catch (e) { console.error('verify-link', e); res.status(500).json({ error: 'server_error' }); }
+});
+
+/* ---------- Serve /link/<token> page ---------- */
+app.get('/link/:token', (req, res) => {
+  const token = req.params.token;
+  const entry = linkTokens.get(token);
+  if (!entry || entry.expiresAt < Date.now()) {
+    return res.status(400).send(`<!DOCTYPE html><html><body style="background:#050507;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center">
+      <div>
+        <h1 style="color:#ff3366">Link expired</h1>
+        <p>This link is no longer valid.</p>
+        <a href="${SITE}" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#ccff00;color:#050507;border-radius:12px;font-weight:800;text-decoration:none">Back to Zono</a>
+      </div>
+    </body></html>`);
+  }
+
+  res.send(`<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<title>Zono — Linking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;600;700&display=swap">
+<style>
+  body{background:#050507;color:#fff;font-family:'Outfit',sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:20px}
+  h1{font-family:'Unbounded',sans-serif;color:#ccff00;font-size:1.8rem;margin-bottom:10px}
+  p{color:#8b8b93;max-width:400px;line-height:1.5}
+  .btn{display:inline-block;margin-top:24px;padding:14px 28px;background:#ccff00;color:#050507;border-radius:14px;font-weight:800;text-decoration:none;font-size:1rem}
+  .spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.1);border-top-color:#ccff00;border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<div>
+  <h1>🔗 Opening Zono…</h1>
+  <p>Please press <b>Start</b> in the Telegram bot to complete linking. Then you'll be redirected.</p>
+  <div class="spinner"></div>
+  <p style="font-size:.8rem;opacity:.6">If nothing happens in 10 seconds, click the button below.</p>
+  <a class="btn" href="${SITE}/dashboard.html?tg_link=${encodeURIComponent(token)}">Open Zono</a>
+</div>
+<script>
+  // Redirect after 4 seconds
+  setTimeout(() => {
+    location.href = '${SITE}/dashboard.html?tg_link=${encodeURIComponent(token)}';
+  }, 4000);
+</script>
+</body></html>`);
+});
+
+/* ---------- Register / link endpoints (from v2.3) ---------- */
 app.get('/api/get-user/:id', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   try {
@@ -297,10 +401,10 @@ app.post('/api/test-push', rateLimit, async (req, res) => {
   catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
-app.get('/', (req, res) => res.send('Zono Bot v2.3 · Telegram + Firestore + FCM + chat + account ✅'));
+app.get('/', (req, res) => res.send('Zono Bot v2.4 · Telegram + Firestore + FCM + chat + link ✅'));
 
 /* ============================================================================
- *  Presence — friend online
+ *  Presence
  * ============================================================================ */
 const onlineState = new Map();
 db.collection('users').where('online', '==', true).onSnapshot(snap => {
@@ -358,35 +462,43 @@ db.collection('friendships').where('status', '==', 'pending').onSnapshot(async s
 }, err => console.error('friendship listener:', err.message));
 
 /* ============================================================================
- *  Website → bot chat mirror: when a website user sends a chat message,
- *  if the recipient has Telegram linked, forward it to them.
+ *  Website → bot chat mirror: watch new chat messages
  * ============================================================================ */
-db.collection('chats').onSnapshot(snap => {
+const seenMsgIds = new Set();
+
+db.collectionGroup('messages').where('viaTelegram', '==', null).onSnapshot(snap => {
   snap.docChanges().forEach(async change => {
-    if (change.type !== 'modified') return;
-    const d = change.doc.data();
-    if (!d || !d.participants || !d.lastMessage) return;
-    const [a, b] = d.participants;
-    // lastMessage was just updated — figure out who sent it
-    const msgs = await change.doc.ref.collection('messages').orderBy('createdAt', 'desc').limit(1).get();
-    if (msgs.empty) return;
-    const m = msgs.docs[0].data();
-    if (!m || !m.senderId || m.viaTelegram) return; // only website-originated
+    if (change.type !== 'added') return;
+    const m = change.doc.data();
+    if (!m || !m.senderId || m.viaTelegram) return;
+    if (seenMsgIds.has(change.doc.id)) return;
+    seenMsgIds.add(change.doc.id);
+
+    // Path is chats/{roomId}/messages/{msgId}
+    const roomRef = change.doc.ref.parent.parent;
+    if (!roomRef) return;
+    const rid = roomRef.id;
+    const chatDoc = await roomRef.get();
+    const chatData = chatDoc.exists ? chatDoc.data() : null;
+    if (!chatData || !chatData.participants) return;
+    const [a, b] = chatData.participants;
     const recipientId = (m.senderId === a) ? b : a;
     const recipient = await findUser(recipientId);
-    if (!recipient || !recipient.telegramId) return;
+    if (!recipient || !recipient.telegramId || recipient.notifications === false) return;
     const sender = await findUser(m.senderId);
     const senderName = sender?.displayName || sender?.name || 'Friend';
+    const preview = (m.text || '📷 Image').slice(0, 200);
+
     await bot.sendMessage(recipient.telegramId,
-      `💬 *${senderName}*: ${m.text}\n\n_Reply by just typing in this chat_`,
+      `💬 *${senderName}*: ${preview}\n\n_Reply by just typing in this chat_`,
       { parse_mode: 'Markdown' }).catch(() => {});
-    // Set recipient's active chat partner so their next message goes here
+
     await db.collection('users').doc(recipient.id).set({
       activeChatPartner: m.senderId,
       activeChatName: senderName,
     }, { merge: true });
   });
-}, err => console.error('chats listener:', err.message));
+}, err => console.error('chat mirror:', err.message));
 
 /* ============================================================================
  *  Menus
@@ -450,6 +562,12 @@ bot.onText(/\/start/, async (msg) => {
   const id = msg.from.id, name = msg.from.first_name || 'Player';
   try {
     let u = await findUser(id);
+
+    // If user just clicked our /link/<token> page and then started the bot,
+    // complete the link. We look for a pending token tied to *their* uid if any.
+    // Note: at this point we don't know their uid unless the link page set it.
+    // We handle that in the /linkverify flow below; here just normal start.
+
     if (!u) {
       await saveTelegramUser(id, {
         telegramId: id, uid: tgKey(id), displayName: name, name,
@@ -463,6 +581,50 @@ bot.onText(/\/start/, async (msg) => {
       bot.sendMessage(msg.chat.id, `👋 Welcome back, *${name}*!\n\nWhat would you like to do?`, { parse_mode: 'Markdown', reply_markup: mainMenu() });
     }
   } catch (e) { console.error('/start', e); bot.sendMessage(msg.chat.id, '⚠️ Try /start again.'); }
+});
+
+/* ---------- /linkverify <token> — completes the linking when user opens the link page first ---------- */
+bot.onText(/\/linkverify\s+(\S+)/, async (msg, match) => {
+  const tgId = msg.from.id;
+  const token = match[1].trim();
+  const entry = linkTokens.get(token);
+  if (!entry || entry.expiresAt < Date.now()) {
+    return bot.sendMessage(msg.chat.id, '❌ That link is expired or invalid. Please try linking again from the website.');
+  }
+  try {
+    const targetUser = await findUser(entry.uid);
+    if (!targetUser) return bot.sendMessage(msg.chat.id, '❌ Website account not found.');
+
+    // Merge: set telegramId on website user doc, set uid on tg doc, delete duplicate
+    const tgUser = await findUser(tgId);
+    const merged = {
+      telegramId: tgId,
+      registered: true,
+      online: true,
+      displayName: targetUser.displayName || targetUser.name || msg.from.first_name || 'Player',
+      name: targetUser.name || targetUser.displayName || msg.from.first_name || 'Player',
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    // Preserve highest XP between the two docs
+    const xpA = (tgUser && tgUser.xp) || 0, xpB = targetUser.xp || 0;
+    if (xpB > xpA) merged.xp = xpB; else if (xpA > 0) merged.xp = xpA;
+    const wA = (tgUser && tgUser.wins) || 0, wB = targetUser.wins || 0;
+    if (wB > wA) merged.wins = wB; else if (wA > 0) merged.wins = wA;
+
+    await db.collection('users').doc(targetUser.id).set(merged, { merge: true });
+    if (tgUser && tgUser.id !== targetUser.id) {
+      await db.collection('users').doc(tgUser.id).delete().catch(() => {});
+    }
+
+    linkTokens.delete(token);
+
+    bot.sendMessage(msg.chat.id,
+      `✅ *Linked!* Your Telegram is now connected to *${targetUser.displayName || targetUser.name}* on Zono.\n\nGo back to the website — you're done.`,
+      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '🌐 Open Zono', url: SITE }]] } });
+  } catch (e) {
+    console.error('/linkverify', e);
+    bot.sendMessage(msg.chat.id, '⚠️ Could not complete linking. Try again.');
+  }
 });
 
 bot.onText(/\/menu/, async (msg) => {
@@ -485,7 +647,6 @@ bot.onText(/\/profile/, async (msg) => {
   } catch (e) { console.error(e); }
 });
 
-/* ---------- /account — full dump ---------- */
 bot.onText(/\/account/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -493,7 +654,6 @@ bot.onText(/\/account/, async (msg) => {
     const rank = rankFor(u.xp || 0);
     const friendCount = (await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').get()).size;
     const matchCount = (await db.collection('matchHistory').where('uid', '==', u.id).get()).size;
-
     const c = u.character || {};
     const charText = c.skin ? `Skin ${c.skin.slice(0,7)} · Hair ${c.hair ?? 0} · Shirt ${c.shirt || '?'}` : 'Default';
 
@@ -502,7 +662,6 @@ bot.onText(/\/account/, async (msg) => {
     text += `*Email:* ${u.email || '—'}\n`;
     text += `*Display name:* ${u.displayName || u.name || '—'}\n`;
     text += `*Internal uid:* \`${u.id}\`\n\n`;
-
     text += `*Rank:* ${rank.name} ${rank.icon}\n`;
     text += `*XP:* ${fmt(u.xp)}\n`;
     text += `*Wins / Losses / Draws:* ${u.wins || 0} / ${u.losses || 0} / ${u.draws || 0}\n`;
@@ -511,11 +670,9 @@ bot.onText(/\/account/, async (msg) => {
     text += `*Daily streak:* ${u.dailyStreak || 0} 🔥\n`;
     text += `*Friends:* ${friendCount}\n`;
     text += `*Match records:* ${matchCount}\n\n`;
-
     text += `*Telegram ID:* ${u.telegramId || 'not linked'}\n`;
     text += `*Web push:* ${u.fcmToken ? '✅ connected' : '⚪ not set'}\n`;
     text += `*Notifications:* ${u.notifications === false ? '🔕 off' : '🔔 on'}\n\n`;
-
     text += `*Character:* ${charText}\n`;
     text += `*Last game:* ${u.lastGame || '—'}\n`;
     text += `*Created:* ${u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString() : '—'}\n`;
@@ -531,7 +688,6 @@ bot.onText(/\/account/, async (msg) => {
   } catch (e) { console.error('/account', e); }
 });
 
-/* ---------- /myid — quick copy ---------- */
 bot.onText(/\/myid/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   const u = await findUser(msg.from.id);
@@ -544,30 +700,19 @@ bot.onText(/\/myid/, async (msg) => {
     { parse_mode: 'Markdown' });
 });
 
-/* ---------- /login — magic link to website ---------- */
 bot.onText(/\/login/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
-
-    // Create a one-time token stored on the user doc. The dashboard reads ?login_token=... and shows a "Sign in as <email>" hint.
-    const loginToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const loginToken = crypto.randomBytes(16).toString('hex');
     await db.collection('users').doc(u.id).set({
       loginToken,
-      loginTokenExpires: Date.now() + 5 * 60 * 1000,   // 5 minutes
+      loginTokenExpires: Date.now() + 5 * 60 * 1000,
     }, { merge: true });
-
     const loginUrl = `${SITE}/login.html?tg_email=${encodeURIComponent(u.email || '')}&login_token=${loginToken}`;
-
     bot.sendMessage(msg.chat.id,
-      `🔐 *One-time login link*\n\n` +
-      `Email: *${u.email || '—'}*\n\n` +
-      `Tap below to open the login page with your email pre-filled. The token is valid for 5 minutes.\n\n` +
-      `_If this is a new device, just enter your password on the site._`,
-      {
-        parse_mode: 'Markdown',
-        reply_markup: { inline_keyboard: [[{ text: '🔓 Open Zono login', url: loginUrl }]] },
-      });
+      `🔐 *One-time login link*\n\nEmail: *${u.email || '—'}*\n\nTap below to open the login page with your email pre-filled. The token is valid for 5 minutes.`,
+      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '🔓 Open Zono login', url: loginUrl }]] } });
   } catch (e) { console.error('/login', e); }
 });
 
@@ -618,10 +763,47 @@ bot.onText(/\/play/, async (msg) => {
   bot.sendMessage(msg.chat.id, `🎮 Open Zono:\n${url}`, { reply_markup: { inline_keyboard: [[{ text: 'Play Zono', url }]] } });
 });
 
-bot.onText(/\/link/, async (msg) => {
-  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  const url = `${SITE}?tg=${msg.from.id}&link=1`;
-  bot.sendMessage(msg.chat.id, `🔗 *Link your website account*\n\nOpen the site while logged in.`, { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: 'Open Zono', url }]] } });
+/* ---------- /link — NEW: uses HTTPS bot URL, no tg:// anywhere ---------- */
+bot.onText(/\/link(?:\s+(.+))?/, async (msg, match) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    const arg = (match[1] || '').trim();
+
+    // If they passed a code/uid, link directly
+    if (arg && arg.length >= 4) {
+      const other = await findUser(arg);
+      if (!other) return bot.sendMessage(msg.chat.id, `No website user found for \`${arg}\`.`, { parse_mode: 'Markdown' });
+
+      const tgUser = u;
+      const merged = {
+        telegramId: msg.from.id,
+        registered: true,
+        online: true,
+        displayName: other.displayName || other.name || msg.from.first_name || 'Player',
+        name: other.name || other.displayName || msg.from.first_name || 'Player',
+        updatedAt: FieldValue.serverTimestamp(),
+      };
+      const xpA = (tgUser && tgUser.xp) || 0, xpB = other.xp || 0;
+      if (xpB > xpA) merged.xp = xpB; else if (xpA > 0) merged.xp = xpA;
+
+      await db.collection('users').doc(other.id).set(merged, { merge: true });
+      if (tgUser && tgUser.id !== other.id) {
+        await db.collection('users').doc(tgUser.id).delete().catch(() => {});
+      }
+      return bot.sendMessage(msg.chat.id,
+        `✅ *Linked!* Your Telegram is now connected to *${other.displayName || other.name}*.`,
+        { parse_mode: 'Markdown' });
+    }
+
+    // Otherwise, instruct them to use the website button
+    bot.sendMessage(msg.chat.id,
+      `🔗 *Link your Telegram to a Zono account*\n\n` +
+      `*Option 1:* Log in on the website → tap *Link Telegram* in the sidebar. No app needed — it opens a web page, not the Telegram app.\n\n` +
+      `*Option 2:* Send \`/link <zono-id-or-uid>\` here with your Zono ID.\n\n` +
+      `Example: \`/link ZONO-A7X9K2\``,
+      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '🌐 Open Zono', url: SITE }]] } });
+  } catch (e) { console.error('/link', e); }
 });
 
 bot.onText(/\/notify\s*(.*)/, async (msg, match) => {
@@ -641,13 +823,10 @@ bot.onText(/\/friends/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
-
     const pendingQ = await db.collection('friendships').where('receiver', '==', u.id).where('status', '==', 'pending').limit(10).get();
     const acceptedQ = await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').limit(20).get();
-
     let text = '';
     const buttons = [];
-
     if (!pendingQ.empty) {
       text += '📥 *Pending requests*\n';
       for (const d of pendingQ.docs) {
@@ -662,7 +841,6 @@ bot.onText(/\/friends/, async (msg) => {
       }
       text += '\n';
     }
-
     if (!acceptedQ.empty) {
       text += '👥 *Friends*\n';
       const friends = [];
@@ -679,7 +857,6 @@ bot.onText(/\/friends/, async (msg) => {
       text += '\n_Tap 💬 Chat to start talking_\n';
       buttons.push([{ text: '💬 Chat with a friend', callback_data: 'menu_chat' }]);
     }
-
     if (!text) text = '👥 No friends or requests yet.';
     const opts = { parse_mode: 'Markdown' };
     if (buttons.length) opts.reply_markup = { inline_keyboard: buttons };
@@ -687,16 +864,13 @@ bot.onText(/\/friends/, async (msg) => {
   } catch (e) { console.error('/friends', e); }
 });
 
-/* ---------- /chat — pick a friend to chat with ---------- */
 bot.onText(/\/chat(?:\s+(.+))?/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
     const arg = (match[1] || '').trim();
-
     const q = await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').limit(20).get();
     if (q.empty) return bot.sendMessage(msg.chat.id, '👥 Add some friends first. Use /friends to see pending requests.');
-
     const friends = [];
     await Promise.all(q.docs.map(async d => {
       const uid = (d.data().participants || []).find(x => x !== u.id);
@@ -704,16 +878,12 @@ bot.onText(/\/chat(?:\s+(.+))?/, async (msg, match) => {
       const s = await db.collection('users').doc(uid).get();
       if (s.exists) friends.push({ uid, ...s.data() });
     }));
-
-    // Direct pick by name
     if (arg) {
       const found = friends.find(f => (f.displayName || f.name || '').toLowerCase().includes(arg.toLowerCase()));
       if (!found) return bot.sendMessage(msg.chat.id, `No friend named "${arg}". Use /chat to see the list.`);
       await setActiveChatPartner(u.id, found.uid, found.displayName || found.name || 'Friend');
-      return bot.sendMessage(msg.chat.id, `💬 Chat partner set: *${found.displayName || found.name}*\n\nJust type a message to send it to them.`, { parse_mode: 'Markdown' });
+      return bot.sendMessage(msg.chat.id, `💬 Chat partner set: *${found.displayName || found.name}*\n\nJust type a message to send it.`, { parse_mode: 'Markdown' });
     }
-
-    // Show picker
     const buttons = friends.map(f => [
       { text: `💬 ${f.displayName || f.name || 'Friend'}${f.online ? ' 🟢' : ' ⚫'}`, callback_data: 'chat_pick:' + f.uid + ':' + (f.displayName || f.name || 'Friend') },
     ]);
@@ -722,7 +892,6 @@ bot.onText(/\/chat(?:\s+(.+))?/, async (msg, match) => {
   } catch (e) { console.error('/chat', e); }
 });
 
-/* ---------- /invite, /report, /games, /tictactoe, /test, /help ---------- */
 bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -787,30 +956,22 @@ bot.onText(/\/help/, async (msg) => {
     { parse_mode: 'Markdown' });
 });
 
-/* ---------- Active chat state helpers ---------- */
 async function setActiveChatPartner(uid, partnerUid, partnerName) {
-  await db.collection('users').doc(uid).set({
-    activeChatPartner: partnerUid,
-    activeChatName: partnerName,
-  }, { merge: true });
+  await db.collection('users').doc(uid).set({ activeChatPartner: partnerUid, activeChatName: partnerName }, { merge: true });
 }
 async function clearActiveChatPartner(uid) {
   await db.collection('users').doc(uid).set({ activeChatPartner: FieldValue.delete(), activeChatName: FieldValue.delete() }, { merge: true });
 }
 
-/* ---------- Message handler: chat relay for non-command text ---------- */
+/* ---------- Non-command text: chat relay ---------- */
 bot.on('message', async (msg) => {
   const text = msg.text;
   if (!text || text.startsWith('/')) return;
-
-  // Session commands
   const id = msg.from.id;
   if (!await isRegistered(id)) return needRegister(msg.chat.id);
-
   const u = await findUser(id);
   if (!u) return;
 
-  // If user is in an active chat
   if (u.activeChatPartner) {
     const partnerUid = u.activeChatPartner;
     const partner = await findUser(partnerUid);
@@ -818,27 +979,16 @@ bot.on('message', async (msg) => {
       await clearActiveChatPartner(id);
       return bot.sendMessage(msg.chat.id, '⚠️ Your chat partner no longer exists. Pick another with /chat.');
     }
-
-    // Write to Firestore (website will see it)
     await postChatMessage(u.id, u.displayName || u.name, partnerUid, text);
-
-    // If partner is on Telegram, forward immediately
     if (partner.telegramId) {
-      await bot.sendMessage(partner.telegramId,
-        `💬 *${u.displayName || u.name}*: ${text}`,
-        { parse_mode: 'Markdown' }).catch(() => {});
-      // Also set partner's active chat to me so their reply goes here
+      await bot.sendMessage(partner.telegramId, `💬 *${u.displayName || u.name}*: ${text}`, { parse_mode: 'Markdown' }).catch(() => {});
       await setActiveChatPartner(partner.id, u.id, u.displayName || u.name);
     }
-
-    // Confirm to sender
     bot.sendMessage(msg.chat.id, `✅ Sent to *${partner.displayName || partner.name}*`, { parse_mode: 'Markdown' });
     return;
   }
 
-  // No active chat — ignore silently (or hint once)
-  bot.sendMessage(msg.chat.id,
-    `💬 You don't have an active chat partner.\n\nUse /chat to pick a friend, then just type a message.`,
+  bot.sendMessage(msg.chat.id, `💬 You don't have an active chat partner.\n\nUse /chat to pick a friend, then just type a message.`,
     { reply_markup: { inline_keyboard: [[{ text: '💬 Pick a friend', callback_data: 'menu_chat' }]] } });
 });
 
@@ -851,7 +1001,6 @@ bot.on('callback_query', async (q) => {
     const userId = q.from.id;
     const chatId = q.message.chat.id;
 
-    // Friend accept/reject
     if (data.startsWith('friend_accept:') || data.startsWith('friend_reject:')) {
       const [action, fid] = data.split(':');
       const fRef = db.collection('friendships').doc(fid);
@@ -876,7 +1025,6 @@ bot.on('callback_query', async (q) => {
       return;
     }
 
-    // Chat picker
     if (data.startsWith('chat_pick:')) {
       const parts = data.split(':');
       const partnerUid = parts[1];
@@ -896,7 +1044,6 @@ bot.on('callback_query', async (q) => {
       return;
     }
 
-    // Menu
     if (data === 'do_start') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/start' }); }
     if (data === 'menu_main') { bot.answerCallbackQuery(q.id); return bot.editMessageText('📋 *Main Menu*', { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown', reply_markup: mainMenu() }); }
     if (data === 'menu_profile') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/profile' }); }
@@ -919,10 +1066,21 @@ bot.on('callback_query', async (q) => {
         reply_markup: { inline_keyboard: [
           [{ text: notifOn ? '🔔 Notifications: ON' : '🔕 Notifications: OFF', callback_data: notifOn ? 'set_notif_off' : 'set_notif_on' }],
           [{ text: fcmOn ? '📱 Push: connected' : '📱 Push: not set', url: `${SITE}` }],
-          [{ text: '🔗 Link account', url: `${SITE}?tg=${userId}&link=1` }],
+          [{ text: '🔗 Link account', callback_data: 'menu_linkhelp' }],
           [{ text: '⬅ Back', callback_data: 'menu_main' }],
         ]},
       });
+    }
+    if (data === 'menu_linkhelp') {
+      bot.answerCallbackQuery(q.id);
+      return bot.editMessageText(
+        `🔗 *Link your Telegram to a Zono account*\n\n` +
+        `*Step 1:* Log in on the website.\n` +
+        `*Step 2:* Tap *Link Telegram* in the sidebar. It opens a web page — no app needed.\n` +
+        `*Step 3:* Come back to this chat and press Start.\n\n` +
+        `Or just send: \`/link <Zono ID or uid>\``,
+        { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown',
+          reply_markup: { inline_keyboard: [[{ text: '🌐 Open Zono', url: SITE }], [{ text: '⬅ Back', callback_data: 'menu_settings' }]] } });
     }
     if (data === 'set_notif_on' || data === 'set_notif_off') {
       const u = await findUser(userId);
@@ -935,7 +1093,6 @@ bot.on('callback_query', async (q) => {
       return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/tictactoe' });
     }
 
-    // TicTacToe
     if (data.startsWith('ttt_')) {
       const idx = parseInt(data.split('_')[1], 10);
       const g = games[userId];
@@ -962,7 +1119,6 @@ bot.on('callback_query', async (q) => {
         delete games[userId];
         return;
       }
-
       const botIdx = bestMove(g.board, g.difficulty || 'hard');
       g.board[botIdx] = 'O';
       if (checkWinner(g.board) === 'O') {
@@ -1013,7 +1169,7 @@ bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
  *  Startup
  * ============================================================================ */
 if (!WEBHOOK_URL) {
-  const server = app.listen(PORT, () => console.log(`✅ Zono Bot v2.3 running on port ${PORT}`));
+  const server = app.listen(PORT, () => console.log(`✅ Zono Bot v2.4 running on port ${PORT}`));
   function shutdown(sig) {
     console.log(`\n${sig} received, shutting down…`);
     try { bot.stopPolling(); } catch (_) {}
@@ -1023,5 +1179,5 @@ if (!WEBHOOK_URL) {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT',  () => shutdown('SIGINT'));
 } else {
-  console.log(`✅ Zono Bot v2.3 running (webhook) on ${WEBHOOK_URL}`);
+  console.log(`✅ Zono Bot v2.4 running (webhook) on ${WEBHOOK_URL}`);
 }

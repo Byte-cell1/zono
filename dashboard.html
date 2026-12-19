@@ -494,6 +494,61 @@ a{color:inherit;text-decoration:none}
 .ed-bottom button{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08)}
 .ed-bottom input{flex:1;accent-color:var(--mint)}
 @media(max-width:700px){.ed-grid{grid-template-columns:1fr}.ed-left{order:2}.ed-right{order:3}.ed-md .ed-prev{max-width:190px}}
+
+
+.hav2{position:relative;display:inline-block;width:var(--s,44px);height:var(--s,44px);flex-shrink:0}
+.hd{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--card-2)}
+.hd svg{width:175%;max-width:none;display:block;margin:-37% 0 0 -37.5%}
+.hav2 i.on{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 6px var(--green)}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.st{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.68rem;color:var(--mut);flex-shrink:0;width:58px;font-weight:600}
+.st .ring{padding:2px;border-radius:50%;background:conic-gradient(var(--mint),var(--blue),var(--violet),var(--mint))}.st .ring.off{background:rgba(255,255,255,.12)}
+.st .hav2{--s:50px;border:2px solid var(--bg);border-radius:50%}
+.cv{display:flex;gap:12px;align-items:center;padding:10px 6px;border-radius:14px;cursor:pointer;transition:.15s}.cv:hover,.cv:active{background:rgba(255,255,255,.05)}
+.cv .fi{flex:1;min-width:0}.cv .fi b{font-size:.88rem}.cv .fi small{display:block;color:var(--mut);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cv .meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:.65rem;color:var(--mut)}
+.cv .ub{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}.cv.unread .fi small{color:var(--blue);font-weight:700}
+.drawer{background:#0b0b11}
+.dh{gap:12px;background:linear-gradient(135deg,rgba(166,120,255,.28),rgba(0,212,255,.14)),var(--card)}
+.dh .x{margin:0;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);font-size:1rem;color:#fff}
+.dh #c-av{--s:44px;width:44px;height:44px}.dh .fi b{font-size:1rem}
+.msgs{padding:16px 14px 8px;gap:6px}
+.msg{max-width:80%;padding:10px 14px;border-radius:20px;font-size:.93rem;line-height:1.38}
+.msg.me{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-bottom-right-radius:6px;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.msg.th{background:#1a1a22;border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg small{text-align:right}
+.cin{align-items:center;gap:8px;background:rgba(11,11,17,.97)}
+.cin input#c-in{border-radius:99px;padding:12px 16px}
+.cin .img-btn,.cin .mic{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut)}
+.cin .mic.rec{background:var(--flare);color:#fff;border-color:var(--flare);animation:notifPulse 1s infinite}
+.cin .send-btn{width:46px;height:46px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#ff9f1c,#ff3366);color:#fff;box-shadow:0 6px 18px rgba(255,51,102,.4)}
+.vn{display:flex;align-items:center;gap:10px;min-width:190px}
+.vn-p{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex-shrink:0}
+.vn-w{display:flex;align-items:center;gap:2px;height:28px;flex:1}.vn-w i{width:3px;border-radius:2px;background:currentColor;opacity:.45}
+.vn.play .vn-w i{opacity:1;animation:vnb .7s ease-in-out infinite alternate}@keyframes vnb{to{transform:scaleY(.35)}}
+.vn span{font-size:.7rem;opacity:.8}
+.sb-prof .hav2{--s:62px}.sb-xp{height:6px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:14px;overflow:hidden}
+.sb-xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--green));transition:width .5s}
+.sb-xpt{display:block;color:var(--mut);font-size:.68rem;margin-top:5px}
+.sb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sb-stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.sb-stats b{display:block;font-family:var(--fh);font-size:.9rem;color:var(--mint)}.sb-stats span{font-size:.62rem;color:var(--mut)}
+.sb-idrow{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:.72rem;color:var(--mut)}.sb-idrow b{color:#fff;font-family:var(--fh);letter-spacing:1px}
+.sb-idrow button{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--mint)}
+.sb-h{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);font-weight:800;padding:6px 6px 0}
+.tl{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex-shrink:0}
+.sb-row{padding:10px 12px;transition:.15s}.sb-row:active{transform:scale(.98);background:var(--card-2)}.sb-row .chev{margin-left:auto;font-size:.7rem;color:var(--mut)}.sb-row .b+.chev{margin-left:8px}
+.sb-card .sb-edit{width:100%;margin-top:12px;padding:10px;border-radius:12px;background:var(--mint);color:#050507}
+@media(max-width:920px){
+.hero-body{grid-template-columns:96px 1fr;text-align:left;padding:16px;gap:14px}
+.hero-preview{order:0;min-height:0}.hero-preview .stage{width:96px;height:132px;border-radius:22px}.hero-preview .stage svg{height:100%;width:auto}.hero-preview .edit-float{display:none}
+.hero-info{align-items:flex-start}.hero-tags,.hero-actions,.hero-stats{justify-content:flex-start}.hero-actions .gho{display:none}.hero-stats{gap:14px}.hero-name{font-size:1.2rem}
+}
+@media(max-width:700px){
+.ed-grid{grid-template-columns:120px 1fr;grid-template-areas:"p l" "p r";align-items:start}
+.ed-md .ed-prev{grid-area:p;max-width:120px;position:sticky;top:0}.ed-left{grid-area:l}.ed-right{grid-area:r}
+}
+
 </style>
 </head>
 <body>
@@ -617,6 +672,12 @@ a{color:inherit;text-decoration:none}
     </div>
 
     <div class="side-section">
+      <h3>Messages</h3>
+      <div class="stories" id="stories"></div>
+      <div id="convos"></div>
+    </div>
+
+    <div class="side-section">
       <h3>Friends online <span class="pill" id="f-count">0</span></h3>
       <div id="friends" class="list"></div>
     </div>
@@ -658,36 +719,33 @@ a{color:inherit;text-decoration:none}
 <aside class="msb" id="msb" aria-label="Menu" aria-hidden="true">
   <div class="sb-card">
     <button class="sb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
-    <div class="sb-prof">
-      <div class="av" id="m-av"></div>
-      <div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small><small id="m-zid">ZONO-••••••</small></div>
-    </div>
-    <div style="display:flex;align-items:center;margin-top:14px">
-      <button class="sb-edit" type="button" data-act="edit">Edit Profile</button>
-      <div class="sb-soc">
-        <button type="button" id="m-copy" aria-label="Copy Zono ID"><i class="fa-regular fa-copy"></i></button>
-        <button type="button" data-act="joinroom" aria-label="Join room"><i class="fa-solid fa-key"></i></button>
-      </div>
-    </div>
+    <div class="sb-prof"><div class="av" id="m-av"></div><div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small></div></div>
+    <div class="sb-xp"><i id="m-xpbar"></i></div><small class="sb-xpt" id="m-xpt"></small>
+    <div class="sb-stats"><div><b id="m-wins">0</b><span>Wins</span></div><div><b id="m-matches">0</b><span>Matches</span></div><div><b id="m-xp">0</b><span>XP</span></div></div>
+    <div class="sb-idrow"><span>Zono ID <b id="m-zid">ZONO-••••••</b></span><button type="button" id="m-copy" aria-label="Copy ID"><i class="fa-regular fa-copy"></i></button></div>
+    <button class="sb-edit" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i> Edit character</button>
   </div>
+  <div class="sb-h">Play</div>
   <div class="sb-list">
-    <button class="sb-row" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus ic"></i>Find Friends<span class="b new" id="m-req">0 New</span></button>
-    <button class="sb-row" type="button" data-go="games"><i class="fa-solid fa-dice-d20 ic"></i>Games</button>
-    <a class="sb-row" href="tournament.html"><i class="fa-solid fa-trophy ic"></i>Tournaments</a>
-    <button class="sb-row" type="button" data-go="friends"><i class="fa-regular fa-comment ic"></i>Message<span class="b n" id="m-badge">0</span></button>
-    <a class="sb-row" href="history.html"><i class="fa-solid fa-clock-rotate-left ic"></i>History</a>
-    <a class="sb-row" href="leaderboard.html"><i class="fa-solid fa-ranking-star ic"></i>Leaderboard</a>
-    <button class="sb-row" type="button" data-act="notif"><i class="fa-regular fa-bell ic"></i>Notifications</button>
-    <button class="sb-row" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles ic"></i>Edit Character</button>
+    <button class="sb-row" style="--c:var(--mint)" type="button" data-go="home"><span class="tl"><i class="fa-solid fa-house"></i></span>Home<i class="fa-solid fa-chevron-right chev"></i></button>
+    <button class="sb-row" style="--c:var(--violet)" type="button" data-go="games"><span class="tl"><i class="fa-solid fa-dice-d20"></i></span>Games<i class="fa-solid fa-chevron-right chev"></i></button>
+    <a class="sb-row" style="--c:var(--amber)" href="tournament.html"><span class="tl"><i class="fa-solid fa-trophy"></i></span>Tournaments<i class="fa-solid fa-chevron-right chev"></i></a>
+    <a class="sb-row" style="--c:var(--flare)" href="leaderboard.html"><span class="tl"><i class="fa-solid fa-ranking-star"></i></span>Leaderboard<i class="fa-solid fa-chevron-right chev"></i></a>
   </div>
-  <div>
-    <a class="sb-link" href="#">Help and Support</a>
-    <a class="sb-link" href="#">Settings &amp; Privacy Policy</a>
+  <div class="sb-h">Social</div>
+  <div class="sb-list">
+    <button class="sb-row" style="--c:var(--blue)" type="button" data-go="friends"><span class="tl"><i class="fa-regular fa-comment-dots"></i></span>Chats<span class="b n" id="m-badge">0</span></button>
+    <button class="sb-row" style="--c:var(--green)" type="button" data-act="addfriend"><span class="tl"><i class="fa-solid fa-user-plus"></i></span>Add friend<span class="b new" id="m-req">0 New</span></button>
+    <button class="sb-row" style="--c:var(--teal)" type="button" data-act="joinroom"><span class="tl"><i class="fa-solid fa-key"></i></span>Join room<i class="fa-solid fa-chevron-right chev"></i></button>
+    <button class="sb-row" style="--c:var(--pink)" type="button" data-act="notif"><span class="tl"><i class="fa-regular fa-bell"></i></span>Notifications<i class="fa-solid fa-chevron-right chev"></i></button>
   </div>
-  <div class="sb-foot">
-    <button type="button" data-act="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-    <span>Zono v2.0</span>
+  <div class="sb-h">Account</div>
+  <div class="sb-list">
+    <a class="sb-row" style="--c:var(--mut)" href="history.html"><span class="tl"><i class="fa-solid fa-clock-rotate-left"></i></span>History<i class="fa-solid fa-chevron-right chev"></i></a>
+    <a class="sb-row" style="--c:var(--mut)" href="#"><span class="tl"><i class="fa-solid fa-gear"></i></span>Settings &amp; Privacy<i class="fa-solid fa-chevron-right chev"></i></a>
+    <a class="sb-row" style="--c:var(--mut)" href="#"><span class="tl"><i class="fa-solid fa-circle-question"></i></span>Help and Support<i class="fa-solid fa-chevron-right chev"></i></a>
   </div>
+  <div class="sb-foot"><button type="button" data-act="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button><span>Zono v2.1</span></div>
 </aside>
 
 <button class="fab" id="fab-add" aria-label="Add friend"><i class="fa-solid fa-user-plus"></i></button>
@@ -761,22 +819,19 @@ a{color:inherit;text-decoration:none}
 
 <div class="drawer" id="drawer">
   <div class="dh">
-    <div class="av" id="c-av" style="width:40px;height:40px"></div>
+    <button class="x" id="c-x" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="av" id="c-av"></div>
     <div class="fi"><b id="c-name">Chat</b><small id="c-st"></small></div>
-    <button class="x" id="c-x" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="msgs" id="msgs"></div>
   <div class="typing-indicator" id="typing-indicator"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-  <div class="reply-bar" id="reply-bar" style="display:none">
-    <i class="fa-solid fa-reply" style="color:var(--blue)"></i>
-    <span class="reply-text" id="reply-text"></span>
-    <button id="reply-cancel"><i class="fa-solid fa-xmark"></i></button>
-  </div>
+  <div class="reply-bar" id="reply-bar" style="display:none"><i class="fa-solid fa-reply" style="color:var(--blue)"></i><span class="reply-text" id="reply-text"></span><button id="reply-cancel"><i class="fa-solid fa-xmark"></i></button></div>
   <div style="padding:0 12px"><img id="img-preview" src="" alt="preview"></div>
   <div class="cin">
     <button class="img-btn" id="img-btn" type="button" aria-label="Send image"><i class="fa-regular fa-image"></i></button>
     <input type="file" id="img-input" accept="image/*" style="display:none">
-    <input id="c-in" placeholder="Type a message…" maxlength="500" autocomplete="off">
+    <input id="c-in" placeholder="Type something…" maxlength="500" autocomplete="off">
+    <button class="mic" id="mic-btn" type="button" aria-label="Voice note"><i class="fa-solid fa-microphone"></i></button>
     <button class="send-btn" id="c-send" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
   </div>
 </div>
@@ -954,6 +1009,41 @@ ${detail}<path d="${brows}" ${st} stroke-width="2.2" opacity=".7"/>${eyes}${mout
 </g></svg>`;
 }
 
+function headAv(u,on){return `<span class="hav2"><span class="hd">${humanSvg((u||{}).character)}</span>${on?'<i class="on"></i>':''}</span>`}
+function sbStats(d){const x=d.xp||0,nx=nextRankOf(x),s=(i,v)=>{const e=$(i);if(e)e.textContent=v};s('m-wins',d.wins||0);s('m-matches',d.gamesPlayed||0);s('m-xp',x.toLocaleString());s('m-xpt',nx?`${(nx.min-x).toLocaleString()} XP to ${nx.name}`:'Max rank');const b=$('m-xpbar');if(b)b.style.width=(rankProgress(x)*100)+'%';const a=$('m-av');if(a)a.innerHTML=headAv(d,true)}
+{let x0=null;const m=$('msb');m.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});m.addEventListener('touchend',e=>{if(x0!==null&&e.changedTouches[0].clientX-x0<-70)closeMenu();x0=null})}
+let chatMeta={},chatsUnsub=null;
+const roomOf=u=>[me.uid,u].sort().join('_');
+const readMap=()=>{try{return JSON.parse(localStorage.getItem('zread')||'{}')}catch(e){return {}}};
+function setRead(u){const m=readMap();m[roomOf(u)]=Date.now();try{localStorage.setItem('zread',JSON.stringify(m))}catch(e){}}
+function markRead(u){setRead(u);renderMessages()}
+function startChatsListener(){if(chatsUnsub)chatsUnsub();chatsUnsub=onSnapshot(query(collection(db,'chats'),where('participants','array-contains',me.uid)),snap=>{chatMeta={};snap.forEach(d=>chatMeta[d.id]=d.data());if(chatFriend)setRead(chatFriend.uid);renderMessages()},e=>console.warn('chats:',e.message))}
+function renderMessages(){
+ const st=$('stories'),cv=$('convos');if(!st||!me)return;const rd=readMap();
+ const list=friends.map(f=>{const c=chatMeta[roomOf(f.uid)]||{},t=c.lastAt&&c.lastAt.toMillis?c.lastAt.toMillis():0;return{f,c,t,unread:!!(t&&c.lastSender&&c.lastSender!==me.uid&&t>(rd[roomOf(f.uid)]||0))}}).sort((a,b)=>b.t-a.t||(isOn(b.f)?1:0)-(isOn(a.f)?1:0));
+ st.innerHTML=list.map(x=>`<button class="st" data-u="${x.f.uid}"><span class="ring ${isOn(x.f)?'':'off'}">${headAv(x.f,isOn(x.f))}</span>${esc(fname(x.f).split(' ')[0])}</button>`).join('');
+ cv.innerHTML=list.length?list.map(x=>`<div class="cv ${x.unread?'unread':''}" data-u="${x.f.uid}">${headAv(x.f,isOn(x.f))}<div class="fi"><b>${esc(fname(x.f))}</b><small>${esc(x.c.lastMessage||'Say hi 👋')}</small></div><div class="meta">${x.t?new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}${x.unread?'<i class="ub"></i>':''}</div></div>`).join(''):'<div class="empty-cta">Add friends to start chatting.</div>'}
+document.addEventListener('click',e=>{const el=e.target.closest('.st[data-u],.cv[data-u]');if(!el)return;const f=friends.find(x=>x.uid===el.dataset.u);if(f)openChat(f)});
+let vnAudio=null,vnEl=null;
+const vnBars=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return Array.from({length:26},(_,i)=>{h=(h*1103515245+12345)>>>0;return `<i style="height:${30+h%70}%;animation-delay:${(i%6)*.1}s"></i>`}).join('')};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function voiceHtml(u,d){return `<div class="vn" data-src="${esc(u)}"><button type="button" class="vn-p"><i class="fa-solid fa-play"></i></button><div class="vn-w">${vnBars(u.slice(-24))}</div><span>${mmss(d||0)}</span></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.vn-p');if(!b)return;const v=b.closest('.vn');
+ if(vnAudio&&vnEl===v){vnAudio.paused?vnAudio.play():vnAudio.pause();return}
+ if(vnAudio){vnAudio.pause()}
+ vnEl=v;vnAudio=new Audio(v.dataset.src);const ic=v.querySelector('.vn-p i'),stop=()=>{v.classList.remove('play');ic.className='fa-solid fa-play'};
+ vnAudio.onplay=()=>{v.classList.add('play');ic.className='fa-solid fa-pause'};vnAudio.onpause=stop;vnAudio.onended=stop;vnAudio.play().catch(()=>{})});
+async function sendVoice(blob,dur){if(!chatFriend)return;const r=roomOf(chatFriend.uid),sRef=storageRef(storage,`chat-audio/${r}/${Date.now()}.webm`);await uploadBytes(sRef,blob);const audioUrl=await getDownloadURL(sRef);
+ await addDoc(collection(db,'chats',r,'messages'),{senderId:me.uid,text:'',audioUrl,dur,createdAt:serverTimestamp()});
+ await setDoc(doc(db,'chats',r),{participants:[me.uid,chatFriend.uid],lastMessage:'🎤 Voice message',lastSender:me.uid,lastAt:serverTimestamp(),typing:{[me.uid]:0}},{merge:true})}
+let rec=null,recChunks=[],recT0=0;
+$('mic-btn').onclick=async()=>{
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!chatFriend)return;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);recChunks=[];recT0=Date.now();
+  rec.ondataavailable=e=>recChunks.push(e.data);
+  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('mic-btn').classList.remove('rec');const dur=Math.round((Date.now()-recT0)/1000);if(dur<1)return;try{await sendVoice(new Blob(recChunks,{type:rec.mimeType||'audio/webm'}),dur)}catch(e){toast('Voice note failed',true)}};
+  rec.start();$('mic-btn').classList.add('rec');toast('Recording… tap the mic again to send')}catch(e){toast('Microphone blocked',true)}};
 function avatar(u, dot){
   u = u || {};
   const rank = rankFor(u.xp);
@@ -1211,7 +1301,7 @@ function updateHero(d){
   $('m-name').textContent = d.displayName || 'Player';
   $('m-rank').textContent = `${rank.name} · ${(d.xp||0).toLocaleString()} XP`;
   $('m-zid').textContent = d.zonoId || 'ZONO-••••••';
-  renderPlayed();
+  renderPlayed(); sbStats(d);
   if (d.telegramId) $('link-tg-btn').style.display = 'none';
   else $('link-tg-btn').style.display = 'inline-flex';
 }
@@ -1258,7 +1348,7 @@ onAuthStateChanged(auth, async user => {
   const params = new URLSearchParams(location.search);
   if (params.get('tg_email') || params.get('login_token')) history.replaceState({}, '', location.pathname);
 
-  friendsListener(); requestsListener(); invitesListener();
+  friendsListener(); requestsListener(); invitesListener(); startChatsListener();
   startNotifListener(); startDiscoverListener();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
@@ -1307,7 +1397,7 @@ $('link-tg-btn').onclick = async () => {
   }
 })();
 
-function renderFriends(){
+function renderFriends(){ try{renderMessages()}catch(e){}
   const box = $('friends');
   const filtered = friends.filter(f => matchesSearch(fname(f)));
   if (!filtered.length){
@@ -1586,10 +1676,10 @@ $('fp-msg-btn').onclick = () => { close('friend-profile-m'); if (profileFriend) 
 
 const roomId = (a,b) => [a,b].sort().join('_');
 function openChat(f){
-  chatFriend = f;
+  chatFriend = f; markRead(f.uid);
   $('c-name').textContent = fname(f);
   $('c-st').textContent = isOn(f) ? 'Online' : 'Offline';
-  $('c-av').innerHTML = avatar(f, isOn(f));
+  $('c-av').innerHTML = headAv(f, isOn(f));
   $('drawer').classList.add('open');
   $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Loading messages…</div>';
   clearReply();
@@ -1614,6 +1704,7 @@ function openChat(f){
       let html = '';
       if (m.replyTo && m.replyTo.text) html += `<div class="reply-preview"><i class="fa-solid fa-reply" style="font-size:.6rem;margin-right:4px"></i>${esc(m.replyTo.text)}</div>`;
       if (m.text) html += esc(m.text);
+      if (m.audioUrl) html += voiceHtml(m.audioUrl, m.dur);
       if (m.imageUrl) html += `<img class="msg-img" src="${esc(m.imageUrl)}" alt="sent image" loading="lazy">`;
       html += `<small>${esc(t)}</small>`;
       html += `<div class="msg-actions"><button class="reply-btn" data-reply="${d.id}" data-text="${esc(m.text || 'image')}" data-sender="${esc(m.senderId === me.uid ? 'You' : fname(f))}"><i class="fa-solid fa-reply"></i> Reply</button></div>`;
@@ -1685,7 +1776,7 @@ async function send(){
     if (replyPayload) msgData.replyTo = replyPayload;
     if (imageUrl) msgData.imageUrl = imageUrl;
     await addDoc(collection(db,'chats',r,'messages'), msgData);
-    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp(), typing: { [me.uid]: 0 } }, { merge:true });
+    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastSender: me.uid, lastAt:serverTimestamp(), typing: { [me.uid]: 0 } }, { merge:true });
     updateDoc(doc(db, 'users', me.uid), { activeChatPartner: chatFriend.uid, activeChatName: fname(chatFriend) }).catch(()=>{});
     $('c-in').value = '';
     clearReply(); clearImage();

@@ -299,25 +299,14 @@ a{color:inherit;text-decoration:none}
 .gp-actions{display:flex;gap:10px}
 .gp-actions .btn{flex:1}
 
-.sbd,.msb{display:none}
-.msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.msb-top .brand{margin:0;padding:0}
-.msb-x{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:1rem}
-
+/* ---------- MOBILE BOTTOM BAR (dark pill, like reference image) ---------- */
+.mob-bar{display:none}
 @media(max-width:920px){
   .app{display:block;grid-template-columns:none}
-  .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:900;background:rgba(5,5,7,.97);gap:0;overflow:visible}
-  .rail .brand,.rail .nav-sep,.rail .nav-head,.rail .discount-card,.rail .out{display:none!important}
-  .nav-group{display:contents!important}
-  .nav-link{flex:1;flex-direction:column;gap:3px;padding:8px 2px 6px;font-size:.6rem;border-radius:10px;justify-content:center}
-  .nav-link i{font-size:1.2rem}
-  .nav-link .badge{position:absolute;top:4px;right:calc(50% - 18px);margin:0;font-size:.55rem;padding:1px 5px}
-  .nav-link.on{background:rgba(204,255,0,.12);color:var(--mint)}
-  .nav-link[data-mob="hide"]{display:none!important}
-  .rail .nav-link.more-btn{display:flex}
-
-  .main{padding:14px 14px calc(100px + env(safe-area-inset-bottom));gap:18px}
-  .side{position:static;height:auto;border-left:0;border-top:1px solid var(--line);padding:18px 14px calc(100px + env(safe-area-inset-bottom))}
+  .rail{display:none!important}
+  /* kill old bottom nav — replaced by .mob-bar */
+  .main{padding:14px 14px calc(120px + env(safe-area-inset-bottom));gap:18px}
+  .side{position:static;height:auto;border-left:0;border-top:1px solid var(--line);padding:18px 14px calc(120px + env(safe-area-inset-bottom))}
 
   .topbar{gap:8px}
   .icon-btn{width:38px;height:38px}
@@ -352,49 +341,163 @@ a{color:inherit;text-decoration:none}
   .drawer.open{right:0}
   .md{padding:20px}
   .ed-prev{width:150px}
-  .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(90px + env(safe-area-inset-bottom))}
-  #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(110px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
-  .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.7);backdrop-filter:blur(4px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
+  /* NEW floating pill bottom bar */
+  .mob-bar{
+    display:flex;
+    position:fixed;
+    bottom:calc(14px + env(safe-area-inset-bottom));
+    left:50%;
+    transform:translateX(-50%);
+    width:calc(100% - 24px);
+    max-width:420px;
+    background:rgba(30,30,34,.88);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:26px;
+    box-shadow:0 12px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+    padding:8px 6px;
+    align-items:center;
+    justify-content:space-around;
+    z-index:950;
+    gap:2px;
+  }
+  .mob-bar button{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    padding:8px 4px 6px;
+    border-radius:16px;
+    color:rgba(255,255,255,.55);
+    font-size:.62rem;
+    font-weight:600;
+    transition:.18s;
+    position:relative;
+    min-width:0;
+  }
+  .mob-bar button i{font-size:1.35rem;line-height:1}
+  .mob-bar button .lbl{font-family:var(--fb);letter-spacing:.2px;white-space:nowrap}
+  .mob-bar button:active{transform:scale(.94)}
+  .mob-bar button.on{color:var(--mint)}
+  .mob-bar button.on i{filter:drop-shadow(0 0 8px rgba(204,255,0,.5))}
+  .mob-bar button.on::before{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:22px;
+    height:3px;
+    border-radius:99px;
+    background:var(--mint);
+    box-shadow:0 0 10px var(--mint);
+  }
+  .mob-bar button .m-badge{
+    position:absolute;
+    top:4px;
+    right:calc(50% - 22px);
+    min-width:16px;
+    height:16px;
+    border-radius:99px;
+    background:var(--flare);
+    color:#fff;
+    font-size:.55rem;
+    font-weight:800;
+    display:grid;
+    place-items:center;
+    padding:0 4px;
+    border:2px solid rgba(30,30,34,.88);
+  }
+
+  /* ---------- IMPROVED MOBILE SIDEBAR ---------- */
+  .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.75);backdrop-filter:blur(6px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
-  .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:300px;max-width:85vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6);border-radius:0 20px 20px 0}
+  .msb{
+    display:flex;flex-direction:column;
+    position:fixed;top:0;bottom:0;left:0;
+    width:320px;max-width:88vw;
+    background:linear-gradient(180deg,#0d0d13,#0a0a10);
+    border-right:1px solid var(--line);
+    z-index:10004;
+    transform:translateX(-102%);
+    transition:transform .3s cubic-bezier(.32,.72,0,1);
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overflow-x:hidden;
+    box-shadow:16px 0 50px rgba(0,0,0,.7);
+    border-radius:0 22px 22px 0;
+  }
   .msb.open{transform:none}
+  .msb::-webkit-scrollbar{width:4px}
+  .msb::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
 
-  .msb-prof{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:12px}
-  .msb-prof .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
-  .msb-prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .msb-top .brand{margin:0;padding:0;font-size:1.05rem}
+  .msb-x{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:.9rem}
+
+  /* profile card */
+  .msb-prof{
+    display:flex;align-items:center;gap:12px;
+    padding:14px;border-radius:18px;
+    background:linear-gradient(140deg,rgba(204,255,0,.08),rgba(166,120,255,.06));
+    border:1px solid rgba(255,255,255,.08);
+    margin-bottom:12px;position:relative;overflow:hidden;
+  }
+  .msb-prof::after{content:"";position:absolute;right:-25px;top:-25px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.15),transparent 70%)}
+  .msb-prof .av{width:54px;height:54px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
   .msb-prof .av svg{width:100%}
-  .msb-prof .info{flex:1;min-width:0}
+  .msb-prof .info{flex:1;min-width:0;position:relative;z-index:1}
   .msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .msb-prof .info small{display:block;color:var(--mut);font-size:.75rem;margin-top:1px}
+  .msb-prof .info small{display:block;color:var(--mint);font-size:.72rem;margin-top:2px;font-weight:700}
 
-  .msb-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-  .msb-quick div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
-  .msb-quick b{display:block;font-family:var(--fh);font-size:.95rem;color:var(--mint)}
-  .msb-quick span{font-size:.62rem;color:var(--mut)}
+  /* quick stats */
+  .msb-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .msb-quick div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .msb-quick b{display:block;font-family:var(--fh);font-size:1rem;color:var(--mint);line-height:1}
+  .msb-quick span{font-size:.6rem;color:var(--mut);display:block;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
 
-  .msb-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);margin-bottom:18px;font-size:.8rem}
-  .msb-id span{color:var(--mut);font-size:.7rem;display:block}
-  .msb-id b{font-family:var(--fh);font-size:.82rem;color:var(--mint);letter-spacing:1px}
-  .msb-id button{padding:7px 12px;border-radius:9px;background:var(--mint);color:#050507;font-weight:800;font-size:.72rem;display:inline-flex;align-items:center;gap:5px}
+  /* zono id */
+  .msb-id{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:11px 14px;border-radius:14px;
+    border:1px dashed rgba(204,255,0,.35);
+    background:rgba(204,255,0,.05);
+    margin-bottom:16px;font-size:.8rem;
+  }
+  .msb-id span{color:var(--mut);font-size:.62rem;display:block;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+  .msb-id b{font-family:var(--fh);font-size:.78rem;color:var(--mint);letter-spacing:1px}
+  .msb-id button{padding:8px 12px;border-radius:10px;background:var(--mint);color:#050507;font-weight:800;font-size:.7rem;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 
-  .msb .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
-  .msb .nav-head{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;padding:0 12px;margin-bottom:8px;opacity:.7;text-align:left}
-  .msb .nav-link{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:12px;border-radius:12px;font-size:.9rem;text-align:left;transition:.15s;background:none;border:none;color:var(--mut)}
-  .msb .nav-link i{font-size:1.1rem;width:24px;text-align:center;color:var(--mut)}
+  /* nav sections */
+  .msb .nav-group{display:flex;flex-direction:column;gap:1px;margin-bottom:14px}
+  .msb .nav-head{font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;padding:0 12px;margin:4px 0 8px;text-align:left;opacity:.8}
+  .msb .nav-link{
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
+    padding:11px 12px;border-radius:12px;font-size:.88rem;font-weight:600;
+    text-align:left;transition:.15s;background:none;border:none;color:var(--tx);
+  }
+  .msb .nav-link i{font-size:1.05rem;width:22px;text-align:center;color:var(--mut);flex-shrink:0}
   .msb .nav-link span{flex:1}
-  .msb .nav-link:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+  .msb .nav-link:hover{background:rgba(255,255,255,.05)}
   .msb .nav-link.on{background:rgba(204,255,0,.1);color:var(--mint)}
   .msb .nav-link.on i{color:var(--mint)}
-  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:99px}
+  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.6rem;font-weight:800;padding:2px 7px;border-radius:99px;min-width:20px;text-align:center}
   .msb .nav-link.danger{color:var(--flare)}
+  .msb .nav-link.danger i{color:var(--flare)}
   .msb .nav-link.danger:hover{background:rgba(255,51,102,.1)}
-  .msb-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .msb-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
 }
 
 @media(max-width:420px){
   .hero-name{font-size:1.3rem}
   .games{grid-template-columns:1fr}
+  .mob-bar button{font-size:.58rem}
+  .mob-bar button i{font-size:1.25rem}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -536,6 +639,27 @@ a{color:inherit;text-decoration:none}
     </div>
   </aside>
 </div>
+
+<!-- NEW floating pill bottom bar (mobile only) -->
+<nav class="mob-bar" aria-label="Mobile navigation">
+  <button type="button" data-go="home" class="on">
+    <i class="fa-solid fa-house"></i>
+    <span class="lbl">Home</span>
+  </button>
+  <button type="button" data-go="games">
+    <i class="fa-solid fa-dice-d20"></i>
+    <span class="lbl">Games</span>
+  </button>
+  <button type="button" data-go="friends">
+    <i class="fa-solid fa-user-group"></i>
+    <span class="lbl">Friends</span>
+    <span class="m-badge" id="mb-friends" hidden>0</span>
+  </button>
+  <button type="button" id="mob-menu-btn">
+    <i class="fa-solid fa-bars"></i>
+    <span class="lbl">Menu</span>
+  </button>
+</nav>
 
 <div class="sbd" id="sbd"></div>
 <aside class="msb" id="msb" aria-label="Menu" aria-hidden="true">
@@ -718,11 +842,9 @@ const isOn = f => {
 };
 const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 
-/* ---------- TELEGRAM BOT CONFIG ---------- */
 const BOT_URL    = 'https://zono-oy8j.onrender.com';
 const BOT_SECRET = 'zono games';
 
-/* ---------- FCM ---------- */
 const VAPID_KEY = 'BHhBqA0hBGt-12af1FqIPgoSfosyZottSRBSQg75lT0oR8BpcPZq0MogUiARat66m0q-CMnMUDwIX60cRBLM9Dc';
 let messaging = null;
 try { messaging = getMessaging(app); } catch (e) { console.warn('FCM init:', e); }
@@ -735,7 +857,6 @@ let replyTo = null, pendingImageFile = null;
 let discoverUnsub = null, allUsers = [];
 let searchTerm = '';
 let typingUnsub = null, typingTimeout = null;
-let chatPresenceUnsub = null;
 let lastTypingSent = 0;
 
 function toggleOffline(){ $('offline').classList.toggle('on', !navigator.onLine); }
@@ -743,15 +864,10 @@ addEventListener('online', toggleOffline);
 addEventListener('offline', toggleOffline);
 toggleOffline();
 
-/* ---------- BROWSER NOTIFICATIONS (FCM) ---------- */
 async function initNotifications() {
   if (!messaging) return;
   if (!('Notification' in window)) return;
-  if (Notification.permission === 'granted') {
-    await saveFcmToken();
-    $('enable-notif-btn').style.display = 'none';
-    return;
-  }
+  if (Notification.permission === 'granted') { await saveFcmToken(); $('enable-notif-btn').style.display = 'none'; return; }
   if (Notification.permission === 'denied') return;
   $('enable-notif-btn').style.display = 'inline-flex';
 }
@@ -770,7 +886,6 @@ async function saveFcmToken() {
     const token = await getToken(messaging, { vapidKey: VAPID_KEY });
     if (!token) return;
     await updateDoc(doc(db, 'users', me.uid), { fcmToken: token, fcmUpdatedAt: serverTimestamp() });
-    console.log('FCM token saved');
   } catch (e) { console.warn('getToken failed:', e); }
 }
 function startForegroundListener() {
@@ -785,7 +900,6 @@ function startForegroundListener() {
   });
 }
 
-/* ---------- RANKS ---------- */
 const RANKS = [
   { id:'bronze',   name:'Bronze',    min:0,    next:500,  icon:'fa-shield-halved' },
   { id:'silver',   name:'Silver',    min:500,  next:1500, icon:'fa-shield' },
@@ -798,7 +912,6 @@ function rankFor(xp){ const x = xp || 0; for (let i=RANKS.length-1; i>=0; i--) i
 function rankProgress(xp){ const x = xp || 0, r = rankFor(x); if (r.id === 'legend') return 1; return Math.min(1, (x - r.min) / (r.next - r.min)); }
 function nextRankOf(xp){ const r = rankFor(xp || 0); const i = RANKS.indexOf(r); return RANKS[i+1] || null; }
 
-/* ---------- GAMES ---------- */
 const LOBBY_GAMES = new Set(['war', 'imposter']);
 const GAMES = [
   { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html', desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
@@ -811,7 +924,6 @@ const GAMES = [
   { id:'ludo', name:'Ludo Classic', icon:'fa-chess-board', c:'#8b8b93', min:2, max:4, time:'Soon', soon:true, desc:'Dice, tokens and betrayal. Opening soon.', videoUrl:'' }
 ];
 
-/* ---------- CHARACTER ---------- */
 const SKIN_TONES = ['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
 const SKIN_NAMES = ['Light','Fair','Tan','Brown','Dark','Deep'];
 const HAIR_STYLES = ['Short','Long','Curly','Bun','Spiky','Bald'];
@@ -831,7 +943,6 @@ function getChar(c) {
     acc: c.acc !== undefined ? c.acc : Math.floor(Math.random()*ACCS.length)
   };
 }
-
 function humanSvg(c){
   c = getChar(c);
   const { skin, hair, hairColor, shirt, acc } = c;
@@ -878,7 +989,6 @@ function genId(){ const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o='ZONO-'; fo
 async function uniqueId(){ for(;;){ const id=genId(); if((await getDocs(query(collection(db,'users'),where('zonoId','==',id)))).empty) return id; } }
 const open = id => $(id).classList.add('on'), close = id => $(id).classList.remove('on');
 
-/* ---------- SOUND PING ---------- */
 let audioCtx = null;
 function pingMention(){
   try {
@@ -893,7 +1003,6 @@ function pingMention(){
   } catch(e){}
 }
 
-/* ---------- NOTIFICATIONS ---------- */
 function renderNotifList(){
   const box = $('notif-list');
   if (!notifications.length){
@@ -953,7 +1062,6 @@ $('notif-mark').onclick = async () => {
   catch(e){ toast('Could not update', true); }
 };
 
-/* ---------- SEARCH ---------- */
 $('search').addEventListener('input', e => {
   searchTerm = e.target.value.trim().toLowerCase();
   renderGames();
@@ -962,19 +1070,20 @@ $('search').addEventListener('input', e => {
 });
 function matchesSearch(str){ return !searchTerm || str.toLowerCase().includes(searchTerm); }
 
-/* ---------- TABS ---------- */
 function setTab(t){
   $('app').dataset.tab = t;
   document.querySelectorAll('.nav-link[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.mob-bar button[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === t));
   if (innerWidth <= 920) window.scrollTo({ top:0, behavior:'smooth' });
 }
 document.querySelectorAll('.nav-link[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('.mob-bar button[data-go]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.go)));
 
-/* ---------- MOBILE MENU ---------- */
 function openMenu(){ $('msb').classList.add('open'); $('sbd').classList.add('on'); $('msb').setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden'; }
 function closeMenu(){ $('msb').classList.remove('open'); $('sbd').classList.remove('on'); $('msb').setAttribute('aria-hidden','true'); document.body.style.overflow = ''; }
 $('menu-btn').onclick = openMenu;
 $('more-btn').onclick = openMenu;
+$('mob-menu-btn').onclick = openMenu;
 $('msb-x').onclick = closeMenu;
 $('sbd').onclick = closeMenu;
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
@@ -998,7 +1107,6 @@ $('m-copy').onclick = async () => {
   try { await navigator.clipboard.writeText(id); toast('Zono ID copied'); } catch(e){ toast(id); }
 };
 
-/* ---------- GAMES GRID ---------- */
 function renderGames(){
   const filtered = GAMES.filter(g => matchesSearch(g.name) || matchesSearch(g.desc));
   $('games').innerHTML = filtered.map(g => `
@@ -1040,7 +1148,6 @@ $('gp-play').onclick = () => {
 };
 const lobbyUrl = (gid, mid) => 'games/lobby.html?match=' + mid;
 
-/* ---------- DISCOVER ---------- */
 function renderDiscover(){
   const box = $('discover');
   const candidates = allUsers
@@ -1083,7 +1190,6 @@ function startDiscoverListener(){
   });
 }
 
-/* ---------- RECENTLY PLAYED ---------- */
 function renderPlayed(){
   const ids = meData?.recentGames || ['imposter','war','snake'];
   const list = ids.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
@@ -1095,7 +1201,6 @@ function renderPlayed(){
     </div>`).join('');
 }
 
-/* ---------- UPDATE HERO ---------- */
 let lastXp = null;
 function updateHero(d){
   if (!d) return;
@@ -1135,7 +1240,6 @@ function updateHero(d){
   else $('link-tg-btn').style.display = 'inline-flex';
 }
 
-/* ---------- AUTH ---------- */
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = 'login.html'; return; }
   me = user;
@@ -1175,8 +1279,6 @@ onAuthStateChanged(auth, async user => {
     }).then(r => r.json()).then(r => { if (r.success) toast('🔗 Telegram account linked'); }).catch(()=>{});
     history.replaceState({}, '', location.pathname);
   }
-
-  // Clean magic login link params
   const params = new URLSearchParams(location.search);
   if (params.get('tg_email') || params.get('login_token')) history.replaceState({}, '', location.pathname);
 
@@ -1195,7 +1297,6 @@ $('link-tg-btn').onclick = () => {
   toast('Open the bot, press Start, then reload this page');
 };
 
-/* ---------- FRIENDS ---------- */
 function renderFriends(){
   const box = $('friends');
   const filtered = friends.filter(f => matchesSearch(fname(f)));
@@ -1221,11 +1322,8 @@ function friendsListener(){
   const q = query(collection(db,'friendships'), where('participants','array-contains',me.uid), where('status','==','accepted'));
   const render = async (snap) => {
     $('f-count').textContent = snap.size; $('f-badge').textContent = snap.size; $('m-badge').textContent = snap.size;
-    if (snap.empty){
-      friends = [];
-      renderFriends();
-      return;
-    }
+    const mb = $('mb-friends'); if (mb){ mb.textContent = snap.size; mb.hidden = snap.size === 0; }
+    if (snap.empty){ friends = []; renderFriends(); return; }
     const out = await Promise.all(snap.docs.map(async d => {
       const data = d.data() || {};
       const uid = (data.participants || []).find(i => i !== me.uid);
@@ -1267,7 +1365,6 @@ function requestsListener(){
   }, err => console.error(err));
 }
 
-/* ---------- ADD FRIEND ---------- */
 $('fab-add').onclick = () => { $('add-in').value=''; $('add-err').style.display='none'; open('add-m'); setTimeout(()=>$('add-in').focus(),80); };
 $('add-x').onclick = () => close('add-m');
 $('add-m').addEventListener('click', e => { if (e.target.id==='add-m') close('add-m'); });
@@ -1295,7 +1392,6 @@ $('add-ok').onclick = async () => {
 };
 $('add-in').addEventListener('keypress', e => { if (e.key==='Enter') $('add-ok').click(); });
 
-/* ---------- JOIN ROOM BY CODE ---------- */
 $('join-room-btn').onclick = () => {
   $('join-room-in').value = '';
   $('join-room-err').style.display = 'none';
@@ -1336,7 +1432,6 @@ $('join-room-ok').onclick = async () => {
   }
 };
 
-/* ---------- INVITE ---------- */
 function openInvite(g){
   inviteGame = g; picked = new Set();
   $('inv-title').textContent = 'Play ' + g.name;
@@ -1380,7 +1475,6 @@ $('inv-ok').onclick = async () => {
   } catch(e){ console.error(e); toast('Could not create lobby', true); $('inv-ok').disabled = false; }
 };
 
-/* ---------- INVITES ---------- */
 function invitesListener(){
   if (invUnsub) invUnsub();
   const q = query(collection(db,'gameInvites'), where('to','==',me.uid), where('status','==','pending'));
@@ -1414,7 +1508,6 @@ function invitesListener(){
   }, err => console.error(err));
 }
 
-/* ---------- EDITOR ---------- */
 function drawEditor(){
   const container = $('ed-prev');
   container.innerHTML = humanSvg(draft);
@@ -1459,7 +1552,6 @@ $('ed-ok').onclick = async () => {
   } catch(e){ console.error(e); toast('Could not save character', true); }
 };
 
-/* ---------- FRIEND PROFILE ---------- */
 let profileFriend = null;
 async function openFriendProfile(f){
   profileFriend = f;
@@ -1485,7 +1577,6 @@ $('fp-close').onclick = () => close('friend-profile-m');
 $('friend-profile-m').addEventListener('click', e => { if (e.target.id === 'friend-profile-m') close('friend-profile-m'); });
 $('fp-msg-btn').onclick = () => { close('friend-profile-m'); if (profileFriend) openChat(profileFriend); };
 
-/* ---------- CHAT ---------- */
 const roomId = (a,b) => [a,b].sort().join('_');
 function openChat(f){
   chatFriend = f;
@@ -1498,7 +1589,6 @@ function openChat(f){
   if (chatUnsub){ chatUnsub(); chatUnsub = null; }
   if (typingUnsub){ typingUnsub(); typingUnsub = null; }
   const r = roomId(me.uid, f.uid);
-  // Typing indicator listener — watch the other user's typing field in the room doc
   typingUnsub = onSnapshot(doc(db, 'chats', r), snap => {
     const d = snap.data() || {};
     const typing = d.typing && d.typing[f.uid] && (Date.now() - d.typing[f.uid] < 5000);
@@ -1542,14 +1632,12 @@ $('c-x').onclick = () => {
   $('drawer').classList.remove('open');
   if (chatUnsub){ chatUnsub(); chatUnsub = null; }
   if (typingUnsub){ typingUnsub(); typingUnsub = null; }
-  // Clear typing on exit
   if (chatFriend) sendTyping(false);
   chatFriend = null;
   clearReply();
 };
 $('reply-cancel').onclick = clearReply;
 
-/* typing indicator */
 function showTyping(on){
   const el = $('typing-indicator');
   if (on) el.classList.add('on');
@@ -1558,11 +1646,7 @@ function showTyping(on){
 async function sendTyping(on){
   if (!chatFriend) return;
   const r = roomId(me.uid, chatFriend.uid);
-  try {
-    await setDoc(doc(db, 'chats', r), {
-      typing: { [me.uid]: on ? Date.now() : 0 }
-    }, { merge: true });
-  } catch (e) {}
+  try { await setDoc(doc(db, 'chats', r), { typing: { [me.uid]: on ? Date.now() : 0 } }, { merge: true }); } catch (e) {}
 }
 $('c-in').addEventListener('input', () => {
   const now = Date.now();
@@ -1595,7 +1679,6 @@ async function send(){
     if (imageUrl) msgData.imageUrl = imageUrl;
     await addDoc(collection(db,'chats',r,'messages'), msgData);
     await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp(), typing: { [me.uid]: 0 } }, { merge:true });
-    // Set active chat partner so bot knows to relay to Telegram
     updateDoc(doc(db, 'users', me.uid), { activeChatPartner: chatFriend.uid, activeChatName: fname(chatFriend) }).catch(()=>{});
     $('c-in').value = '';
     clearReply(); clearImage();
@@ -1615,7 +1698,6 @@ $('img-input').onchange = (e) => {
 };
 function clearImage(){ pendingImageFile = null; $('img-preview').src = ''; $('img-preview').style.display = 'none'; $('img-input').value = ''; }
 
-/* ---------- CREDIT TELEGRAM ---------- */
 window.creditTelegram = async function({ points = 0, kills = 0, wins = 0, game = '' }) {
   const tgId = window.meData?.telegramId;
   if (!tgId) return;
@@ -1628,7 +1710,6 @@ window.creditTelegram = async function({ points = 0, kills = 0, wins = 0, game =
   } catch (e) { console.warn('TG credit failed', e); }
 };
 
-/* ---------- LOGOUT ---------- */
 $('logout').onclick = async () => {
   try { if (me) await updateDoc(doc(db,'users',me.uid), { online:false, lastSeen:serverTimestamp() }); } catch(e){}
   try { await signOut(auth); } catch(e){}

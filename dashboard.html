@@ -214,7 +214,7 @@ a{color:inherit;text-decoration:none}
 
 .drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .drawer.open{right:0}
-.dh{display:flex;align-item:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
+.dh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
 .dh .x{margin-left:auto;background:none;border:0;color:var(--mut);font-size:1.3rem}
 .dh .fi b{display:block;font-size:.95rem}
 .dh .fi small{color:var(--mut);font-size:.75rem}
@@ -240,6 +240,14 @@ a{color:inherit;text-decoration:none}
 .cin .img-btn:hover{color:var(--mint);border-color:var(--mint)}
 .cin .send-btn{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1.1rem}
 #img-preview{max-width:200px;max-height:120px;border-radius:10px;margin:8px 0;display:none;border:1px solid var(--line)}
+
+/* typing indicator */
+.typing-indicator{display:none;align-self:flex-start;padding:8px 14px;background:var(--card-2);border-radius:16px;border-bottom-left-radius:4px;margin-top:2px;max-width:80px}
+.typing-indicator.on{display:flex;gap:4px;align-items:center}
+.typing-indicator .dot{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:typingBounce 1.2s infinite}
+.typing-indicator .dot:nth-child(2){animation-delay:.15s}
+.typing-indicator .dot:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
 
 .inv{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;background:var(--card);border:1px solid var(--mint);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:10005;max-width:360px;box-shadow:0 12px 40px #000a;animation:pop .3s}
 .inv .t{flex:1;font-size:.88rem}.inv .t b{color:var(--mint)}
@@ -663,6 +671,7 @@ a{color:inherit;text-decoration:none}
     <button class="x" id="c-x" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="msgs" id="msgs"></div>
+  <div class="typing-indicator" id="typing-indicator"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
   <div class="reply-bar" id="reply-bar" style="display:none">
     <i class="fa-solid fa-reply" style="color:var(--blue)"></i>
     <span class="reply-text" id="reply-text"></span>
@@ -711,7 +720,7 @@ const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 
 /* ---------- TELEGRAM BOT CONFIG ---------- */
 const BOT_URL    = 'https://zono-oy8j.onrender.com';
-const BOT_SECRET = 'zono games';   // ⚠️ change to a 64-char random hex
+const BOT_SECRET = 'zono games';
 
 /* ---------- FCM ---------- */
 const VAPID_KEY = 'BHhBqA0hBGt-12af1FqIPgoSfosyZottSRBSQg75lT0oR8BpcPZq0MogUiARat66m0q-CMnMUDwIX60cRBLM9Dc';
@@ -725,8 +734,10 @@ let notifications = [];
 let replyTo = null, pendingImageFile = null;
 let discoverUnsub = null, allUsers = [];
 let searchTerm = '';
+let typingUnsub = null, typingTimeout = null;
+let chatPresenceUnsub = null;
+let lastTypingSent = 0;
 
-/* offline banner */
 function toggleOffline(){ $('offline').classList.toggle('on', !navigator.onLine); }
 addEventListener('online', toggleOffline);
 addEventListener('offline', toggleOffline);
@@ -736,48 +747,32 @@ toggleOffline();
 async function initNotifications() {
   if (!messaging) return;
   if (!('Notification' in window)) return;
-
   if (Notification.permission === 'granted') {
     await saveFcmToken();
-    $('enable-notif-btn').style.display = 'none';   // already enabled
+    $('enable-notif-btn').style.display = 'none';
     return;
   }
-  if (Notification.permission === 'denied') return;  // user blocked — don't nag
-
+  if (Notification.permission === 'denied') return;
   $('enable-notif-btn').style.display = 'inline-flex';
 }
-
 async function requestNotificationPermission() {
   if (!messaging) return toast('Notifications not supported', true);
   try {
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      toast('Notifications blocked. Enable them in browser settings.', true);
-      return;
-    }
+    if (permission !== 'granted') { toast('Notifications blocked.', true); return; }
     await saveFcmToken();
     $('enable-notif-btn').style.display = 'none';
     toast('🔔 Notifications enabled!');
-  } catch (e) {
-    console.error(e);
-    toast('Could not enable notifications', true);
-  }
+  } catch (e) { console.error(e); toast('Could not enable notifications', true); }
 }
-
 async function saveFcmToken() {
   try {
     const token = await getToken(messaging, { vapidKey: VAPID_KEY });
-    if (!token) { console.warn('No FCM token'); return; }
-    await updateDoc(doc(db, 'users', me.uid), {
-      fcmToken: token,
-      fcmUpdatedAt: serverTimestamp(),
-    });
+    if (!token) return;
+    await updateDoc(doc(db, 'users', me.uid), { fcmToken: token, fcmUpdatedAt: serverTimestamp() });
     console.log('FCM token saved');
-  } catch (e) {
-    console.warn('getToken failed:', e);
-  }
+  } catch (e) { console.warn('getToken failed:', e); }
 }
-
 function startForegroundListener() {
   if (!messaging) return;
   onMessage(messaging, (payload) => {
@@ -785,11 +780,7 @@ function startForegroundListener() {
     const body  = payload.notification?.body  || payload.data?.body  || '';
     toast(`${title}: ${body}`);
     if (Notification.permission === 'granted') {
-      new Notification(title, {
-        body,
-        icon: '/icon-192.png',
-        data: { url: payload.data?.url || location.href },
-      });
+      new Notification(title, { body, icon: '/icon-192.png', data: { url: payload.data?.url || location.href } });
     }
   });
 }
@@ -1140,8 +1131,6 @@ function updateHero(d){
   $('m-matches').textContent = d.gamesPlayed || 0;
   $('m-total-xp').textContent = (d.xp||0).toLocaleString();
   renderPlayed();
-
-  // Show/hide Link Telegram button
   if (d.telegramId) $('link-tg-btn').style.display = 'none';
   else $('link-tg-btn').style.display = 'inline-flex';
 }
@@ -1176,44 +1165,31 @@ onAuthStateChanged(auth, async user => {
   setInterval(() => updateDoc(ref, { online:true, lastSeen:serverTimestamp() }).catch(()=>{}), 30000);
   addEventListener('beforeunload', () => { updateDoc(ref, { online:false, lastSeen:serverTimestamp() }).catch(()=>{}); });
 
-  /* --- Telegram link if arrived via ?tg=... --- */
   const tgFromUrl = new URLSearchParams(location.search).get('tg');
   if (tgFromUrl) {
-    updateDoc(doc(db, 'users', me.uid), {
-      telegramId: Number(tgFromUrl),
-      linkedAt: serverTimestamp(),
-    }).catch(()=>{});
-
+    updateDoc(doc(db, 'users', me.uid), { telegramId: Number(tgFromUrl), linkedAt: serverTimestamp() }).catch(()=>{});
     fetch(`${BOT_URL}/api/link`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
-      body: JSON.stringify({
-        telegramId: Number(tgFromUrl),
-        uid: me.uid,
-        displayName: meData?.displayName || me.email,
-      }),
-    }).then(r => r.json()).then(r => {
-      if (r.success) toast('🔗 Telegram account linked');
-    }).catch(()=>{});
-
+      body: JSON.stringify({ telegramId: Number(tgFromUrl), uid: me.uid, displayName: meData?.displayName || me.email }),
+    }).then(r => r.json()).then(r => { if (r.success) toast('🔗 Telegram account linked'); }).catch(()=>{});
     history.replaceState({}, '', location.pathname);
   }
+
+  // Clean magic login link params
+  const params = new URLSearchParams(location.search);
+  if (params.get('tg_email') || params.get('login_token')) history.replaceState({}, '', location.pathname);
 
   friendsListener(); requestsListener(); invitesListener();
   startNotifListener(); startDiscoverListener();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
   $('app').classList.add('ready');
-
-  // Init browser notifications AFTER we know the user exists
   initNotifications();
   startForegroundListener();
 });
 
-/* Wire the enable-notifications button */
 $('enable-notif-btn').onclick = requestNotificationPermission;
-
-/* Wire the Link Telegram button */
 $('link-tg-btn').onclick = () => {
   window.open('https://t.me/zono_games_bot?start=link', '_blank');
   toast('Open the bot, press Start, then reload this page');
@@ -1332,45 +1308,19 @@ $('join-room-ok').onclick = async () => {
   let code = $('join-room-in').value.trim().toUpperCase().replace(/\s/g, '');
   if (code.startsWith('ZONO-')) code = code.slice(5);
   $('join-room-err').style.display = 'none';
-  if (code.length < 4) {
-    $('join-room-err').textContent = 'Enter a valid room code.';
-    $('join-room-err').style.display = 'block';
-    return;
-  }
+  if (code.length < 4) { $('join-room-err').textContent = 'Enter a valid room code.'; $('join-room-err').style.display = 'block'; return; }
   $('join-room-ok').disabled = true;
   try {
     let found = null;
     let snap = await getDocs(query(collection(db, 'matches'), where('__name__', '==', code)));
     if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
-    if (!found) {
-      snap = await getDocs(query(collection(db, 'warMatches'), where('__name__', '==', code)));
-      if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
-    }
-    if (!found) {
-      const mSnap = await getDocs(query(collection(db, 'matches'), limit(50)));
-      for (const d of mSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } }
-    }
-    if (!found) {
-      const wSnap = await getDocs(query(collection(db, 'warMatches'), limit(50)));
-      for (const d of wSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } }
-    }
-    if (!found) {
-      $('join-room-ok').disabled = false;
-      $('join-room-err').textContent = 'No room found with that code. Ask the host for the exact code.';
-      $('join-room-err').style.display = 'block';
-      return;
-    }
+    if (!found) { snap = await getDocs(query(collection(db, 'warMatches'), where('__name__', '==', code))); if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() }; }
+    if (!found) { const mSnap = await getDocs(query(collection(db, 'matches'), limit(50))); for (const d of mSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } } }
+    if (!found) { const wSnap = await getDocs(query(collection(db, 'warMatches'), limit(50))); for (const d of wSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } } }
+    if (!found) { $('join-room-ok').disabled = false; $('join-room-err').textContent = 'No room found with that code.'; $('join-room-err').style.display = 'block'; return; }
     const players = found.data.players || [];
-    if (players.includes(me.uid)) {
-      location.href = 'games/lobby.html?match=' + found.id;
-      return;
-    }
-    if (players.length >= (found.data.maxPlayers || 8)) {
-      $('join-room-ok').disabled = false;
-      $('join-room-err').textContent = 'That room is full.';
-      $('join-room-err').style.display = 'block';
-      return;
-    }
+    if (players.includes(me.uid)) { location.href = 'games/lobby.html?match=' + found.id; return; }
+    if (players.length >= (found.data.maxPlayers || 8)) { $('join-room-ok').disabled = false; $('join-room-err').textContent = 'That room is full.'; $('join-room-err').style.display = 'block'; return; }
     const collName = found.data.gameId === 'war' ? 'warMatches' : 'matches';
     const teams = found.data.teams || { red: [], blue: [] };
     const fillRed = teams.red.length <= teams.blue.length;
@@ -1381,10 +1331,8 @@ $('join-room-ok').onclick = async () => {
     close('join-room-m');
     location.href = 'games/lobby.html?match=' + found.id;
   } catch (e) {
-    console.error(e);
-    $('join-room-ok').disabled = false;
-    $('join-room-err').textContent = 'Could not join. Try again.';
-    $('join-room-err').style.display = 'block';
+    console.error(e); $('join-room-ok').disabled = false;
+    $('join-room-err').textContent = 'Could not join. Try again.'; $('join-room-err').style.display = 'block';
   }
 };
 
@@ -1548,7 +1496,15 @@ function openChat(f){
   $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Loading messages…</div>';
   clearReply();
   if (chatUnsub){ chatUnsub(); chatUnsub = null; }
-  const q = query(collection(db,'chats',roomId(me.uid,f.uid),'messages'), orderBy('createdAt','asc'), limit(200));
+  if (typingUnsub){ typingUnsub(); typingUnsub = null; }
+  const r = roomId(me.uid, f.uid);
+  // Typing indicator listener — watch the other user's typing field in the room doc
+  typingUnsub = onSnapshot(doc(db, 'chats', r), snap => {
+    const d = snap.data() || {};
+    const typing = d.typing && d.typing[f.uid] && (Date.now() - d.typing[f.uid] < 5000);
+    showTyping(typing);
+  });
+  const q = query(collection(db,'chats',r,'messages'), orderBy('createdAt','asc'), limit(200));
   chatUnsub = onSnapshot(q, snap => {
     const box = $('msgs'); box.innerHTML = '';
     if (snap.empty){ box.innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">No messages yet. Say hi.</div>'; return; }
@@ -1582,8 +1538,42 @@ function openChat(f){
   setTimeout(() => $('c-in').focus(), 350);
 }
 function clearReply(){ replyTo = null; $('reply-bar').style.display = 'none'; $('reply-text').textContent = ''; }
-$('c-x').onclick = () => { $('drawer').classList.remove('open'); if (chatUnsub){ chatUnsub(); chatUnsub = null; } chatFriend = null; clearReply(); };
+$('c-x').onclick = () => {
+  $('drawer').classList.remove('open');
+  if (chatUnsub){ chatUnsub(); chatUnsub = null; }
+  if (typingUnsub){ typingUnsub(); typingUnsub = null; }
+  // Clear typing on exit
+  if (chatFriend) sendTyping(false);
+  chatFriend = null;
+  clearReply();
+};
 $('reply-cancel').onclick = clearReply;
+
+/* typing indicator */
+function showTyping(on){
+  const el = $('typing-indicator');
+  if (on) el.classList.add('on');
+  else el.classList.remove('on');
+}
+async function sendTyping(on){
+  if (!chatFriend) return;
+  const r = roomId(me.uid, chatFriend.uid);
+  try {
+    await setDoc(doc(db, 'chats', r), {
+      typing: { [me.uid]: on ? Date.now() : 0 }
+    }, { merge: true });
+  } catch (e) {}
+}
+$('c-in').addEventListener('input', () => {
+  const now = Date.now();
+  if (now - lastTypingSent > 2000) {
+    lastTypingSent = now;
+    sendTyping(true);
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => sendTyping(false), 4000);
+  }
+});
+
 async function send(){
   const text = $('c-in').value.trim();
   const hasImage = !!pendingImageFile;
@@ -1604,7 +1594,9 @@ async function send(){
     if (replyPayload) msgData.replyTo = replyPayload;
     if (imageUrl) msgData.imageUrl = imageUrl;
     await addDoc(collection(db,'chats',r,'messages'), msgData);
-    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp() }, { merge:true });
+    await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp(), typing: { [me.uid]: 0 } }, { merge:true });
+    // Set active chat partner so bot knows to relay to Telegram
+    updateDoc(doc(db, 'users', me.uid), { activeChatPartner: chatFriend.uid, activeChatName: fname(chatFriend) }).catch(()=>{});
     $('c-in').value = '';
     clearReply(); clearImage();
   } catch(e){ toast('Failed to send message.', true); }

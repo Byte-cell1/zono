@@ -1214,6 +1214,34 @@ onAuthStateChanged(auth, async user => {
   onSnapshot(ref, s => {
     if (!s.exists()) return;
     meData = s.data();
+/* Link Telegram account if arrived via ?tg=... */
+const tgFromUrl = new URLSearchParams(location.search).get('tg');
+if (tgFromUrl) {
+  const BOT_URL = 'https://zono-games-bot.onrender.com';   // ← your bot's Render URL
+  const SECRET  = 'YOUR_SHARED_SECRET_HERE';
+
+  // 1. Save on our Firestore doc
+  updateDoc(doc(db, 'users', me.uid), {
+    telegramId: Number(tgFromUrl),
+    linkedAt: serverTimestamp(),
+  }).catch(() => {});
+
+  // 2. Tell the bot to merge accounts
+  fetch(`${BOT_URL}/api/link`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-shared-secret': SECRET },
+    body: JSON.stringify({
+      telegramId: Number(tgFromUrl),
+      uid: me.uid,
+      displayName: meData?.displayName || me.email,
+    }),
+  }).then(r => r.json()).then(r => {
+    if (r.success) toast('🔗 Telegram account linked');
+  }).catch(() => {});
+
+  // 3. Clean the URL
+  history.replaceState({}, '', location.pathname);
+}
     updateHero(meData);
   });
   setInterval(() => updateDoc(ref, { online:true, lastSeen:serverTimestamp() }).catch(()=>{}), 30000);

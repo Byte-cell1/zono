@@ -29,11 +29,12 @@ a{color:inherit;text-decoration:none}
 #loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:grid;place-items:center;transition:opacity .3s}
 #loading b{font-family:var(--fh);font-size:2rem;color:var(--mint);animation:bl 1.2s infinite}
 @keyframes bl{50%{opacity:.35}}
-
+#offline{position:fixed;top:0;left:0;right:0;background:var(--flare);color:#fff;text-align:center;padding:8px;font-size:.8rem;font-weight:700;z-index:10020;transform:translateY(-100%);transition:transform .3s}
+#offline.on{transform:translateY(0)}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;min-height:100vh;opacity:0;transition:opacity .4s;position:relative;z-index:1}
 .app.ready{opacity:1}
 
-/* LEFT RAIL (Desktop) */
+/* LEFT RAIL */
 .rail{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);background:rgba(5,5,7,.7);backdrop-filter:blur(14px);display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:26px;font-family:var(--fh);font-weight:800;font-size:1.15rem;letter-spacing:-1px}
 .brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--mint),var(--green));display:grid;place-items:center;color:#050507;font-size:1.05rem}
@@ -65,7 +66,7 @@ a{color:inherit;text-decoration:none}
 .icon-btn .dot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--flare);border:2px solid var(--bg)}
 .icon-btn.menu-btn{display:none;color:var(--mint);border-color:rgba(204,255,0,.3)}
 
-/* notif bell + panel */
+/* NOTIF */
 #notif-btn{position:relative}
 #notif-btn .count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:var(--flare);color:#fff;font-size:.62rem;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg);font-family:var(--fb)}
 #notif-btn.pulse{animation:notifPulse .8s ease}
@@ -91,7 +92,7 @@ a{color:inherit;text-decoration:none}
 .notif-item .body .preview{color:var(--mut);font-size:.75rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notif-empty{padding:30px 14px;text-align:center;color:var(--mut);font-size:.85rem}
 
-/* HERO — shows YOU */
+/* HERO */
 .hero{position:relative;border-radius:22px;overflow:hidden;min-height:320px;background:linear-gradient(120deg,#1a0a14,#0a0a1a 60%,#0f1a0a);border:1px solid var(--line)}
 .hero::before{content:"";position:absolute;inset:0;background:
   radial-gradient(500px 300px at 80% 20%,rgba(255,51,102,.35),transparent 60%),
@@ -138,7 +139,7 @@ a{color:inherit;text-decoration:none}
 .sh-controls button{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);display:grid;place-items:center;font-size:.8rem;transition:.15s}
 .sh-controls button:hover{color:var(--mint);border-color:var(--mint)}
 
-/* GAME CARDS */
+/* GAMES */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .tick{--c:var(--flare);position:relative;text-align:left;border:0;background:var(--card);border-radius:var(--r);padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;cursor:pointer}
 .tick:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -152,7 +153,7 @@ a{color:inherit;text-decoration:none}
 .tick.soon{opacity:.55;cursor:not-allowed}
 .new{position:absolute;top:10px;left:10px;background:var(--mint);color:#050507;font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:99px;z-index:2;letter-spacing:.5px}
 
-/* RIGHT SIDEBAR */
+/* SIDEBAR */
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 18px;border-left:1px solid var(--line);background:rgba(5,5,7,.6);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:22px}
 .profile-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;transition:.2s;position:relative}
 .profile-card:hover{background:rgba(255,255,255,.06);border-color:rgba(204,255,0,.3)}
@@ -205,7 +206,7 @@ a{color:inherit;text-decoration:none}
 .pick.sel{border-color:var(--mint);background:rgba(204,255,0,.1)}
 .pick .ck{margin-left:auto;color:var(--mint);opacity:0}.pick.sel .ck{opacity:1}
 
-/* character editor */
+/* EDITOR */
 .ed-prev{width:220px;margin:0 auto 14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.22),transparent 70%);display:grid;place-items:center;position:relative;perspective:1000px}
 .ed-prev .char-wrap{width:100%;height:100%;display:grid;place-items:center;transition:transform .1s ease-out;transform-style:preserve-3d}
 .ed-prev svg{width:90%;height:auto}
@@ -216,7 +217,7 @@ a{color:inherit;text-decoration:none}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#fff}
 .ch{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600;font-size:.85rem}.ch.on{background:var(--mint);color:#050507;border-color:var(--mint)}
 
-/* CHAT DRAWER — upgraded */
+/* CHAT */
 .drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .drawer.open{right:0}
 .dh{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top));background:rgba(19,19,24,.95);backdrop-filter:blur(10px);position:relative;z-index:2}
@@ -257,7 +258,7 @@ a{color:inherit;text-decoration:none}
 
 .fab{display:none;position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--mint);color:#050507;border:0;z-index:905;box-shadow:0 8px 24px rgba(204,255,0,.4);font-size:1.3rem;align-items:center;justify-content:center}
 
-/* UPGRADED RANK BADGES */
+/* RANK BADGES */
 .rank-badge.bronze{background:linear-gradient(135deg,#cd7f32,#8b5a2b);color:#fff;box-shadow:0 0 10px rgba(205,127,50,.5)}
 .rank-badge.silver{background:linear-gradient(135deg,#e0e0e0,#a0a0a0);color:#000;box-shadow:0 0 10px rgba(192,192,192,.5)}
 .rank-badge.gold{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;box-shadow:0 0 10px rgba(255,215,0,.5)}
@@ -266,7 +267,7 @@ a{color:inherit;text-decoration:none}
 .rank-badge.legend{background:linear-gradient(135deg,#ff3366,#ff8ba5);color:#fff;box-shadow:0 0 15px rgba(255,51,102,.8);animation:pulseGlow 2s infinite}
 @keyframes pulseGlow{0%,100%{box-shadow:0 0 10px rgba(255,51,102,.6)}50%{box-shadow:0 0 20px rgba(255,51,102,1)}}
 
-/* FRIEND PROFILE MODAL */
+/* FRIEND PROFILE */
 #friend-profile-m .md{max-width:520px}
 .fp-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .fp-header .av{width:80px;height:80px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative;flex-shrink:0}
@@ -286,7 +287,7 @@ a{color:inherit;text-decoration:none}
 .fp-char-display svg{width:100%}
 .fp-msg-btn{width:100%;margin-top:8px}
 
-/* GAME PREVIEW MODAL */
+/* GAME PREVIEW */
 #game-preview-m .md{max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .gp-video{width:100%;height:240px;background:linear-gradient(45deg,#1a1a2e,#16213e);position:relative;display:grid;place-items:center;overflow:hidden}
 .gp-video iframe{width:100%;height:100%;border:0}
@@ -300,13 +301,12 @@ a{color:inherit;text-decoration:none}
 .gp-actions{display:flex;gap:10px}
 .gp-actions .btn{flex:1}
 
-/* MOBILE SIDEBAR MENU */
+/* MOBILE MENU */
 .sbd,.msb{display:none}
 .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .msb-top .brand{margin:0;padding:0}
 .msb-x{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:1rem}
 
-/* IMPROVED MOBILE SIDEBAR - LIST STYLE */
 @media(max-width:920px){
   .app{display:block;grid-template-columns:none}
   .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:900;background:rgba(5,5,7,.97);gap:0;overflow:visible}
@@ -329,7 +329,6 @@ a{color:inherit;text-decoration:none}
 
   .notif-panel{top:60px;left:12px;right:12px;width:auto;max-width:none}
 
-  /* HERO — stack vertically on mobile */
   .hero{min-height:auto}
   .hero-body{grid-template-columns:1fr;padding:20px;gap:18px;min-height:auto;text-align:center}
   .hero-info{align-items:center}
@@ -345,13 +344,11 @@ a{color:inherit;text-decoration:none}
   .tick h3{font-size:.78rem}
   .tick p{font-size:.72rem}
 
-  /* tab routing */
   .app[data-tab=home] .sec-side{display:none}
   .app[data-tab=games] .sec-hero,.app[data-tab=games] .sec-topbar{display:none}
   .app[data-tab=games] .sec-side{display:none}
   .app[data-tab=friends] .sec-main{display:none}
   .app[data-tab=friends] .sec-side{display:flex}
-
   .app[data-tab=friends] .fab{display:flex}
 
   .drawer{width:100%;right:-100%}
@@ -361,33 +358,33 @@ a{color:inherit;text-decoration:none}
   .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(90px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
-  /* sidebar menu */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.7);backdrop-filter:blur(4px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
-  
-  /* NEW LIST-STYLE MOBILE SIDEBAR */
   .msb{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;width:300px;max-width:85vw;background:#0b0b10;border-right:1px solid var(--line);z-index:10004;transform:translateX(-102%);transition:transform .28s ease;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.6);border-radius:0 20px 20px 0}
   .msb.open{transform:none}
-  
-  .msb-prof{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:16px}
+
+  .msb-prof{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:12px}
   .msb-prof .av{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card-2);display:grid;place-items:center;position:relative}
   .msb-prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
   .msb-prof .av svg{width:100%}
-  .msb-prof .av .rank-badge{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.5rem;border:2px solid var(--bg);position:absolute;left:-3px;top:-3px}
   .msb-prof .info{flex:1;min-width:0}
   .msb-prof .info b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .msb-prof .info small{display:block;color:var(--mut);font-size:.75rem;margin-top:1px}
-  
-  .msb-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);margin-bottom:20px;font-size:.8rem}
+
+  .msb-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .msb-quick div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .msb-quick b{display:block;font-family:var(--fh);font-size:.95rem;color:var(--mint)}
+  .msb-quick span{font-size:.62rem;color:var(--mut)}
+
+  .msb-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(204,255,0,.35);background:rgba(204,255,0,.06);margin-bottom:18px;font-size:.8rem}
   .msb-id span{color:var(--mut);font-size:.7rem;display:block}
   .msb-id b{font-family:var(--fh);font-size:.82rem;color:var(--mint);letter-spacing:1px}
   .msb-id button{padding:7px 12px;border-radius:9px;background:var(--mint);color:#050507;font-weight:800;font-size:.72rem;display:inline-flex;align-items:center;gap:5px}
-  
-  /* List layout */
+
   .msb .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
   .msb .nav-head{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;padding:0 12px;margin-bottom:8px;opacity:.7;text-align:left}
   .msb .nav-link{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:12px;border-radius:12px;font-size:.9rem;text-align:left;transition:.15s;background:none;border:none;color:var(--mut)}
-  .msb .nav-link i{font-size:1.1rem;width:24px;text-align:center;color:var(--mut);transition:.15s}
+  .msb .nav-link i{font-size:1.1rem;width:24px;text-align:center;color:var(--mut)}
   .msb .nav-link span{flex:1}
   .msb .nav-link:hover{background:rgba(255,255,255,.04);color:var(--tx)}
   .msb .nav-link.on{background:rgba(204,255,0,.1);color:var(--mint)}
@@ -395,9 +392,7 @@ a{color:inherit;text-decoration:none}
   .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:99px}
   .msb .nav-link.danger{color:var(--flare)}
   .msb .nav-link.danger:hover{background:rgba(255,51,102,.1)}
-  
   .msb-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
-  .msb .discount-card{margin-top:16px}
 }
 
 @media(max-width:420px){
@@ -409,10 +404,10 @@ a{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
+<div id="offline"><i class="fa-solid fa-wifi"></i> You're offline — some features won't work</div>
 <div id="loading"><b>ZONO</b></div>
 
-<div class="app" id="app" data-tab="home">
-  <nav class="rail" aria-label="Main">
+<div class="app" id="app" data-tab="home"><nav class="rail" aria-label="Main">
     <div class="brand">
       <div class="logo"><i class="fa-solid fa-ghost"></i></div>
       <span>ZONO</span>
@@ -424,7 +419,7 @@ a{color:inherit;text-decoration:none}
       <button class="nav-link" data-tab="games" data-mob="show"><i class="fa-solid fa-dice-d20"></i><span>Games</span></button>
       <a class="nav-link" href="tournament.html" data-mob="show"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></a>
       <a class="nav-link" href="history.html" data-mob="show"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></a>
-      <a class="nav-link" href="#" data-mob="hide"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
+      <a class="nav-link" href="leaderboard.html" data-mob="hide"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
       <button class="nav-link" data-tab="friends" data-mob="show"><i class="fa-solid fa-user-group"></i><span>Friends</span><span class="badge" id="f-badge">0</span></button>
       <a class="nav-link" href="#" data-mob="hide"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
       <button class="nav-link more-btn" id="more-btn" type="button" data-mob="show" aria-label="Open menu"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
@@ -458,7 +453,6 @@ a{color:inherit;text-decoration:none}
       </button>
     </div>
 
-    <!-- HERO — shows YOU -->
     <section class="hero sec-hero">
       <div class="hero-body">
         <div class="hero-info">
@@ -468,7 +462,7 @@ a{color:inherit;text-decoration:none}
           </div>
           <h1 class="hero-name" id="hero-name">Loading…</h1>
           <div class="hero-xp">
-            <div class="hero-xp-bar"><i id="hero-xp-fill"></i></div>
+            <div class="hero-xp-bar" id="hero-xp-bar"><i id="hero-xp-fill"></i></div>
             <small id="hero-xp-label">0 / 500 XP to Silver</small>
           </div>
           <div class="hero-stats">
@@ -502,7 +496,6 @@ a{color:inherit;text-decoration:none}
   </main>
 
   <aside class="side sec-side" id="side">
-    <!-- Profile card — click to open editor -->
     <div class="profile-card" id="profile-card" title="Tap to edit character">
       <div class="av" id="my-av"></div>
       <div class="info">
@@ -512,19 +505,27 @@ a{color:inherit;text-decoration:none}
       <button class="edit-mini" id="profile-edit" title="Edit character"><i class="fa-solid fa-pen"></i></button>
     </div>
 
+    <button class="btn gho" id="join-room-btn" style="width:100%;padding:10px;font-size:.8rem;border-radius:10px;margin-bottom:-10px">
+      <i class="fa-solid fa-key"></i> Join with room code
+    </button>
+
+    <button class="btn gho" id="link-tg-btn" style="width:100%;padding:10px;font-size:.8rem;border-radius:10px;margin-bottom:-10px;display:none">
+      <i class="fa-brands fa-telegram"></i> Link Telegram
+    </button>
+
     <div class="side-section">
       <h3>Discover Players <button class="btn" id="refresh-discover" style="padding:4px 8px;font-size:.65rem;border-radius:6px;background:rgba(255,255,255,.06)"><i class="fa-solid fa-rotate-right"></i></button></h3>
-      <div id="discover" class="list"><div class="empty" style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">Looking for players...</div></div>
+      <div id="discover" class="list"></div>
     </div>
 
     <div class="side-section">
       <h3>Friends online <span class="pill" id="f-count">0</span></h3>
-      <div id="friends" class="list"><div class="empty" style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No friends yet.</div></div>
+      <div id="friends" class="list"></div>
     </div>
 
     <div class="side-section">
       <h3>Requests <span class="pill" id="r-count" style="background:var(--flare);color:#fff">0</span></h3>
-      <div id="requests" class="list"><div class="empty" style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">None pending.</div></div>
+      <div id="requests" class="list"></div>
     </div>
 
     <div class="side-section">
@@ -534,23 +535,22 @@ a{color:inherit;text-decoration:none}
   </aside>
 </div>
 
-<!-- MOBILE SIDEBAR MENU -->
 <div class="sbd" id="sbd"></div>
 <aside class="msb" id="msb" aria-label="Menu" aria-hidden="true">
   <div class="msb-top">
-    <div class="brand">
-      <div class="logo"><i class="fa-solid fa-ghost"></i></div>
-      <span>ZONO</span>
-    </div>
+    <div class="brand"><div class="logo"><i class="fa-solid fa-ghost"></i></div><span>ZONO</span></div>
     <button class="msb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
   </div>
 
   <div class="msb-prof">
     <div class="av" id="m-av"></div>
-    <div class="info">
-      <b id="m-name">Loading…</b>
-      <small id="m-rank">Bronze · 0 XP</small>
-    </div>
+    <div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small></div>
+  </div>
+
+  <div class="msb-quick">
+    <div><b id="m-wins">0</b><span>Wins</span></div>
+    <div><b id="m-matches">0</b><span>Matches</span></div>
+    <div><b id="m-total-xp">0</b><span>XP</span></div>
   </div>
 
   <div class="msb-id">
@@ -565,12 +565,13 @@ a{color:inherit;text-decoration:none}
     <a class="nav-link" href="tournament.html"><i class="fa-solid fa-trophy"></i><span>Tournaments</span></a>
     <button class="nav-link" type="button" data-go="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><span class="badge" id="m-badge">0</span></button>
     <a class="nav-link" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></a>
-    <a class="nav-link" href="#"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
+    <a class="nav-link" href="leaderboard.html"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
   </div>
 
   <div class="nav-group">
     <div class="nav-head">Quick actions</div>
     <button class="nav-link" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus"></i><span>Add friend</span></button>
+    <button class="nav-link" type="button" data-act="joinroom"><i class="fa-solid fa-key"></i><span>Join room</span></button>
     <button class="nav-link" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Edit char</span></button>
     <a class="nav-link" href="games/imposter.html"><i class="fa-solid fa-user-secret"></i><span>Play Imposter</span></a>
     <a class="nav-link" href="games/war.html"><i class="fa-solid fa-crosshair"></i><span>War Mode</span></a>
@@ -593,12 +594,21 @@ a{color:inherit;text-decoration:none}
 
 <button class="fab" id="fab-add" aria-label="Add friend"><i class="fa-solid fa-user-plus"></i></button>
 
+<!-- modals -->
 <div class="mb" id="add-m"><div class="md">
   <h3>Add a friend</h3>
   <p>Enter their Zono ID, like ZONO-A7X9K2.</p>
   <input class="tx" id="add-in" placeholder="ZONO-XXXXXX" autocomplete="off">
   <div class="err" id="add-err"></div>
   <div class="acts"><button class="btn gho" id="add-x">Cancel</button><button class="btn pri" id="add-ok">Send request</button></div>
+</div></div>
+
+<div class="mb" id="join-room-m"><div class="md">
+  <h3>Join a room</h3>
+  <p>Paste the room code someone sent you (e.g. <b>ZONO-AB12CD</b> or just <b>AB12CD</b>).</p>
+  <input class="tx" id="join-room-in" placeholder="ZONO-XXXXXX" autocomplete="off">
+  <div class="err" id="join-room-err"></div>
+  <div class="acts"><button class="btn gho" id="join-room-x">Cancel</button><button class="btn pri" id="join-room-ok">Join lobby</button></div>
 </div></div>
 
 <div class="mb" id="inv-m"><div class="md">
@@ -610,9 +620,7 @@ a{color:inherit;text-decoration:none}
 <div class="mb" id="ed-m"><div class="md">
   <h3>Your character</h3><p>This is how friends see you in lobbies and chat. Drag to rotate.</p>
   <div class="ed-prev" id="ed-prev-container">
-    <div class="char-wrap" id="ed-prev">
-      <!-- Character SVG injected here -->
-    </div>
+    <div class="char-wrap" id="ed-prev"></div>
     <button class="ed-rand" id="ed-rand" title="Randomize"><i class="fa-solid fa-shuffle"></i></button>
   </div>
   <div class="opt-l">Skin <small id="ed-skinname">Light</small></div><div class="opts" id="ed-skin"></div>
@@ -623,14 +631,10 @@ a{color:inherit;text-decoration:none}
   <div class="acts"><button class="btn gho" id="ed-x">Cancel</button><button class="btn pri" id="ed-ok">Save character</button></div>
 </div></div>
 
-<!-- FRIEND PROFILE MODAL -->
 <div class="mb" id="friend-profile-m"><div class="md">
   <div class="fp-header">
     <div class="av" id="fp-av"></div>
-    <div class="info">
-      <h3 id="fp-name">Friend</h3>
-      <small id="fp-rank">Bronze · 0 XP</small>
-    </div>
+    <div class="info"><h3 id="fp-name">Friend</h3><small id="fp-rank">Bronze · 0 XP</small></div>
   </div>
   <div class="fp-char-display" id="fp-char"></div>
   <div class="fp-stats">
@@ -646,11 +650,8 @@ a{color:inherit;text-decoration:none}
   <div class="acts"><button class="btn gho" id="fp-close">Close</button></div>
 </div></div>
 
-<!-- GAME PREVIEW MODAL -->
 <div class="mb" id="game-preview-m"><div class="md">
-  <div class="gp-video" id="gp-video">
-    <!-- Video placeholder or iframe injected here -->
-  </div>
+  <div class="gp-video" id="gp-video"></div>
   <div class="gp-body">
     <h3 id="gp-title">Game Title</h3>
     <p id="gp-desc">Game description goes here.</p>
@@ -683,7 +684,6 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 
-<!-- NOTIFICATIONS PANEL -->
 <div class="notif-panel" id="notif-panel">
   <div class="notif-head">
     <b>Notifications</b>
@@ -715,14 +715,24 @@ const isOn = f => {
 };
 const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 
+/* ---------- TELEGRAM BOT CONFIG ---------- */
+/* ⚠️  Replace these two values with your bot's Render URL and shared secret */
+const BOT_URL    ='https://YOUR-BOT-NAME.onrender.com';
+const BOT_SECRET = 'PASTE_YOUR_SHARED_SECRET_HERE';
+
 let me = null, meData = null, chatUnsub = null, chatFriend = null, friends = [], inviteGame = null, picked = new Set();
 let draft = null;
 let friendUnsub = null, reqUnsub = null, invUnsub = null, notifUnsub = null;
 let notifications = [];
-let replyTo = null; // { id, text, senderName }
-let pendingImageFile = null;
-let discoverUnsub = null;
-let allUsers = [];
+let replyTo = null, pendingImageFile = null;
+let discoverUnsub = null, allUsers = [];
+let searchTerm = '';
+
+/* offline banner */
+function toggleOffline(){ $('offline').classList.toggle('on', !navigator.onLine); }
+addEventListener('online', toggleOffline);
+addEventListener('offline', toggleOffline);
+toggleOffline();
 
 /* ---------- RANKS ---------- */
 const RANKS = [
@@ -733,43 +743,24 @@ const RANKS = [
   { id:'diamond',  name:'Diamond',   min:7000, next:15000,icon:'fa-gem' },
   { id:'legend',   name:'Legend',    min:15000,next:999999,icon:'fa-crown' }
 ];
-function rankFor(xp){
-  const x = xp || 0;
-  for (let i=RANKS.length-1; i>=0; i--) if (x >= RANKS[i].min) return RANKS[i];
-  return RANKS[0];
-}
-function rankProgress(xp){
-  const x = xp || 0, r = rankFor(x);
-  if (r.id === 'legend') return 1;
-  return Math.min(1, (x - r.min) / (r.next - r.min));
-}
-function nextRankOf(xp){
-  const r = rankFor(xp || 0);
-  const i = RANKS.indexOf(r);
-  return RANKS[i+1] || null;
-}
+function rankFor(xp){ const x = xp || 0; for (let i=RANKS.length-1; i>=0; i--) if (x >= RANKS[i].min) return RANKS[i]; return RANKS[0]; }
+function rankProgress(xp){ const x = xp || 0, r = rankFor(x); if (r.id === 'legend') return 1; return Math.min(1, (x - r.min) / (r.next - r.min)); }
+function nextRankOf(xp){ const r = rankFor(xp || 0); const i = RANKS.indexOf(r); return RANKS[i+1] || null; }
 
 /* ---------- GAMES ---------- */
+const LOBBY_GAMES = new Set(['war', 'imposter']);
 const GAMES = [
-  { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html',
-    desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.',
-    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'war', own:true, name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:2, max:8, time:'3 min', isNew:true, href:'games/war.html',
-    desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.',
-    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'deadsignal', name:'Dead Signal', icon:'fa-skull', c:'#a678ff', min:2, max:4, time:'Voice', isNew:true, href:'games/deadsignal.html',
-    desc:'Survive the night in a dark facility. Voice only carries to teammates close by.',
-    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'bluff', name:'Bluff Club', icon:'fa-masks-theater', c:'#2bd67b', min:2, max:6, time:'3 min', isNew:true, href:'games/bluff.html',
-    desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.',
-    videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html', desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'war', own:true, name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:2, max:8, time:'3 min', isNew:true, href:'games/war.html', desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'deadsignal', name:'Dead Signal', icon:'fa-skull', c:'#a678ff', min:2, max:4, time:'Voice', isNew:true, href:'games/deadsignal.html', desc:'Survive the night in a dark facility. Voice only carries to teammates close by.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'bluff', name:'Bluff Club', icon:'fa-masks-theater', c:'#2bd67b', min:2, max:6, time:'3 min', isNew:true, href:'games/bluff.html', desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
   { id:'tictactoe', name:'Tic-Tac-Toe', icon:'fa-hashtag', c:'#00d4ff', min:2, max:2, time:'1 min', href:'games/tictactoe.html', desc:'The classic duel. Fast, tense and surprisingly personal.', videoUrl:'' },
   { id:'snake', name:'Neon Snake', icon:'fa-worm', c:'#2bd67b', min:1, max:1, time:'Solo', href:'games/snake.html', desc:'Eat, grow, and do not touch yourself.', videoUrl:'' },
   { id:'race', name:'Street Race', icon:'fa-flag-checkered', c:'#14d9c5', min:2, max:6, time:'Soon', soon:true, desc:'Lekki to Ikeja. Pick a danfo, keke or sports car and outrun the traffic.', videoUrl:'' },
   { id:'ludo', name:'Ludo Classic', icon:'fa-chess-board', c:'#8b8b93', min:2, max:4, time:'Soon', soon:true, desc:'Dice, tokens and betrayal. Opening soon.', videoUrl:'' }
 ];
 
-/* ---------- HUMAN CHARACTER SYSTEM ---------- */
+/* ---------- CHARACTER ---------- */
 const SKIN_TONES = ['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
 const SKIN_NAMES = ['Light','Fair','Tan','Brown','Dark','Deep'];
 const HAIR_STYLES = ['Short','Long','Curly','Bun','Spiky','Bald'];
@@ -779,7 +770,6 @@ const OUTFIT_COLORS = ['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67
 const OUTFIT_NAMES = ['Lime','Strawberry','Sky','Violet','Amber','Green','Pink','Teal','Orange','Gold','Royal','Lavender'];
 const ACCS = ['None','Glasses','Hat','Headphones','Crown'];
 
-// Fallback generator to ensure unique characters if data is missing
 function getChar(c) {
   if (!c) c = {};
   return {
@@ -793,82 +783,33 @@ function getChar(c) {
 
 function humanSvg(c){
   c = getChar(c);
-  const skin = c.skin;
-  const hair = c.hair;
-  const hairColor = c.hairColor;
-  const shirt = c.shirt;
-  const acc = c.acc;
-
-  // Full Body Base: Head, Neck, Torso, Arms, Legs
-  let svg = `
-    <svg viewBox="0 0 100 160" aria-hidden="true" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
-      <!-- Legs & Shoes -->
+  const { skin, hair, hairColor, shirt, acc } = c;
+  let svg = `<svg viewBox="0 0 100 160" aria-hidden="true" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
       <rect x="35" y="110" width="12" height="35" rx="4" fill="${skin}"/>
       <rect x="53" y="110" width="12" height="35" rx="4" fill="${skin}"/>
       <rect x="30" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
       <rect x="52" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
-
-      <!-- Torso / Shirt -->
       <rect x="30" y="65" width="40" height="50" rx="10" fill="${shirt}"/>
-      
-      <!-- Arms & Hands -->
       <rect x="18" y="70" width="12" height="40" rx="6" fill="${skin}"/>
       <rect x="70" y="70" width="12" height="40" rx="6" fill="${skin}"/>
       <circle cx="24" cy="112" r="7" fill="${skin}"/>
       <circle cx="76" cy="112" r="7" fill="${skin}"/>
-      
-      <!-- Neck -->
       <rect x="42" y="55" width="16" height="15" rx="4" fill="${skin}"/>
-      
-      <!-- Head -->
       <circle cx="50" cy="40" r="26" fill="${skin}"/>
-      
-      <!-- Eyes -->
       <circle cx="40" cy="38" r="3.5" fill="#050507"/>
       <circle cx="60" cy="38" r="3.5" fill="#050507"/>
       <circle cx="41" cy="37" r="1" fill="#fff"/>
       <circle cx="61" cy="37" r="1" fill="#fff"/>
-      
-      <!-- Mouth -->
-      <path d="M45 50 Q50 54 55 50" stroke="#050507" stroke-width="2" fill="none" stroke-linecap="round"/>
-  `;
-
-  // Hair Styles
-  if (hair === 0) { // Short
-    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
-  } else if (hair === 1) { // Long
-    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
-            <path d="M24 40 Q24 80 32 90 L38 90 Q30 70 30 40 Z" fill="${hairColor}"/>
-            <path d="M76 40 Q76 80 68 90 L62 90 Q70 70 70 40 Z" fill="${hairColor}"/>`;
-  } else if (hair === 2) { // Curly
-    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
-            <circle cx="28" cy="25" r="8" fill="${hairColor}"/><circle cx="40" cy="12" r="10" fill="${hairColor}"/>
-            <circle cx="60" cy="12" r="10" fill="${hairColor}"/><circle cx="72" cy="25" r="8" fill="${hairColor}"/>`;
-  } else if (hair === 3) { // Bun
-    svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>
-            <circle cx="50" cy="5" r="12" fill="${hairColor}"/>`;
-  } else if (hair === 4) { // Spiky
-    svg += `<path d="M24 40 L26 15 L36 25 L40 10 L50 22 L60 10 L64 25 L74 15 L76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
-  } else if (hair === 5) { // Bald
-    // No hair
-  }
-
-  // Accessories
-  if (acc === 1) { // Glasses
-    svg += `<rect x="28" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/>
-            <rect x="54" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/>
-            <line x1="46" y1="38" x2="54" y2="38" stroke="#050507" stroke-width="2"/>`;
-  } else if (acc === 2) { // Hat
-    svg += `<rect x="22" y="14" width="56" height="10" rx="3" fill="#ff3366"/>
-            <rect x="32" y="2" width="36" height="15" rx="5" fill="#ff3366"/>`;
-  } else if (acc === 3) { // Headphones
-    svg += `<path d="M18 40 A32 32 0 0 1 82 40" stroke="#050507" stroke-width="4" fill="none"/>
-            <rect x="12" y="35" width="12" height="20" rx="4" fill="#050507"/>
-            <rect x="76" y="35" width="12" height="20" rx="4" fill="#050507"/>`;
-  } else if (acc === 4) { // Crown
-    svg += `<path d="M30 15 L35 0 L42 10 L50 -5 L58 10 L65 0 L70 15 Z" fill="#ffd23f"/>`;
-  }
-
+      <path d="M45 50 Q50 54 55 50" stroke="#050507" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (hair === 0) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  else if (hair === 1) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><path d="M24 40 Q24 80 32 90 L38 90 Q30 70 30 40 Z" fill="${hairColor}"/><path d="M76 40 Q76 80 68 90 L62 90 Q70 70 70 40 Z" fill="${hairColor}"/>`;
+  else if (hair === 2) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="28" cy="25" r="8" fill="${hairColor}"/><circle cx="40" cy="12" r="10" fill="${hairColor}"/><circle cx="60" cy="12" r="10" fill="${hairColor}"/><circle cx="72" cy="25" r="8" fill="${hairColor}"/>`;
+  else if (hair === 3) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="50" cy="5" r="12" fill="${hairColor}"/>`;
+  else if (hair === 4) svg += `<path d="M24 40 L26 15 L36 25 L40 10 L50 22 L60 10 L64 25 L74 15 L76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
+  if (acc === 1) svg += `<rect x="28" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><rect x="54" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><line x1="46" y1="38" x2="54" y2="38" stroke="#050507" stroke-width="2"/>`;
+  else if (acc === 2) svg += `<rect x="22" y="14" width="56" height="10" rx="3" fill="#ff3366"/><rect x="32" y="2" width="36" height="15" rx="5" fill="#ff3366"/>`;
+  else if (acc === 3) svg += `<path d="M18 40 A32 32 0 0 1 82 40" stroke="#050507" stroke-width="4" fill="none"/><rect x="12" y="35" width="12" height="20" rx="4" fill="#050507"/><rect x="76" y="35" width="12" height="20" rx="4" fill="#050507"/>`;
+  else if (acc === 4) svg += `<path d="M30 15 L35 0 L42 10 L50 -5 L58 10 L65 0 L70 15 Z" fill="#ffd23f"/>`;
   svg += `</svg>`;
   return svg;
 }
@@ -891,11 +832,9 @@ let audioCtx = null;
 function pingMention(){
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.connect(g); g.connect(audioCtx.destination);
-    o.frequency.value = 880;
-    o.type = 'sine';
+    o.frequency.value = 880; o.type = 'sine';
     g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
@@ -923,42 +862,26 @@ function renderNotifList(){
     el.addEventListener('click', () => {
       const type = el.dataset.type;
       $('notif-panel').classList.remove('on');
-      if (type === 'mention' || type === 'tourney' || type === 'prize'){
-        location.href = 'tournament.html';
-      }
+      if (type === 'mention' || type === 'tourney' || type === 'prize') location.href = 'tournament.html';
     });
   });
 }
-
 function updateNotifBadge(){
   const badge = $('notif-count');
   const unread = notifications.filter(n => !n.read).length;
-  if (unread > 0){
-    badge.textContent = unread > 9 ? '9+' : unread;
-    badge.hidden = false;
-    $('notif-btn').classList.add('pulse');
-    setTimeout(() => $('notif-btn').classList.remove('pulse'), 800);
-  } else {
-    badge.hidden = true;
-  }
+  if (unread > 0){ badge.textContent = unread > 9 ? '9+' : unread; badge.hidden = false; $('notif-btn').classList.add('pulse'); setTimeout(() => $('notif-btn').classList.remove('pulse'), 800); }
+  else badge.hidden = true;
 }
-
 function startNotifListener(){
   if (!me) return;
   if (notifUnsub) notifUnsub();
-  const q = query(
-    collection(db, 'users', me.uid, 'notifications'),
-    orderBy('createdAt', 'desc'),
-    limit(30)
-  );
+  const q = query(collection(db, 'users', me.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(30));
   notifUnsub = onSnapshot(q, snap => {
     const prevUnread = notifications.filter(n => !n.read).length;
     notifications = [];
     snap.forEach(d => {
       const n = d.data() || {};
-      const t = n.createdAt?.toDate
-        ? n.createdAt.toDate().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
-        : 'just now';
+      const t = n.createdAt?.toDate ? n.createdAt.toDate().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) : 'just now';
       notifications.push({ id: d.id, ...n, time: t });
     });
     renderNotifList();
@@ -968,32 +891,27 @@ function startNotifListener(){
       const newest = notifications.find(n => !n.read && n.type === 'mention');
       if (newest) pingMention();
     }
-  }, err => {
-    console.warn('notif listener:', err.message);
-  });
+  }, err => console.warn('notif:', err.message));
 }
-
-$('notif-btn').onclick = (e) => {
-  e.stopPropagation();
-  $('notif-panel').classList.toggle('on');
-};
-document.addEventListener('click', e => {
-  if (!$('notif-panel').contains(e.target) && !$('notif-btn').contains(e.target)){
-    $('notif-panel').classList.remove('on');
-  }
-});
+$('notif-btn').onclick = (e) => { e.stopPropagation(); $('notif-panel').classList.toggle('on'); };
+document.addEventListener('click', e => { if (!$('notif-panel').contains(e.target) && !$('notif-btn').contains(e.target)) $('notif-panel').classList.remove('on'); });
 $('notif-mark').onclick = async () => {
   const unread = notifications.filter(n => !n.read);
   if (!unread.length) return toast('Nothing to mark');
-  try {
-    await Promise.all(unread.map(n => updateDoc(doc(db, 'users', me.uid, 'notifications', n.id), { read: true })));
-    toast('Marked all read');
-  } catch(e){
-    toast('Could not update', true);
-  }
+  try { await Promise.all(unread.map(n => updateDoc(doc(db, 'users', me.uid, 'notifications', n.id), { read: true }))); toast('Marked all read'); }
+  catch(e){ toast('Could not update', true); }
 };
 
-/* ---------- tabs ---------- */
+/* ---------- SEARCH ---------- */
+$('search').addEventListener('input', e => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  renderGames();
+  renderDiscover();
+  renderFriends();
+});
+function matchesSearch(str){ return !searchTerm || str.toLowerCase().includes(searchTerm); }
+
+/* ---------- TABS ---------- */
 function setTab(t){
   $('app').dataset.tab = t;
   document.querySelectorAll('.nav-link[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -1001,17 +919,9 @@ function setTab(t){
 }
 document.querySelectorAll('.nav-link[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-/* ---------- mobile sidebar menu ---------- */
-function openMenu(){
-  $('msb').classList.add('open'); $('sbd').classList.add('on');
-  $('msb').setAttribute('aria-hidden','false');
-  document.body.style.overflow = 'hidden';
-}
-function closeMenu(){
-  $('msb').classList.remove('open'); $('sbd').classList.remove('on');
-  $('msb').setAttribute('aria-hidden','true');
-  document.body.style.overflow = '';
-}
+/* ---------- MOBILE MENU ---------- */
+function openMenu(){ $('msb').classList.add('open'); $('sbd').classList.add('on'); $('msb').setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden'; }
+function closeMenu(){ $('msb').classList.remove('open'); $('sbd').classList.remove('on'); $('msb').setAttribute('aria-hidden','true'); document.body.style.overflow = ''; }
 $('menu-btn').onclick = openMenu;
 $('more-btn').onclick = openMenu;
 $('msb-x').onclick = closeMenu;
@@ -1023,10 +933,10 @@ $('msb').addEventListener('click', e => {
   if (go){ setTab(go.dataset.go); closeMenu(); return; }
   const act = e.target.closest('[data-act]');
   if (act){
-    const a = act.dataset.act;
-    closeMenu();
+    const a = act.dataset.act; closeMenu();
     if (a === 'edit') openEditor();
     else if (a === 'addfriend'){ $('add-in').value=''; $('add-err').style.display='none'; open('add-m'); setTimeout(()=>$('add-in').focus(),120); }
+    else if (a === 'joinroom'){ $('join-room-in').value=''; $('join-room-err').style.display='none'; open('join-room-m'); setTimeout(()=>$('join-room-in').focus(),120); }
     else if (a === 'logout') $('logout').click();
     return;
   }
@@ -1034,87 +944,69 @@ $('msb').addEventListener('click', e => {
 });
 $('m-copy').onclick = async () => {
   const id = meData?.zonoId; if (!id) return toast('ID not ready yet', true);
-  try { await navigator.clipboard.writeText(id); toast('Zono ID copied'); }
-  catch(e){ toast(id); }
+  try { await navigator.clipboard.writeText(id); toast('Zono ID copied'); } catch(e){ toast(id); }
 };
 
-/* ---------- games grid + preview ---------- */
-$('games').innerHTML = GAMES.map(g => `
-  <button class="tick ${g.soon?'soon':''}" style="--c:${g.c}" data-g="${g.id}" ${g.soon?'disabled':''}>
-    ${g.isNew?'<span class="new">NEW</span>':''}
-    <div class="art"><i class="fa-solid ${g.icon}"></i></div>
-    <div class="bd"><h3>${g.name}</h3><p>${g.desc}</p>
-     <div class="meta"><span><i class="fa-solid fa-user-group"></i> ${g.min===g.max?g.min:g.min+'–'+g.max} · ${g.time}</span><span class="go">${g.soon?'Soon':g.max===1?'Play':'Invite'}</span></div></div>
-  </button>`).join('');
+/* ---------- GAMES GRID ---------- */
+function renderGames(){
+  const filtered = GAMES.filter(g => matchesSearch(g.name) || matchesSearch(g.desc));
+  $('games').innerHTML = filtered.map(g => `
+    <button class="tick ${g.soon?'soon':''}" style="--c:${g.c}" data-g="${g.id}" ${g.soon?'disabled':''}>
+      ${g.isNew?'<span class="new">NEW</span>':''}
+      <div class="art"><i class="fa-solid ${g.icon}"></i></div>
+      <div class="bd"><h3>${g.name}</h3><p>${g.desc}</p>
+       <div class="meta"><span><i class="fa-solid fa-user-group"></i> ${g.min===g.max?g.min:g.min+'–'+g.max} · ${g.time}</span><span class="go">${g.soon?'Soon':g.max===1?'Play':'Invite'}</span></div></div>
+    </button>`).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:30px">No games match your search.</div>';
+}
+renderGames();
 
 let selectedGameForPreview = null;
 $('games').addEventListener('click', e => {
   const b = e.target.closest('.tick'); if (!b) return;
-  const g = GAMES.find(x => x.id === b.dataset.g);
-  if (!g) return;
-  
+  const g = GAMES.find(x => x.id === b.dataset.g); if (!g || g.soon) return;
   if (g.max === 1) { location.href = g.href; return; }
-
-  // Open Game Preview Modal
   selectedGameForPreview = g;
   $('gp-title').textContent = g.name;
   $('gp-desc').textContent = g.desc;
-  
-  // Build video placeholder or iframe
-  const videoBox = $('gp-video');
-  if (g.videoUrl) {
-    videoBox.innerHTML = `<iframe src="${g.videoUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-  } else {
-    videoBox.innerHTML = `<div class="placeholder"><i class="fa-solid fa-film"></i><span>No preview available</span></div>`;
-  }
-
+  $('gp-video').innerHTML = g.videoUrl
+    ? `<iframe src="${g.videoUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+    : `<div class="placeholder"><i class="fa-solid fa-film"></i><span>No preview available</span></div>`;
   $('gp-meta').innerHTML = `
     <span><i class="fa-solid fa-user-group"></i> ${g.min}–${g.max} players</span>
     <span><i class="fa-solid fa-clock"></i> ${g.time}</span>
-    <span><i class="fa-solid fa-gamepad"></i> ${g.id}</span>
-  `;
-  
-  $('gp-play').textContent = g.max === 1 ? 'Play Solo' : 'Invite Friends';
+    <span><i class="fa-solid fa-gamepad"></i> ${g.id}</span>`;
+  $('gp-play').textContent = LOBBY_GAMES.has(g.id) ? 'Invite Friends' : 'Play Now';
   open('game-preview-m');
 });
-
 $('gp-close').onclick = () => close('game-preview-m');
 $('game-preview-m').addEventListener('click', e => { if (e.target.id === 'game-preview-m') close('game-preview-m'); });
 $('gp-play').onclick = () => {
   close('game-preview-m');
-  if (selectedGameForPreview) {
-    if (selectedGameForPreview.max === 1) {
-      location.href = selectedGameForPreview.href;
-    } else {
-      openInvite(selectedGameForPreview);
-    }
-  }
+  if (!selectedGameForPreview) return;
+  if (selectedGameForPreview.max === 1) location.href = selectedGameForPreview.href;
+  else if (LOBBY_GAMES.has(selectedGameForPreview.id)) openInvite(selectedGameForPreview);
+  else location.href = selectedGameForPreview.href;
 };
+const lobbyUrl = (gid, mid) => 'games/lobby.html?match=' + mid;
 
-const lobbyUrl = (gid, mid) => { const g = GAMES.find(x => x.id === gid); return (g && g.own ? g.href : 'games/lobby.html') + '?match=' + mid; };
-
-/* ---------- discover players ---------- */
+/* ---------- DISCOVER ---------- */
 function renderDiscover(){
   const box = $('discover');
-  const candidates = allUsers.filter(u => u.uid !== me.uid && !friends.some(f => f.uid === u.uid));
-  
-  if (!candidates.length) {
-    box.innerHTML = '<div style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No other players online right now.</div>';
+  const candidates = allUsers
+    .filter(u => u.uid !== me?.uid && !friends.some(f => f.uid === u.uid))
+    .filter(u => matchesSearch(fname(u)));
+  if (!candidates.length){
+    box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-users" style="font-size:1.4rem;opacity:.5"></i>No players found.<button id="empty-refresh" style="padding:8px 14px;border-radius:8px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem;border:0;cursor:pointer">Refresh</button></div>`;
+    const btn = box.querySelector('#empty-refresh');
+    if (btn) btn.onclick = () => $('refresh-discover').click();
     return;
   }
-
-  // Pick 3 random users
   const picks = candidates.sort(() => 0.5 - Math.random()).slice(0, 3);
-  
   box.innerHTML = '';
   picks.forEach(u => {
     const el = document.createElement('div');
     el.className = 'friend-row';
-    el.innerHTML = `
-      <div class="av">${avatar(u, isOn(u))}</div>
-      <div class="fi"><b>${esc(fname(u))}</b><small>${rankFor(u.xp).name}</small></div>
-      <button class="btn pri" style="padding:5px 10px;font-size:.72rem;border-radius:8px" data-add="${u.uid}">Add</button>
-    `;
+    el.innerHTML = `<div class="av">${avatar(u, isOn(u))}</div><div class="fi"><b>${esc(fname(u))}</b><small>${rankFor(u.xp).name}</small></div><button class="btn pri" style="padding:5px 10px;font-size:.72rem;border-radius:8px" data-add="${u.uid}">Add</button>`;
     el.querySelector('[data-add]').onclick = async (e) => {
       e.stopPropagation();
       try {
@@ -1124,54 +1016,43 @@ function renderDiscover(){
           createdAt: serverTimestamp()
         });
         toast('Request sent to ' + fname(u));
-        renderDiscover(); // refresh to remove them
-      } catch(err) {
-        toast('Could not send request', true);
-      }
+        renderDiscover();
+      } catch(err){ toast('Could not send request', true); }
     };
     box.appendChild(el);
   });
 }
-
-$('refresh-discover').onclick = () => {
-  renderDiscover();
-  toast('Refreshed player list');
-};
-
+$('refresh-discover').onclick = () => { renderDiscover(); toast('Refreshed player list'); };
 function startDiscoverListener(){
   if (discoverUnsub) discoverUnsub();
-  const q = query(collection(db, 'users'), limit(50)); // fetch a pool
-  discoverUnsub = onSnapshot(q, snap => {
+  discoverUnsub = onSnapshot(query(collection(db, 'users'), limit(50)), snap => {
     allUsers = [];
-    snap.forEach(d => {
-      if (d.id !== me.uid) allUsers.push({ uid: d.id, ...d.data() });
-    });
+    snap.forEach(d => { if (d.id !== me.uid) allUsers.push({ uid: d.id, ...d.data() }); });
     renderDiscover();
   });
 }
 
-/* ---------- recently played ---------- */
+/* ---------- RECENTLY PLAYED ---------- */
 function renderPlayed(){
-  const played = GAMES.filter(g => g.id==='imposter' || g.id==='war' || g.id==='snake');
-  $('played').innerHTML = played.map((g,i) => `
+  const ids = meData?.recentGames || ['imposter','war','snake'];
+  const list = ids.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+  $('played').innerHTML = list.map((g, i) => `
     <div class="played-row">
       <div class="icon" style="--c:${g.c}"><i class="fa-solid ${g.icon}"></i></div>
-      <div class="fi">
-        <b>${g.name}</b>
-        <div class="bar"><i style="width:${[72,47,12][i]}%"></i></div>
-      </div>
-      <div class="pct">${[72,47,12][i]}%</div>
+      <div class="fi"><b>${g.name}</b><div class="bar"><i style="width:${[72,47,12][i]||40}%"></i></div></div>
+      <div class="pct">${[72,47,12][i]||40}%</div>
     </div>`).join('');
 }
 
-/* ---------- update hero from meData ---------- */
+/* ---------- UPDATE HERO ---------- */
+let lastXp = null;
 function updateHero(d){
   if (!d) return;
   const rank = rankFor(d.xp || 0);
   const next = nextRankOf(d.xp || 0);
   const prog = rankProgress(d.xp || 0);
   $('hero-name').textContent = d.displayName || (me?.email || '').split('@')[0] || 'Player';
-  $('hero-sub').textContent = '@' + (d.email || '').split('@')[0] || '';
+  $('hero-sub').textContent = '@' + ((d.email || '').split('@')[0] || 'player');
   const rankEl = $('hero-rank');
   rankEl.className = 'hero-rank ' + rank.id;
   rankEl.innerHTML = `<i class="fa-solid ${rank.icon}"></i><span>${rank.name}</span>`;
@@ -1179,6 +1060,11 @@ function updateHero(d){
   $('hero-xp-label').textContent = next
     ? `${(d.xp||0).toLocaleString()} / ${next.min.toLocaleString()} XP to ${next.name}`
     : `${(d.xp||0).toLocaleString()} XP · max rank`;
+  if (lastXp !== null && (d.xp||0) > lastXp) {
+    $('hero-xp-bar').classList.add('glow');
+    setTimeout(() => $('hero-xp-bar').classList.remove('glow'), 4000);
+  }
+  lastXp = d.xp || 0;
   $('stat-wins').textContent = d.wins || 0;
   $('stat-games').textContent = d.gamesPlayed || 0;
   $('stat-xp').textContent = (d.xp||0).toLocaleString();
@@ -1190,72 +1076,95 @@ function updateHero(d){
   $('m-name').textContent = d.displayName || 'Player';
   $('m-rank').textContent = `${rank.name} · ${(d.xp||0).toLocaleString()} XP`;
   $('m-zid').textContent = d.zonoId || 'ZONO-••••••';
+  $('m-wins').textContent = d.wins || 0;
+  $('m-matches').textContent = d.gamesPlayed || 0;
+  $('m-total-xp').textContent = (d.xp||0).toLocaleString();
+  renderPlayed();
+  // Telegram link button visibility
+  if (d.telegramId) $('link-tg-btn').style.display = 'none';
+  else $('link-tg-btn').style.display = 'inline-flex';
 }
 
-/* ---------- auth ---------- */
+/* ---------- AUTH ---------- */
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = 'login.html'; return; }
   me = user;
   const name = user.displayName || user.email.split('@')[0];
   const ref = doc(db, 'users', user.uid), snap = await getDoc(ref);
-  
   if (!snap.exists()) {
-    const defaultChar = getChar();
-    await setDoc(ref, { uid:user.uid, zonoId: await uniqueId(), email:user.email, displayName:name, photoURL:user.photoURL||'',
-      wins:0, losses:0, draws:0, gamesPlayed:0, xp:0, character: defaultChar, online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp() });
+    await setDoc(ref, {
+      uid:user.uid, zonoId: await uniqueId(), email:user.email, displayName:name, photoURL:user.photoURL||'',
+      wins:0, losses:0, draws:0, gamesPlayed:0, xp:0, recentGames:['imposter','war','snake'],
+      character: getChar(), online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp()
+    });
     setTimeout(() => toast('Welcome to Zono! Complete your profile and start playing.'), 1500);
   } else {
     const d = snap.data(), patch = { online:true, lastSeen:serverTimestamp() };
     if (!d.zonoId) patch.zonoId = await uniqueId();
     if (!d.character) patch.character = getChar();
     else if (d.character.skin === undefined) patch.character = getChar(d.character);
+    if (!d.recentGames) patch.recentGames = ['imposter','war','snake'];
     await updateDoc(ref, patch);
   }
   onSnapshot(ref, s => {
     if (!s.exists()) return;
     meData = s.data();
-/* Link Telegram account if arrived via ?tg=... */
-const tgFromUrl = new URLSearchParams(location.search).get('tg');
-if (tgFromUrl) {
-  const BOT_URL = 'https://zono-games-bot.onrender.com';   // ← your bot's Render URL
-  const SECRET  = 'YOUR_SHARED_SECRET_HERE';
-
-  // 1. Save on our Firestore doc
-  updateDoc(doc(db, 'users', me.uid), {
-    telegramId: Number(tgFromUrl),
-    linkedAt: serverTimestamp(),
-  }).catch(() => {});
-
-  // 2. Tell the bot to merge accounts
-  fetch(`${BOT_URL}/api/link`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-shared-secret': SECRET },
-    body: JSON.stringify({
-      telegramId: Number(tgFromUrl),
-      uid: me.uid,
-      displayName: meData?.displayName || me.email,
-    }),
-  }).then(r => r.json()).then(r => {
-    if (r.success) toast('🔗 Telegram account linked');
-  }).catch(() => {});
-
-  // 3. Clean the URL
-  history.replaceState({}, '', location.pathname);
-}
+    window.meData = meData;
     updateHero(meData);
   });
   setInterval(() => updateDoc(ref, { online:true, lastSeen:serverTimestamp() }).catch(()=>{}), 30000);
   addEventListener('beforeunload', () => { updateDoc(ref, { online:false, lastSeen:serverTimestamp() }).catch(()=>{}); });
 
+  /* --- Telegram link if arrived via ?tg=... --- */
+  const tgFromUrl = new URLSearchParams(location.search).get('tg');
+  if (tgFromUrl) {
+    updateDoc(doc(db, 'users', me.uid), {
+      telegramId: Number(tgFromUrl),
+      linkedAt: serverTimestamp(),
+    }).catch(()=>{});
+
+    fetch(`${BOT_URL}/api/link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
+      body: JSON.stringify({
+        telegramId: Number(tgFromUrl),
+        uid: me.uid,
+        displayName: meData?.displayName || me.email,
+      }),
+    }).then(r => r.json()).then(r => {
+      if (r.success) toast('🔗 Telegram account linked');
+    }).catch(()=>{});
+
+    history.replaceState({}, '', location.pathname);
+  }
+
   friendsListener(); requestsListener(); invitesListener();
-  startNotifListener();
-  startDiscoverListener();
+  startNotifListener(); startDiscoverListener();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
   $('app').classList.add('ready');
 });
 
-/* ---------- friends ---------- */
+/* ---------- FRIENDS ---------- */
+function renderFriends(){
+  const box = $('friends');
+  const filtered = friends.filter(f => matchesSearch(fname(f)));
+  if (!filtered.length){
+    box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-user-group" style="font-size:1.4rem;opacity:.5"></i>${friends.length ? 'No matches.' : 'No friends yet.'}<button id="empty-add" style="padding:8px 14px;border-radius:8px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem;border:0;cursor:pointer">Find players</button></div>`;
+    const btn = box.querySelector('#empty-add');
+    if (btn) btn.onclick = () => $('refresh-discover').click();
+    return;
+  }
+  box.innerHTML = '';
+  filtered.sort((a,b) => (isOn(b)?1:0) - (isOn(a)?1:0)).forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'friend-row';
+    el.innerHTML = `<div class="av">${avatar(f, isOn(f))}</div><div class="fi"><b>${esc(fname(f))}</b><small>${isOn(f)?'Online':'Offline'}</small></div>`;
+    el.addEventListener('click', () => openFriendProfile(f));
+    box.appendChild(el);
+  });
+}
+
 function friendsListener(){
   if (friendUnsub) friendUnsub();
   let latestSnap = null;
@@ -1264,34 +1173,22 @@ function friendsListener(){
     $('f-count').textContent = snap.size; $('f-badge').textContent = snap.size; $('m-badge').textContent = snap.size;
     if (snap.empty){
       friends = [];
-      $('friends').innerHTML = '<div style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No friends yet. Tap Add.</div>';
+      renderFriends();
       return;
     }
-    const out = [];
-    for (const d of snap.docs){
+    const out = await Promise.all(snap.docs.map(async d => {
       const data = d.data() || {};
-      const parts = data.participants || [];
-      const uid = parts.find(i => i !== me.uid);
-      if (!uid) continue;
-      let profile = { uid, displayName:'Friend' };
-      try { const s = await getDoc(doc(db,'users',uid)); if (s.exists()) profile = { uid, ...s.data() }; }
-      catch(e){ if (data.profileCache && data.profileCache[uid]) profile = { uid, ...data.profileCache[uid] }; }
-      out.push(profile);
-    }
-    friends = out;
-    const box = $('friends'); box.innerHTML = '';
-    out.sort((a,b) => (isOn(b)?1:0) - (isOn(a)?1:0)).forEach(f => {
-      const el = document.createElement('div');
-      el.className = 'friend-row';
-      el.innerHTML = `<div class="av">${avatar(f, isOn(f))}</div><div class="fi"><b>${esc(fname(f))}</b><small>${isOn(f)?'Online':'Offline'}</small></div>`;
-      // click to open profile view
-      el.addEventListener('click', () => openFriendProfile(f));
-      box.appendChild(el);
-    });
-    renderDiscover(); // Refresh discover list to exclude new friends
+      const uid = (data.participants || []).find(i => i !== me.uid);
+      if (!uid) return null;
+      try { const s = await getDoc(doc(db,'users',uid)); if (s.exists()) return { uid, ...s.data() }; } catch(e){}
+      if (data.profileCache && data.profileCache[uid]) return { uid, ...data.profileCache[uid] };
+      return { uid, displayName:'Friend' };
+    }));
+    friends = out.filter(Boolean);
+    renderFriends();
+    renderDiscover();
   };
-  friendUnsub = onSnapshot(q, snap => { latestSnap = snap; render(snap).catch(err => console.error(err)); },
-    err => { console.error(err); });
+  friendUnsub = onSnapshot(q, snap => { latestSnap = snap; render(snap).catch(err => console.error(err)); }, err => console.error(err));
   setInterval(() => { if (latestSnap) render(latestSnap).catch(()=>{}); }, 30000);
 }
 
@@ -1301,7 +1198,10 @@ function requestsListener(){
   reqUnsub = onSnapshot(q, async snap => {
     $('r-count').textContent = snap.size;
     const box = $('requests');
-    if (snap.empty){ box.innerHTML = '<div style="color:var(--mut);font-size:.85rem;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">None pending.</div>'; return; }
+    if (snap.empty){
+      box.innerHTML = `<div class="empty-cta" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:.85rem;text-align:center"><i class="fa-solid fa-inbox" style="font-size:1.4rem;opacity:.5"></i>No pending requests.</div>`;
+      return;
+    }
     box.innerHTML = '';
     for (const r of snap.docs){
       const rData = r.data() || {};
@@ -1317,7 +1217,7 @@ function requestsListener(){
   }, err => console.error(err));
 }
 
-/* ---------- add friend ---------- */
+/* ---------- ADD FRIEND ---------- */
 $('fab-add').onclick = () => { $('add-in').value=''; $('add-err').style.display='none'; open('add-m'); setTimeout(()=>$('add-in').focus(),80); };
 $('add-x').onclick = () => close('add-m');
 $('add-m').addEventListener('click', e => { if (e.target.id==='add-m') close('add-m'); });
@@ -1345,13 +1245,88 @@ $('add-ok').onclick = async () => {
 };
 $('add-in').addEventListener('keypress', e => { if (e.key==='Enter') $('add-ok').click(); });
 
-/* ---------- invite ---------- */
+/* ---------- JOIN ROOM BY CODE ---------- */
+$('join-room-btn').onclick = () => {
+  $('join-room-in').value = '';
+  $('join-room-err').style.display = 'none';
+  open('join-room-m');
+  setTimeout(() => $('join-room-in').focus(), 100);
+};
+$('join-room-x').onclick = () => close('join-room-m');
+$('join-room-m').addEventListener('click', e => { if (e.target.id === 'join-room-m') close('join-room-m'); });
+$('join-room-ok').onclick = async () => {
+  let code = $('join-room-in').value.trim().toUpperCase().replace(/\s/g, '');
+  if (code.startsWith('ZONO-')) code = code.slice(5);
+  $('join-room-err').style.display = 'none';
+  if (code.length < 4) {
+    $('join-room-err').textContent = 'Enter a valid room code.';
+    $('join-room-err').style.display = 'block';
+    return;
+  }
+  $('join-room-ok').disabled = true;
+  try {
+    let found = null;
+    let snap = await getDocs(query(collection(db, 'matches'), where('__name__', '==', code)));
+    if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
+    if (!found) {
+      snap = await getDocs(query(collection(db, 'warMatches'), where('__name__', '==', code)));
+      if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
+    }
+    if (!found) {
+      const mSnap = await getDocs(query(collection(db, 'matches'), limit(50)));
+      for (const d of mSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } }
+    }
+    if (!found) {
+      const wSnap = await getDocs(query(collection(db, 'warMatches'), limit(50)));
+      for (const d of wSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } }
+    }
+    if (!found) {
+      $('join-room-ok').disabled = false;
+      $('join-room-err').textContent = 'No room found with that code. Ask the host for the exact code.';
+      $('join-room-err').style.display = 'block';
+      return;
+    }
+    const players = found.data.players || [];
+    if (players.includes(me.uid)) {
+      location.href = 'games/lobby.html?match=' + found.id;
+      return;
+    }
+    if (players.length >= (found.data.maxPlayers || 8)) {
+      $('join-room-ok').disabled = false;
+      $('join-room-err').textContent = 'That room is full.';
+      $('join-room-err').style.display = 'block';
+      return;
+    }
+    const collName = found.data.gameId === 'war' ? 'warMatches' : 'matches';
+    const teams = found.data.teams || { red: [], blue: [] };
+    const fillRed = teams.red.length <= teams.blue.length;
+    await updateDoc(doc(db, collName, found.id), {
+      players: arrayUnion(me.uid),
+      ...(fillRed ? { 'teams.red': arrayUnion(me.uid) } : { 'teams.blue': arrayUnion(me.uid) })
+    });
+    close('join-room-m');
+    location.href = 'games/lobby.html?match=' + found.id;
+  } catch (e) {
+    console.error(e);
+    $('join-room-ok').disabled = false;
+    $('join-room-err').textContent = 'Could not join. Try again.';
+    $('join-room-err').style.display = 'block';
+  }
+};
+
+/* ---------- LINK TELEGRAM BUTTON ---------- */
+$('link-tg-btn').onclick = () => {
+  window.open('https://t.me/zono_games_bot?start=link', '_blank');
+  toast('Open the bot and press Start, then reload this page');
+};
+
+/* ---------- INVITE ---------- */
 function openInvite(g){
   inviteGame = g; picked = new Set();
   $('inv-title').textContent = 'Play ' + g.name;
   $('inv-sub').textContent = `Pick up to ${g.max-1} online friend${g.max>2?'s':''}. ${g.min>2?`You need at least ${g.min-1} to start.`:''}`;
   const on = friends.filter(isOn);
-  $('inv-list').innerHTML = on.length ? '' : '<div class="empty" style="color:var(--mut);padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center">No friends online.</div>';
+  $('inv-list').innerHTML = on.length ? '' : '<div class="empty-cta" style="border:none">No friends online right now.</div>';
   on.forEach(f => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pick';
@@ -1378,7 +1353,7 @@ $('inv-ok').onclick = async () => {
     const m = await addDoc(collection(db, collName), {
       gameId: inviteGame.id, players: [me.uid], host: me.uid,
       maxPlayers: inviteGame.max, status: 'active', phase: 'lobby',
-      ...(isWar ? { teams:{red:[],blue:[]}, g:{phase:'lobby', teamKills:{red:0,blue:0}} } : { state:{}, ready:[] }),
+      ...(isWar ? { teams:{red:[me.uid],blue:[]}, ready:[] } : { state:{}, ready:[] }),
       createdAt: serverTimestamp()
     });
     await Promise.all([...picked].map(uid => addDoc(collection(db,'gameInvites'), {
@@ -1389,7 +1364,7 @@ $('inv-ok').onclick = async () => {
   } catch(e){ console.error(e); toast('Could not create lobby', true); $('inv-ok').disabled = false; }
 };
 
-/* ---------- incoming invites ---------- */
+/* ---------- INVITES ---------- */
 function invitesListener(){
   if (invUnsub) invUnsub();
   const q = query(collection(db,'gameInvites'), where('to','==',me.uid), where('status','==','pending'));
@@ -1423,53 +1398,40 @@ function invitesListener(){
   }, err => console.error(err));
 }
 
-/* ---------- character editor with 3D rotation ---------- */
+/* ---------- EDITOR ---------- */
 function drawEditor(){
   const container = $('ed-prev');
   container.innerHTML = humanSvg(draft);
-  
-  // Add 3D rotation on mouse move
   const parent = $('ed-prev-container');
   parent.onmousemove = (e) => {
     const rect = parent.getBoundingClientRect();
     const x = e.clientX - rect.left;
-    const centerX = rect.width / 2;
-    const rotateY = ((x - centerX) / centerX) * 30; // Rotate between -30 and 30 degrees
+    const rotateY = ((x - rect.width/2) / (rect.width/2)) * 30;
     container.style.transform = `rotateY(${rotateY}deg)`;
   };
-  parent.onmouseleave = () => {
-    container.style.transform = `rotateY(0deg)`;
-  };
-
+  parent.onmouseleave = () => container.style.transform = 'rotateY(0deg)';
   $('ed-skin').innerHTML = SKIN_TONES.map((c,i) => `<button class="sw ${draft.skin===c?'on':''}" style="background:${c}" data-k="skin" data-v="${c}" aria-label="${SKIN_NAMES[i]}" type="button"></button>`).join('');
   $('ed-hair').innerHTML = HAIR_STYLES.map((n,i) => `<button class="ch ${draft.hair===i?'on':''}" data-k="hair" data-v="${i}" type="button">${n}</button>`).join('');
   $('ed-haircolor').innerHTML = HAIR_COLORS.map((c,i) => `<button class="sw ${draft.hairColor===c?'on':''}" style="background:${c}" data-k="hairColor" data-v="${c}" aria-label="${HAIR_COLOR_NAMES[i]}" type="button"></button>`).join('');
   $('ed-shirt').innerHTML = OUTFIT_COLORS.map((c,i) => `<button class="sw ${draft.shirt===c?'on':''}" style="background:${c}" data-k="shirt" data-v="${c}" aria-label="${OUTFIT_NAMES[i]}" type="button"></button>`).join('');
   $('ed-acc').innerHTML = ACCS.map((n,i) => `<button class="ch ${draft.acc===i?'on':''}" data-k="acc" data-v="${i}" type="button">${n}</button>`).join('');
-  
   $('ed-skinname').textContent = SKIN_NAMES[Math.max(0, SKIN_TONES.indexOf(draft.skin))] || 'Custom';
   $('ed-hairname').textContent = HAIR_STYLES[draft.hair] || '—';
   $('ed-haircolorname').textContent = HAIR_COLOR_NAMES[Math.max(0, HAIR_COLORS.indexOf(draft.hairColor))] || 'Custom';
   $('ed-shirtname').textContent = OUTFIT_NAMES[Math.max(0, OUTFIT_COLORS.indexOf(draft.shirt))] || 'Custom';
   $('ed-accname').textContent = ACCS[draft.acc] || '—';
 }
-function randomizeChar(){
-  draft = getChar();
-  drawEditor();
-}
-function openEditor(){
-  draft = getChar(meData?.character);
-  drawEditor();
-  open('ed-m');
-}
+function randomizeChar(){ draft = getChar(); drawEditor(); }
+function openEditor(){ draft = getChar(meData?.character); drawEditor(); open('ed-m'); }
 $('hero-edit').onclick = openEditor;
 $('hero-edit-float').onclick = openEditor;
 $('profile-card').onclick = openEditor;
 $('profile-edit').onclick = (e) => { e.stopPropagation(); openEditor(); };
+$('ed-rand').onclick = randomizeChar;
 $('ed-m').addEventListener('click', e => {
   if (e.target.id === 'ed-m') return close('ed-m');
   const b = e.target.closest('[data-k]'); if (!b) return;
-  draft[b.dataset.k] = b.dataset.k === 'skin' || b.dataset.k === 'hairColor' || b.dataset.k === 'shirt' ? b.dataset.v : +b.dataset.v;
+  draft[b.dataset.k] = ['skin','hairColor','shirt'].includes(b.dataset.k) ? b.dataset.v : +b.dataset.v;
   drawEditor();
 });
 $('ed-x').onclick = () => close('ed-m');
@@ -1481,7 +1443,7 @@ $('ed-ok').onclick = async () => {
   } catch(e){ console.error(e); toast('Could not save character', true); }
 };
 
-/* ---------- friend profile viewer ---------- */
+/* ---------- FRIEND PROFILE ---------- */
 let profileFriend = null;
 async function openFriendProfile(f){
   profileFriend = f;
@@ -1493,7 +1455,6 @@ async function openFriendProfile(f){
   $('fp-wins').textContent = f.wins || 0;
   $('fp-games').textContent = f.gamesPlayed || 0;
   $('fp-xp').textContent = (f.xp||0).toLocaleString();
-  // collection — show unlocked character parts based on rank & progress
   const coll = [];
   if ((f.xp||0) >= 0) coll.push({ icon:'fa-palette', label: 'Basic colors' });
   if ((f.xp||0) >= 500) coll.push({ icon:'fa-shirt', label: 'Silver shirt' });
@@ -1506,12 +1467,9 @@ async function openFriendProfile(f){
 }
 $('fp-close').onclick = () => close('friend-profile-m');
 $('friend-profile-m').addEventListener('click', e => { if (e.target.id === 'friend-profile-m') close('friend-profile-m'); });
-$('fp-msg-btn').onclick = () => {
-  close('friend-profile-m');
-  if (profileFriend) openChat(profileFriend);
-};
+$('fp-msg-btn').onclick = () => { close('friend-profile-m'); if (profileFriend) openChat(profileFriend); };
 
-/* ---------- chat (upgraded: replies + images) ---------- */
+/* ---------- CHAT ---------- */
 const roomId = (a,b) => [a,b].sort().join('_');
 function openChat(f){
   chatFriend = f;
@@ -1533,9 +1491,7 @@ function openChat(f){
       el.className = 'msg ' + (m.senderId === me.uid ? 'me' : 'th');
       el.dataset.id = d.id;
       let html = '';
-      if (m.replyTo && m.replyTo.text) {
-        html += `<div class="reply-preview"><i class="fa-solid fa-reply" style="font-size:.6rem;margin-right:4px"></i>${esc(m.replyTo.text)}</div>`;
-      }
+      if (m.replyTo && m.replyTo.text) html += `<div class="reply-preview"><i class="fa-solid fa-reply" style="font-size:.6rem;margin-right:4px"></i>${esc(m.replyTo.text)}</div>`;
       if (m.text) html += esc(m.text);
       if (m.imageUrl) html += `<img class="msg-img" src="${esc(m.imageUrl)}" alt="sent image" loading="lazy">`;
       html += `<small>${esc(t)}</small>`;
@@ -1544,7 +1500,6 @@ function openChat(f){
       box.appendChild(el);
     });
     box.scrollTop = box.scrollHeight;
-    // attach reply listeners
     box.querySelectorAll('[data-reply]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1555,17 +1510,12 @@ function openChat(f){
         $('c-in').focus();
       });
     });
-  }, err => { console.error(err); $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Could not load messages.</div>'; });
+  }, err => { $('msgs').innerHTML = '<div style="color:var(--mut);padding:14px;text-align:center">Could not load messages.</div>'; });
   setTimeout(() => $('c-in').focus(), 350);
 }
-function clearReply(){
-  replyTo = null;
-  $('reply-bar').style.display = 'none';
-  $('reply-text').textContent = '';
-}
+function clearReply(){ replyTo = null; $('reply-bar').style.display = 'none'; $('reply-text').textContent = ''; }
 $('c-x').onclick = () => { $('drawer').classList.remove('open'); if (chatUnsub){ chatUnsub(); chatUnsub = null; } chatFriend = null; clearReply(); };
 $('reply-cancel').onclick = clearReply;
-
 async function send(){
   const text = $('c-in').value.trim();
   const hasImage = !!pendingImageFile;
@@ -1588,36 +1538,37 @@ async function send(){
     await addDoc(collection(db,'chats',r,'messages'), msgData);
     await setDoc(doc(db,'chats',r), { participants:[me.uid, chatFriend.uid], lastMessage: text || '📷 Image', lastAt:serverTimestamp() }, { merge:true });
     $('c-in').value = '';
-    clearReply();
-    clearImage();
-  } catch(e){ console.error(e); toast('Failed to send message.', true); }
+    clearReply(); clearImage();
+  } catch(e){ toast('Failed to send message.', true); }
 }
 $('c-send').onclick = send;
 $('c-in').addEventListener('keypress', e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-
-/* image picking */
 $('img-btn').onclick = () => $('img-input').click();
 $('img-input').onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const file = e.target.files[0]; if (!file) return;
   if (!file.type.startsWith('image/')) { toast('Only images allowed', true); return; }
   if (file.size > 5 * 1024 * 1024) { toast('Image must be under 5MB', true); return; }
   pendingImageFile = file;
   const reader = new FileReader();
-  reader.onload = (ev) => {
-    $('img-preview').src = ev.target.result;
-    $('img-preview').style.display = 'block';
-  };
+  reader.onload = (ev) => { $('img-preview').src = ev.target.result; $('img-preview').style.display = 'block'; };
   reader.readAsDataURL(file);
 };
-function clearImage(){
-  pendingImageFile = null;
-  $('img-preview').src = '';
-  $('img-preview').style.display = 'none';
-  $('img-input').value = '';
-}
+function clearImage(){ pendingImageFile = null; $('img-preview').src = ''; $('img-preview').style.display = 'none'; $('img-input').value = ''; }
 
-/* ---------- logout ---------- */
+/* ---------- CREDIT TELEGRAM (call from war.html / tictactoe.html) ---------- */
+window.creditTelegram = async function({ points = 0, kills = 0, wins = 0, game = '' }) {
+  const tgId = window.meData?.telegramId;
+  if (!tgId) return;
+  try {
+    await fetch(`${BOT_URL}/api/add-points`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
+      body: JSON.stringify({ telegramId: tgId, points, kills, wins, game }),
+    });
+  } catch (e) { console.warn('TG credit failed', e); }
+};
+
+/* ---------- LOGOUT ---------- */
 $('logout').onclick = async () => {
   try { if (me) await updateDoc(doc(db,'users',me.uid), { online:false, lastSeen:serverTimestamp() }); } catch(e){}
   try { await signOut(auth); } catch(e){}

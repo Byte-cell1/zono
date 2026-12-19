@@ -534,14 +534,6 @@ bot.on('callback_query', async (q) => {
       return;
     }
 
-    const empty = g.board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-    if (!empty.length) {
-      await bot.editMessageText('🤝 Draw! Send /tictactoe to try again.',
-        { chat_id: g.chatId, message_id: g.msgId });
-      delete games[userId];
-      return;
-    }
-
     const botMove = empty[Math.floor(Math.random() * empty.length)];
     g.board[botMove] = 'O';
 

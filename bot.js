@@ -1,6 +1,6 @@
 /* ============================================================================
- *  ZONO GAMES BOT — Telegram + Firestore + FCM
- *  Version 2.2 — friend requests, notifications, full FCM
+ *  ZONO GAMES BOT — v2.3
+ *  Telegram + Firestore + FCM + two-way chat + account portal
  * ============================================================================ */
 
 const TelegramBot = require('node-telegram-bot-api');
@@ -11,9 +11,7 @@ process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
 process.on('uncaughtException',  (err) => console.error('[UNCAUGHT]',  err));
 
 const REQUIRED = ['BOT_TOKEN', 'FIREBASE_PRIVATE_KEY', 'FIREBASE_CLIENT_EMAIL'];
-for (const k of REQUIRED) {
-  if (!process.env[k]) { console.error(`❌ Missing env: ${k}`); process.exit(1); }
-}
+for (const k of REQUIRED) if (!process.env[k]) { console.error(`❌ Missing env: ${k}`); process.exit(1); }
 
 admin.initializeApp({
   credential: admin.credential.cert({
@@ -86,31 +84,23 @@ async function findUser(idOrUid) {
   if (!q.empty) return { id: q.docs[0].id, ...q.docs[0].data() };
   return null;
 }
-
 async function findByTelegramId(telegramId) {
   const q = await db.collection('users').where('telegramId', '==', Number(telegramId)).limit(1).get();
   return q.empty ? null : { id: q.docs[0].id, ...q.docs[0].data() };
 }
-
 async function saveTelegramUser(telegramId, data) {
-  await db.collection('users').doc(tgKey(telegramId)).set(
-    { ...data, updatedAt: FieldValue.serverTimestamp() },
-    { merge: true }
-  );
+  await db.collection('users').doc(tgKey(telegramId)).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 }
-
 async function isRegistered(telegramId) {
   const u = await findUser(telegramId);
   return !!(u && u.registered);
 }
-
 function needRegister(chatId) {
-  bot.sendMessage(chatId,
-    '👋 You are not signed in yet.\n\nSend /start to create your Zono account first.',
+  bot.sendMessage(chatId, '👋 You are not signed in yet.\n\nSend /start first.',
     { reply_markup: { inline_keyboard: [[{ text: '✅ Create account', callback_data: 'do_start' }]] } });
 }
 
-/* ---------- Rank math ---------- */
+/* ---------- Ranks ---------- */
 const RANKS = [
   { id:'bronze',   name:'Bronze',    min:0,    next:500,  icon:'🥉' },
   { id:'silver',   name:'Silver',    min:500,  next:1500, icon:'🥈' },
@@ -124,44 +114,53 @@ function nextRank(xp) { const r = rankFor(xp || 0); const i = RANKS.indexOf(r); 
 function fmt(n) { return Number(n || 0).toLocaleString(); }
 function bar(pct, len = 12) { const f = Math.round(pct * len); return '█'.repeat(f) + '░'.repeat(len - f); }
 
-/* ---------- FCM ---------- */
+/* ---------- FCM + Telegram ---------- */
 async function sendPushToUser(uid, title, body, url = SITE) {
   try {
     const snap = await db.collection('users').doc(uid).get();
     if (!snap.exists) return false;
     const u = snap.data();
-    if (!u.fcmToken) return false;
-    if (u.notifications === false) return false;
-
+    if (!u.fcmToken || u.notifications === false) return false;
     await fcm.send({
       token: u.fcmToken,
       notification: { title, body, icon: '/icon-192.png' },
       data: { url, click_action: url },
-      webpush: {
-        fcmOptions: { link: url },
-        notification: { icon: '/icon-192.png', badge: '/icon-192.png', vibrate: [100, 50, 100] },
-      },
+      webpush: { fcmOptions: { link: url }, notification: { icon: '/icon-192.png', badge: '/icon-192.png', vibrate: [100, 50, 100] } },
     });
     return true;
   } catch (e) {
     if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') {
       await db.collection('users').doc(uid).update({ fcmToken: FieldValue.delete() }).catch(() => {});
-    } else {
-      console.warn('sendPushToUser:', e.message);
     }
     return false;
   }
 }
-
 async function sendTelegramToUser(u, text, opts = {}) {
   if (!u || !u.telegramId || u.notifications === false) return false;
-  try {
-    await bot.sendMessage(u.telegramId, text, opts);
-    return true;
-  } catch (e) {
-    console.warn('sendTelegramToUser:', e.message);
-    return false;
-  }
+  try { await bot.sendMessage(u.telegramId, text, opts); return true; } catch (e) { return false; }
+}
+
+/* ---------- Chat helper: room id matches website ---------- */
+const roomId = (a, b) => [a, b].sort().join('_');
+
+/* ---------- Chat relay: write a message to Firestore as if it came from the website ---------- */
+async function postChatMessage(fromUid, fromName, toUid, text) {
+  const rid = roomId(fromUid, toUid);
+  const chatRef = db.collection('chats').doc(rid);
+  const msgColl = chatRef.collection('messages');
+
+  await msgColl.add({
+    senderId: fromUid,
+    text,
+    createdAt: FieldValue.serverTimestamp(),
+    viaTelegram: true,
+  });
+
+  await chatRef.set({
+    participants: [fromUid, toUid],
+    lastMessage: text,
+    lastAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
 }
 
 /* ============================================================================
@@ -170,7 +169,7 @@ async function sendTelegramToUser(u, text, opts = {}) {
 app.get('/healthz', async (req, res) => {
   try {
     const c = await db.collection('users').count().get();
-    res.json({ ok: true, uptime: Math.floor(process.uptime()), users: c.data().count, mode: WEBHOOK_URL ? 'webhook' : 'polling', push: 'fcm', ts: Date.now() });
+    res.json({ ok: true, uptime: Math.floor(process.uptime()), users: c.data().count, mode: WEBHOOK_URL ? 'webhook' : 'polling', push: 'fcm', chat: true, ts: Date.now() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -185,7 +184,7 @@ app.get('/api/get-user/:id', rateLimit, async (req, res) => {
       gamesPlayed: u.gamesPlayed || 0, rank: rankFor(u.xp).name,
       registered: !!u.registered, hasFcm: !!u.fcmToken,
     }});
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/register', rateLimit, async (req, res) => {
@@ -196,11 +195,8 @@ app.post('/api/register', rateLimit, async (req, res) => {
     const telegramId = String(userId).startsWith('tg_') ? String(userId).replace('tg_', '') : String(userId);
     const numeric = /^\d+$/.test(telegramId) ? Number(telegramId) : null;
     if (!numeric) return res.status(400).json({ error: 'userId must be telegram id' });
-
     const existing = await findUser(telegramId);
-    if (existing && existing.registered) {
-      return res.json({ success: true, exists: true, user: { name: existing.displayName || existing.name, xp: existing.xp || 0, wins: existing.wins || 0 } });
-    }
+    if (existing && existing.registered) return res.json({ success: true, exists: true });
     await saveTelegramUser(telegramId, {
       telegramId: numeric, uid: tgKey(telegramId),
       displayName: name || 'Player', name: name || 'Player',
@@ -209,7 +205,7 @@ app.post('/api/register', rateLimit, async (req, res) => {
       lastSeen: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(),
     });
     res.json({ success: true, exists: false });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/add-points', rateLimit, async (req, res) => {
@@ -219,13 +215,9 @@ app.post('/api/add-points', rateLimit, async (req, res) => {
   try {
     const u = await findUser(telegramId);
     if (!u) return res.json({ error: 'not_registered' });
-
-    const oldXp = u.xp || 0;
-    const oldRank = rankFor(oldXp);
-    const newXp = oldXp + (Number(points) || 0);
-    const newRank = rankFor(newXp);
+    const oldXp = u.xp || 0, oldRank = rankFor(oldXp);
+    const newXp = oldXp + (Number(points) || 0), newRank = rankFor(newXp);
     const winBonus = wins || ((game === 'warmode' || game === 'tictactoe') ? 1 : 0);
-
     await db.collection('users').doc(u.id).set({
       xp: FieldValue.increment(Number(points) || 0),
       wins: FieldValue.increment(Number(winBonus) || 0),
@@ -234,16 +226,12 @@ app.post('/api/add-points', rateLimit, async (req, res) => {
       lastGame: game || null,
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
-
     if (newRank.id !== oldRank.id) {
-      await sendTelegramToUser(u,
-        `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\nYou now have ${fmt(newXp)} XP.`,
-        { parse_mode: 'Markdown' });
+      await sendTelegramToUser(u, `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\nYou now have ${fmt(newXp)} XP.`, { parse_mode: 'Markdown' });
       await sendPushToUser(u.id, `🎉 Rank up: ${newRank.name}`, `You reached ${newRank.name} with ${fmt(newXp)} XP!`);
     }
-
     res.json({ success: true, totalXp: newXp, rank: newRank.name });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/link', rateLimit, async (req, res) => {
@@ -253,29 +241,22 @@ app.post('/api/link', rateLimit, async (req, res) => {
   try {
     const numeric = Number(telegramId);
     if (!numeric) return res.status(400).json({ error: 'telegramId must be numeric' });
-
-    const byTg = await findUser(telegramId);
-    const byUid = await findUser(uid);
-
+    const byTg = await findUser(telegramId), byUid = await findUser(uid);
     let canonicalId;
     if (byUid && (byUid.xp || 0) > 0) canonicalId = byUid.id;
     else if (byTg) canonicalId = byTg.id;
     else canonicalId = tgKey(telegramId);
-
     const merged = { telegramId: numeric, registered: true, online: true, updatedAt: FieldValue.serverTimestamp() };
     if (displayName) { merged.displayName = displayName; merged.name = displayName; }
-
     const xpA = (byTg && byTg.xp) || 0, xpB = (byUid && byUid.xp) || 0;
     if (xpB > xpA) merged.xp = xpB; else if (xpA > 0) merged.xp = xpA;
     const wA = (byTg && byTg.wins) || 0, wB = (byUid && byUid.wins) || 0;
     if (wB > wA) merged.wins = wB; else if (wA > 0) merged.wins = wA;
-
     await db.collection('users').doc(canonicalId).set(merged, { merge: true });
     if (byTg && byTg.id !== canonicalId) await db.collection('users').doc(byTg.id).delete().catch(() => {});
     if (byUid && byUid.id !== canonicalId) await db.collection('users').doc(byUid.id).delete().catch(() => {});
-
     res.json({ success: true, canonicalId, xp: merged.xp || 0 });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/register-fcm', rateLimit, async (req, res) => {
@@ -287,7 +268,7 @@ app.post('/api/register-fcm', rateLimit, async (req, res) => {
     if (!u) return res.json({ error: 'not_registered' });
     await db.collection('users').doc(u.id).set({ fcmToken, fcmUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     res.json({ success: true });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/notify', rateLimit, async (req, res) => {
@@ -297,20 +278,15 @@ app.post('/api/notify', rateLimit, async (req, res) => {
   const sent = { telegram: false, push: false };
   try {
     let u = null;
-    if (uid) u = await findUser(uid);
-    else if (telegramId) u = await findUser(telegramId);
+    if (uid) u = await findUser(uid); else if (telegramId) u = await findUser(telegramId);
     if (!u) return res.json({ skipped: true, reason: 'user_not_found' });
-
     if (u.telegramId && u.notifications !== false) {
       const text = title ? `*${title}*\n${message}` : message;
-      sent.telegram = await sendTelegramToUser(u, text, {
-        parse_mode: 'Markdown',
-        reply_markup: url ? { inline_keyboard: [[{ text: 'Open Zono', url }]] } : undefined,
-      });
+      sent.telegram = await sendTelegramToUser(u, text, { parse_mode: 'Markdown', reply_markup: url ? { inline_keyboard: [[{ text: 'Open Zono', url }]] } : undefined });
     }
     if (u.fcmToken) sent.push = await sendPushToUser(u.id, title || 'Zono', message, url || SITE);
     res.json({ success: true, sent });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'server_error' }); }
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 app.post('/api/test-push', rateLimit, async (req, res) => {
@@ -321,56 +297,96 @@ app.post('/api/test-push', rateLimit, async (req, res) => {
   catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
-app.get('/', (req, res) => res.send('Zono Bot v2.2 · Telegram + Firestore + FCM + friend requests ✅'));
+app.get('/', (req, res) => res.send('Zono Bot v2.3 · Telegram + Firestore + FCM + chat + account ✅'));
 
 /* ============================================================================
- *  Friend request listener — notifies when someone sends you a friend request
+ *  Presence — friend online
  * ============================================================================ */
+const onlineState = new Map();
+db.collection('users').where('online', '==', true).onSnapshot(snap => {
+  snap.docChanges().forEach(change => {
+    if (change.type === 'added') {
+      const uid = change.doc.id;
+      if (onlineState.get(uid) === false) notifyFriendsOnline(uid, change.doc.data()).catch(() => {});
+      onlineState.set(uid, true);
+    } else if (change.type === 'removed') onlineState.set(change.doc.id, false);
+  });
+}, err => console.error('presence:', err.message));
 
-const pendingFriendNotified = new Set(); // friendship doc ids already sent
+async function notifyFriendsOnline(uid, data) {
+  if (!data) return;
+  const name = data.displayName || data.name || 'A friend';
+  const q = await db.collection('friendships').where('participants', 'array-contains', uid).where('status', '==', 'accepted').limit(10).get();
+  for (const d of q.docs) {
+    const other = (d.data().participants || []).find(x => x !== uid);
+    if (!other) continue;
+    const s = await db.collection('users').doc(other).get();
+    if (!s.exists) continue;
+    const o = s.data();
+    if (o.telegramId && o.notifications !== false) bot.sendMessage(o.telegramId, `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`, { parse_mode: 'Markdown' }).catch(() => {});
+    if (o.fcmToken && o.notifications !== false) sendPushToUser(other, '🟢 Friend online', `${name} is now online on Zono!`).catch(() => {});
+  }
+}
 
-db.collection('friendships')
-  .where('status', '==', 'pending')
-  .onSnapshot(async snap => {
-    for (const change of snap.docChanges()) {
-      if (change.type !== 'added') continue;
-      const data = change.doc.data();
-      if (!data || !data.receiver || !data.sender) continue;
-      if (pendingFriendNotified.has(change.doc.id)) continue;
-      pendingFriendNotified.add(change.doc.id);
+/* ============================================================================
+ *  Friend request listener
+ * ============================================================================ */
+const pendingFriendNotified = new Set();
+db.collection('friendships').where('status', '==', 'pending').onSnapshot(async snap => {
+  for (const change of snap.docChanges()) {
+    if (change.type !== 'added') continue;
+    const data = change.doc.data();
+    if (!data || !data.receiver || !data.sender) continue;
+    if (pendingFriendNotified.has(change.doc.id)) continue;
+    pendingFriendNotified.add(change.doc.id);
 
-      // Find the receiver's user doc so we can message them
-      const receiver = await findUser(data.receiver);
-      if (!receiver) continue;
+    const receiver = await findUser(data.receiver);
+    if (!receiver) continue;
+    let senderName = 'Someone';
+    try { const sSnap = await db.collection('users').doc(data.sender).get(); if (sSnap.exists) senderName = sSnap.data().displayName || sSnap.data().name || 'Someone'; } catch (e) {}
 
-      // Find the sender's info to display
-      let senderName = 'Someone';
-      try {
-        const sSnap = await db.collection('users').doc(data.sender).get();
-        if (sSnap.exists) senderName = sSnap.data().displayName || sSnap.data().name || 'Someone';
-      } catch (e) {}
-
-      const friendshipId = change.doc.id;
-
-      // Telegram message with accept/reject buttons
-      if (receiver.telegramId) {
-        await bot.sendMessage(receiver.telegramId,
-          `👥 *New friend request*\n\n*${senderName}* wants to be your friend on Zono.`,
-          {
-            parse_mode: 'Markdown',
-            reply_markup: {
-              inline_keyboard: [[
-                { text: '✅ Accept', callback_data: 'friend_accept:' + friendshipId },
-                { text: '❌ Reject', callback_data: 'friend_reject:' + friendshipId },
-              ]],
-            },
-          }).catch(() => {});
-      }
-
-      // Web push notification
-      await sendPushToUser(receiver.id, '👥 New friend request', `${senderName} wants to be your friend`, `${SITE}?tab=friends`);
+    if (receiver.telegramId) {
+      await bot.sendMessage(receiver.telegramId,
+        `👥 *New friend request*\n\n*${senderName}* wants to be your friend.`,
+        { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[
+          { text: '✅ Accept', callback_data: 'friend_accept:' + change.doc.id },
+          { text: '❌ Reject', callback_data: 'friend_reject:' + change.doc.id },
+        ]] } }).catch(() => {});
     }
-  }, err => console.error('friendship listener:', err.message));
+    await sendPushToUser(receiver.id, '👥 New friend request', `${senderName} wants to be your friend`, `${SITE}?tab=friends`);
+  }
+}, err => console.error('friendship listener:', err.message));
+
+/* ============================================================================
+ *  Website → bot chat mirror: when a website user sends a chat message,
+ *  if the recipient has Telegram linked, forward it to them.
+ * ============================================================================ */
+db.collection('chats').onSnapshot(snap => {
+  snap.docChanges().forEach(async change => {
+    if (change.type !== 'modified') return;
+    const d = change.doc.data();
+    if (!d || !d.participants || !d.lastMessage) return;
+    const [a, b] = d.participants;
+    // lastMessage was just updated — figure out who sent it
+    const msgs = await change.doc.ref.collection('messages').orderBy('createdAt', 'desc').limit(1).get();
+    if (msgs.empty) return;
+    const m = msgs.docs[0].data();
+    if (!m || !m.senderId || m.viaTelegram) return; // only website-originated
+    const recipientId = (m.senderId === a) ? b : a;
+    const recipient = await findUser(recipientId);
+    if (!recipient || !recipient.telegramId) return;
+    const sender = await findUser(m.senderId);
+    const senderName = sender?.displayName || sender?.name || 'Friend';
+    await bot.sendMessage(recipient.telegramId,
+      `💬 *${senderName}*: ${m.text}\n\n_Reply by just typing in this chat_`,
+      { parse_mode: 'Markdown' }).catch(() => {});
+    // Set recipient's active chat partner so their next message goes here
+    await db.collection('users').doc(recipient.id).set({
+      activeChatPartner: m.senderId,
+      activeChatName: senderName,
+    }, { merge: true });
+  });
+}, err => console.error('chats listener:', err.message));
 
 /* ============================================================================
  *  Menus
@@ -380,8 +396,9 @@ function mainMenu() {
     [{ text: '🎮 Play on Zono', url: SITE }],
     [{ text: '👤 Profile', callback_data: 'menu_profile' }, { text: '🏆 Leaderboard', callback_data: 'menu_lb' }],
     [{ text: '🎁 Daily bonus', callback_data: 'menu_daily' }, { text: '🕹 Games', callback_data: 'menu_games' }],
-    [{ text: '👥 Friends', callback_data: 'menu_friends' }, { text: '📊 Stats', callback_data: 'menu_stats' }],
-    [{ text: '⚙️ Settings', callback_data: 'menu_settings' }, { text: '❓ Help', callback_data: 'menu_help' }],
+    [{ text: '👥 Friends', callback_data: 'menu_friends' }, { text: '💬 Chat', callback_data: 'menu_chat' }],
+    [{ text: '📊 Account', callback_data: 'menu_account' }, { text: '⚙️ Settings', callback_data: 'menu_settings' }],
+    [{ text: '❓ Help', callback_data: 'menu_help' }],
   ]};
 }
 function gamesMenu() {
@@ -405,15 +422,8 @@ function minimax(board, isMax, depth) {
   if (w === 'O') return 10 - depth;
   if (w === 'X') return depth - 10;
   if (boardFull(board)) return 0;
-  if (isMax) {
-    let best = -Infinity;
-    for (let i = 0; i < 9; i++) if (board[i] === '') { board[i] = 'O'; best = Math.max(best, minimax(board, false, depth + 1)); board[i] = ''; }
-    return best;
-  } else {
-    let best = Infinity;
-    for (let i = 0; i < 9; i++) if (board[i] === '') { board[i] = 'X'; best = Math.min(best, minimax(board, true, depth + 1)); board[i] = ''; }
-    return best;
-  }
+  if (isMax) { let best = -Infinity; for (let i = 0; i < 9; i++) if (board[i] === '') { board[i] = 'O'; best = Math.max(best, minimax(board, false, depth+1)); board[i] = ''; } return best; }
+  else { let best = Infinity; for (let i = 0; i < 9; i++) if (board[i] === '') { board[i] = 'X'; best = Math.min(best, minimax(board, true, depth+1)); board[i] = ''; } return best; }
 }
 function bestMove(board, difficulty = 'hard') {
   const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
@@ -447,9 +457,7 @@ bot.onText(/\/start/, async (msg) => {
         registered: true, online: true, notifications: true,
         lastSeen: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(),
       });
-      bot.sendMessage(msg.chat.id,
-        `🎮 Welcome to *Zono*, ${name}!\n\nYour account is live. Tap below:`,
-        { parse_mode: 'Markdown', reply_markup: mainMenu() });
+      bot.sendMessage(msg.chat.id, `🎮 Welcome to *Zono*, ${name}!\n\nYour account is live. Tap below:`, { parse_mode: 'Markdown', reply_markup: mainMenu() });
     } else {
       await saveTelegramUser(id, { registered: true, displayName: name, name, online: true, lastSeen: FieldValue.serverTimestamp() });
       bot.sendMessage(msg.chat.id, `👋 Welcome back, *${name}*!\n\nWhat would you like to do?`, { parse_mode: 'Markdown', reply_markup: mainMenu() });
@@ -468,18 +476,99 @@ bot.onText(/\/profile/, async (msg) => {
     const u = await findUser(msg.from.id);
     const rank = rankFor(u.xp || 0), next = nextRank(u.xp || 0);
     const pct = next ? Math.min(1, ((u.xp || 0) - rank.min) / (next.min - rank.min)) : 1;
-
     let text = `${rank.icon} *${u.displayName || u.name || 'Player'}*\n\n`;
     text += `*Rank:* ${rank.name}\n*XP:* ${fmt(u.xp)}${next ? ' / ' + fmt(next.min) + ' (' + Math.round(pct*100) + '%)' : ''}\n`;
     if (next) text += `\`${bar(pct)}\`\n`;
     text += `\n*Wins:* ${u.wins || 0}\n*Matches:* ${u.gamesPlayed || 0}\n*Kills:* ${u.kills || 0}\n`;
     text += `*Push:* ${u.fcmToken ? '✅ enabled' : '⚪ not set'}\n`;
+    bot.sendMessage(msg.chat.id, text, { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '✏️ Open website', url: `${SITE}?tg=${msg.from.id}` }]] } });
+  } catch (e) { console.error(e); }
+});
+
+/* ---------- /account — full dump ---------- */
+bot.onText(/\/account/, async (msg) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    const rank = rankFor(u.xp || 0);
+    const friendCount = (await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').get()).size;
+    const matchCount = (await db.collection('matchHistory').where('uid', '==', u.id).get()).size;
+
+    const c = u.character || {};
+    const charText = c.skin ? `Skin ${c.skin.slice(0,7)} · Hair ${c.hair ?? 0} · Shirt ${c.shirt || '?'}` : 'Default';
+
+    let text = `📇 *Your full Zono account*\n\n`;
+    text += `*Zono ID:* \`${u.zonoId || 'not set'}\`\n`;
+    text += `*Email:* ${u.email || '—'}\n`;
+    text += `*Display name:* ${u.displayName || u.name || '—'}\n`;
+    text += `*Internal uid:* \`${u.id}\`\n\n`;
+
+    text += `*Rank:* ${rank.name} ${rank.icon}\n`;
+    text += `*XP:* ${fmt(u.xp)}\n`;
+    text += `*Wins / Losses / Draws:* ${u.wins || 0} / ${u.losses || 0} / ${u.draws || 0}\n`;
+    text += `*Matches played:* ${u.gamesPlayed || 0}\n`;
+    text += `*War kills:* ${u.kills || 0}\n`;
+    text += `*Daily streak:* ${u.dailyStreak || 0} 🔥\n`;
+    text += `*Friends:* ${friendCount}\n`;
+    text += `*Match records:* ${matchCount}\n\n`;
+
+    text += `*Telegram ID:* ${u.telegramId || 'not linked'}\n`;
+    text += `*Web push:* ${u.fcmToken ? '✅ connected' : '⚪ not set'}\n`;
+    text += `*Notifications:* ${u.notifications === false ? '🔕 off' : '🔔 on'}\n\n`;
+
+    text += `*Character:* ${charText}\n`;
+    text += `*Last game:* ${u.lastGame || '—'}\n`;
+    text += `*Created:* ${u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString() : '—'}\n`;
+    text += `*Last seen:* ${u.lastSeen?.toDate ? u.lastSeen.toDate().toLocaleString() : '—'}\n`;
 
     bot.sendMessage(msg.chat.id, text, {
       parse_mode: 'Markdown',
-      reply_markup: { inline_keyboard: [[{ text: '✏️ Open website', url: `${SITE}?tg=${msg.from.id}` }]] },
+      reply_markup: { inline_keyboard: [
+        [{ text: '🌐 Open on website', url: `${SITE}?tg=${msg.from.id}` }],
+        [{ text: '🔑 Show my Zono ID', callback_data: 'menu_myid' }],
+      ]},
     });
-  } catch (e) { console.error(e); }
+  } catch (e) { console.error('/account', e); }
+});
+
+/* ---------- /myid — quick copy ---------- */
+bot.onText(/\/myid/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  const u = await findUser(msg.from.id);
+  bot.sendMessage(msg.chat.id,
+    `🪪 *Your Zono ID*\n\n\`${u.zonoId || 'not set'}\`\n\n` +
+    `*Email:* ${u.email || '—'}\n` +
+    `*Internal uid:* \`${u.id}\`\n\n` +
+    `_Share the Zono ID with friends so they can add you._\n` +
+    `_To log in on a new device, use your email + password on the website._`,
+    { parse_mode: 'Markdown' });
+});
+
+/* ---------- /login — magic link to website ---------- */
+bot.onText(/\/login/, async (msg) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+
+    // Create a one-time token stored on the user doc. The dashboard reads ?login_token=... and shows a "Sign in as <email>" hint.
+    const loginToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    await db.collection('users').doc(u.id).set({
+      loginToken,
+      loginTokenExpires: Date.now() + 5 * 60 * 1000,   // 5 minutes
+    }, { merge: true });
+
+    const loginUrl = `${SITE}/login.html?tg_email=${encodeURIComponent(u.email || '')}&login_token=${loginToken}`;
+
+    bot.sendMessage(msg.chat.id,
+      `🔐 *One-time login link*\n\n` +
+      `Email: *${u.email || '—'}*\n\n` +
+      `Tap below to open the login page with your email pre-filled. The token is valid for 5 minutes.\n\n` +
+      `_If this is a new device, just enter your password on the site._`,
+      {
+        parse_mode: 'Markdown',
+        reply_markup: { inline_keyboard: [[{ text: '🔓 Open Zono login', url: loginUrl }]] },
+      });
+  } catch (e) { console.error('/login', e); }
 });
 
 bot.onText(/\/stats/, async (msg) => {
@@ -501,7 +590,7 @@ bot.onText(/\/leaderboard/, async (msg) => {
     const snap = await db.collection('users').orderBy('xp', 'desc').limit(10).get();
     const rows = [];
     snap.forEach(d => { const u = d.data() || {}; if (!u.registered || (u.xp || 0) <= 0) return; rows.push({ name: u.displayName || u.name || 'Player', xp: u.xp || 0, wins: u.wins || 0 }); });
-    if (!rows.length) return bot.sendMessage(msg.chat.id, '🏆 Leaderboard is empty. Be the first!');
+    if (!rows.length) return bot.sendMessage(msg.chat.id, '🏆 Leaderboard is empty.');
     let t = '🏆 *Zono Leaderboard*\n\n';
     rows.forEach((r, i) => { const m = ['🥇','🥈','🥉'][i] || `${i+1}.`; t += `${m} *${r.name}* — ${fmt(r.xp)} XP · ${r.wins} wins\n`; });
     bot.sendMessage(msg.chat.id, t, { parse_mode: 'Markdown' });
@@ -543,8 +632,8 @@ bot.onText(/\/notify\s*(.*)/, async (msg, match) => {
     if (arg === 'off') { await db.collection('users').doc(u.id).set({ notifications: false }, { merge: true }); return bot.sendMessage(msg.chat.id, '🔕 Notifications off.'); }
     if (arg === 'on')  { await db.collection('users').doc(u.id).set({ notifications: true },  { merge: true }); return bot.sendMessage(msg.chat.id, '🔔 Notifications on.'); }
     const status = u.notifications === false ? '🔕 Off' : '🔔 On';
-    const fcmStatus = u.fcmToken ? '✅ connected' : '⚪ not set (open site → Enable notifications)';
-    bot.sendMessage(msg.chat.id, `Notifications: *${status}*\nWeb push: ${fcmStatus}\n\nUse:\n/notify on\n/notify off`, { parse_mode: 'Markdown' });
+    const fcmStatus = u.fcmToken ? '✅ connected' : '⚪ not set';
+    bot.sendMessage(msg.chat.id, `Notifications: *${status}*\nWeb push: ${fcmStatus}\n\nUse: /notify on | /notify off`, { parse_mode: 'Markdown' });
   } catch (e) { console.error(e); }
 });
 
@@ -553,17 +642,8 @@ bot.onText(/\/friends/, async (msg) => {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
 
-    // Pending friend requests addressed to me
-    const pendingQ = await db.collection('friendships')
-      .where('receiver', '==', u.id)
-      .where('status', '==', 'pending')
-      .limit(10).get();
-
-    // Accepted friendships
-    const acceptedQ = await db.collection('friendships')
-      .where('participants', 'array-contains', u.id)
-      .where('status', '==', 'accepted')
-      .limit(20).get();
+    const pendingQ = await db.collection('friendships').where('receiver', '==', u.id).where('status', '==', 'pending').limit(10).get();
+    const acceptedQ = await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').limit(20).get();
 
     let text = '';
     const buttons = [];
@@ -574,7 +654,7 @@ bot.onText(/\/friends/, async (msg) => {
         const fData = d.data();
         let senderName = 'Player';
         try { const s = await db.collection('users').doc(fData.sender).get(); if (s.exists) senderName = s.data().displayName || s.data().name || 'Player'; } catch (e) {}
-        text += `• ${senderName} — /accept_${d.id.slice(0,8)}\n`;
+        text += `• ${senderName}\n`;
         buttons.push([
           { text: `✅ Accept ${senderName}`, callback_data: 'friend_accept:' + d.id },
           { text: '❌ Reject', callback_data: 'friend_reject:' + d.id },
@@ -596,6 +676,8 @@ bot.onText(/\/friends/, async (msg) => {
         const online = f.online ? '🟢' : '⚫';
         text += `${online} ${f.displayName || f.name || 'Player'} — ${rankFor(f.xp).name}\n`;
       });
+      text += '\n_Tap 💬 Chat to start talking_\n';
+      buttons.push([{ text: '💬 Chat with a friend', callback_data: 'menu_chat' }]);
     }
 
     if (!text) text = '👥 No friends or requests yet.';
@@ -605,6 +687,42 @@ bot.onText(/\/friends/, async (msg) => {
   } catch (e) { console.error('/friends', e); }
 });
 
+/* ---------- /chat — pick a friend to chat with ---------- */
+bot.onText(/\/chat(?:\s+(.+))?/, async (msg, match) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    const arg = (match[1] || '').trim();
+
+    const q = await db.collection('friendships').where('participants', 'array-contains', u.id).where('status', '==', 'accepted').limit(20).get();
+    if (q.empty) return bot.sendMessage(msg.chat.id, '👥 Add some friends first. Use /friends to see pending requests.');
+
+    const friends = [];
+    await Promise.all(q.docs.map(async d => {
+      const uid = (d.data().participants || []).find(x => x !== u.id);
+      if (!uid) return;
+      const s = await db.collection('users').doc(uid).get();
+      if (s.exists) friends.push({ uid, ...s.data() });
+    }));
+
+    // Direct pick by name
+    if (arg) {
+      const found = friends.find(f => (f.displayName || f.name || '').toLowerCase().includes(arg.toLowerCase()));
+      if (!found) return bot.sendMessage(msg.chat.id, `No friend named "${arg}". Use /chat to see the list.`);
+      await setActiveChatPartner(u.id, found.uid, found.displayName || found.name || 'Friend');
+      return bot.sendMessage(msg.chat.id, `💬 Chat partner set: *${found.displayName || found.name}*\n\nJust type a message to send it to them.`, { parse_mode: 'Markdown' });
+    }
+
+    // Show picker
+    const buttons = friends.map(f => [
+      { text: `💬 ${f.displayName || f.name || 'Friend'}${f.online ? ' 🟢' : ' ⚫'}`, callback_data: 'chat_pick:' + f.uid + ':' + (f.displayName || f.name || 'Friend') },
+    ]);
+    buttons.push([{ text: '❌ Cancel active chat', callback_data: 'chat_clear' }]);
+    bot.sendMessage(msg.chat.id, '💬 *Pick a friend to chat with*\n\nAfter choosing, just type any message.', { parse_mode: 'Markdown', reply_markup: { inline_keyboard: buttons } });
+  } catch (e) { console.error('/chat', e); }
+});
+
+/* ---------- /invite, /report, /games, /tictactoe, /test, /help ---------- */
 bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
@@ -615,8 +733,7 @@ bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
     if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
     if (!found) { snap = await db.collection('warMatches').where('__name__', '==', code).get(); if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() }; }
     if (!found) return bot.sendMessage(msg.chat.id, `No lobby found with code \`${code}\``, { parse_mode: 'Markdown' });
-    bot.sendMessage(msg.chat.id,
-      `🎯 *Lobby found*\nGame: ${found.data.gameId}\nPlayers: ${(found.data.players || []).length}/${found.data.maxPlayers || 8}`,
+    bot.sendMessage(msg.chat.id, `🎯 *Lobby found*\nGame: ${found.data.gameId}\nPlayers: ${(found.data.players || []).length}/${found.data.maxPlayers || 8}`,
       { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: '🚪 Join lobby', url: `${SITE}/games/lobby.html?match=${found.id}` }]] } });
   } catch (e) { console.error(e); }
 });
@@ -649,24 +766,80 @@ bot.onText(/\/test(?:\s+(\S+))?/, async (msg, match) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   const mode = (match[1] || 'both').toLowerCase();
   const u = await findUser(msg.from.id);
-
-  if (mode === 'tg' || mode === 'both') {
-    await sendTelegramToUser(u, `✅ Telegram test message for *${u.displayName || u.name}*\n\nIf you see this, Telegram works.`, { parse_mode: 'Markdown' });
-  }
+  if (mode === 'tg' || mode === 'both') await sendTelegramToUser(u, `✅ Telegram test for *${u.displayName || u.name}*`, { parse_mode: 'Markdown' });
   if (mode === 'push' || mode === 'both') {
-    if (!u.fcmToken) {
-      bot.sendMessage(msg.chat.id, '⚠️ No FCM token. Open the website, click *Enable notifications*, then try again.', { parse_mode: 'Markdown' });
-    } else {
+    if (!u.fcmToken) bot.sendMessage(msg.chat.id, '⚠️ No FCM token. Open site → click Enable notifications.');
+    else {
       const ok = await sendPushToUser(u.id, '🔔 Push test', 'If you see this, web push works!');
-      bot.sendMessage(msg.chat.id, ok ? '✅ Push sent. Check your browser.' : '❌ Push failed. Token may be stale — re-enable on the site.');
+      bot.sendMessage(msg.chat.id, ok ? '✅ Push sent. Check your browser.' : '❌ Push failed.');
     }
   }
 });
 
 bot.onText(/\/help/, async (msg) => {
   bot.sendMessage(msg.chat.id,
-    `🆘 *Zono Bot Help*\n\n*Account*\n/start — create account\n/profile — your stats\n/stats — detailed stats\n/link — link website account\n/notify on|off\n\n*Play*\n/play — open website\n/games — game menu\n/tictactoe — play in chat\n/invite CODE — join lobby\n\n*Social*\n/friends — friends & requests\n/leaderboard — top 10\n/daily — daily bonus\n\n*Testing*\n/test — test Telegram + push\n/test tg — Telegram only\n/test push — push only\n\n*Other*\n/report text\n/help`,
+    `🆘 *Zono Bot Help*\n\n` +
+    `*Account*\n/start — create account\n/account — full account dump\n/profile — stats\n/myid — your Zono ID\n/login — one-time login link\n/stats — detailed stats\n/link — link website account\n/notify on|off\n\n` +
+    `*Play*\n/play — open website\n/games — game menu\n/tictactoe — play in chat\n/invite CODE — join lobby\n\n` +
+    `*Social*\n/friends — friends & requests\n/chat — pick a friend to chat with\n/leaderboard — top 10\n/daily — daily bonus\n\n` +
+    `*Testing*\n/test — test Telegram + push\n/test tg — Telegram only\n/test push — push only\n\n` +
+    `*Other*\n/report text\n/help`,
     { parse_mode: 'Markdown' });
+});
+
+/* ---------- Active chat state helpers ---------- */
+async function setActiveChatPartner(uid, partnerUid, partnerName) {
+  await db.collection('users').doc(uid).set({
+    activeChatPartner: partnerUid,
+    activeChatName: partnerName,
+  }, { merge: true });
+}
+async function clearActiveChatPartner(uid) {
+  await db.collection('users').doc(uid).set({ activeChatPartner: FieldValue.delete(), activeChatName: FieldValue.delete() }, { merge: true });
+}
+
+/* ---------- Message handler: chat relay for non-command text ---------- */
+bot.on('message', async (msg) => {
+  const text = msg.text;
+  if (!text || text.startsWith('/')) return;
+
+  // Session commands
+  const id = msg.from.id;
+  if (!await isRegistered(id)) return needRegister(msg.chat.id);
+
+  const u = await findUser(id);
+  if (!u) return;
+
+  // If user is in an active chat
+  if (u.activeChatPartner) {
+    const partnerUid = u.activeChatPartner;
+    const partner = await findUser(partnerUid);
+    if (!partner) {
+      await clearActiveChatPartner(id);
+      return bot.sendMessage(msg.chat.id, '⚠️ Your chat partner no longer exists. Pick another with /chat.');
+    }
+
+    // Write to Firestore (website will see it)
+    await postChatMessage(u.id, u.displayName || u.name, partnerUid, text);
+
+    // If partner is on Telegram, forward immediately
+    if (partner.telegramId) {
+      await bot.sendMessage(partner.telegramId,
+        `💬 *${u.displayName || u.name}*: ${text}`,
+        { parse_mode: 'Markdown' }).catch(() => {});
+      // Also set partner's active chat to me so their reply goes here
+      await setActiveChatPartner(partner.id, u.id, u.displayName || u.name);
+    }
+
+    // Confirm to sender
+    bot.sendMessage(msg.chat.id, `✅ Sent to *${partner.displayName || partner.name}*`, { parse_mode: 'Markdown' });
+    return;
+  }
+
+  // No active chat — ignore silently (or hint once)
+  bot.sendMessage(msg.chat.id,
+    `💬 You don't have an active chat partner.\n\nUse /chat to pick a friend, then just type a message.`,
+    { reply_markup: { inline_keyboard: [[{ text: '💬 Pick a friend', callback_data: 'menu_chat' }]] } });
 });
 
 /* ============================================================================
@@ -681,39 +854,45 @@ bot.on('callback_query', async (q) => {
     // Friend accept/reject
     if (data.startsWith('friend_accept:') || data.startsWith('friend_reject:')) {
       const [action, fid] = data.split(':');
-      const friendshipRef = db.collection('friendships').doc(fid);
-      const fSnap = await friendshipRef.get();
+      const fRef = db.collection('friendships').doc(fid);
+      const fSnap = await fRef.get();
       if (!fSnap.exists) return bot.answerCallbackQuery(q.id, { text: 'Request no longer exists' });
-
       const fData = fSnap.data();
       const u = await findUser(userId);
       if (!u) return bot.answerCallbackQuery(q.id, { text: 'Account not linked' });
 
-      if (fData.receiver !== u.id && fData.sender !== u.id) {
-        return bot.answerCallbackQuery(q.id, { text: 'Not your request' });
-      }
-
       if (action === 'friend_accept') {
-        await friendshipRef.update({ status: 'accepted' });
+        await fRef.update({ status: 'accepted' });
         bot.answerCallbackQuery(q.id, { text: '✅ Friend accepted' });
-
-        // Notify the sender
         const sender = await findUser(fData.sender);
-        if (sender && sender.telegramId) {
-          await sendTelegramToUser(sender, `✅ *${u.displayName || u.name}* accepted your friend request!`, { parse_mode: 'Markdown' });
-        }
-        if (sender) {
-          await sendPushToUser(sender.id, '✅ Friend accepted', `${u.displayName || u.name} accepted your friend request`);
-        }
-
-        await bot.editMessageText(`✅ You and *${sender?.displayName || 'them'}* are now friends!`,
-          { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown' });
+        if (sender && sender.telegramId) await sendTelegramToUser(sender, `✅ *${u.displayName || u.name}* accepted your friend request!`, { parse_mode: 'Markdown' });
+        if (sender) await sendPushToUser(sender.id, '✅ Friend accepted', `${u.displayName || u.name} accepted your friend request`);
+        await bot.editMessageText(`✅ You and *${sender?.displayName || 'them'}* are now friends!`, { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown' });
       } else {
-        await friendshipRef.update({ status: 'rejected' });
+        await fRef.update({ status: 'rejected' });
         bot.answerCallbackQuery(q.id, { text: '❌ Rejected' });
-        await bot.editMessageText('❌ Friend request rejected.',
-          { chat_id: chatId, message_id: q.message.message_id });
+        await bot.editMessageText('❌ Friend request rejected.', { chat_id: chatId, message_id: q.message.message_id });
       }
+      return;
+    }
+
+    // Chat picker
+    if (data.startsWith('chat_pick:')) {
+      const parts = data.split(':');
+      const partnerUid = parts[1];
+      const partnerName = parts.slice(2).join(':') || 'Friend';
+      const u = await findUser(userId);
+      if (!u) return bot.answerCallbackQuery(q.id, { text: 'Account not linked' });
+      await setActiveChatPartner(u.id, partnerUid, partnerName);
+      bot.answerCallbackQuery(q.id, { text: 'Chat started' });
+      await bot.editMessageText(`💬 *Now chatting with ${partnerName}*\n\nJust type a message to send it.`, { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown' });
+      return;
+    }
+    if (data === 'chat_clear') {
+      const u = await findUser(userId);
+      if (u) await clearActiveChatPartner(u.id);
+      bot.answerCallbackQuery(q.id, { text: 'Chat cleared' });
+      await bot.editMessageText('💬 Active chat cleared.', { chat_id: chatId, message_id: q.message.message_id });
       return;
     }
 
@@ -726,6 +905,9 @@ bot.on('callback_query', async (q) => {
     if (data === 'menu_games') { bot.answerCallbackQuery(q.id); return bot.editMessageText('🕹 *Choose a game*', { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown', reply_markup: gamesMenu() }); }
     if (data === 'menu_stats') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/stats' }); }
     if (data === 'menu_friends') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/friends' }); }
+    if (data === 'menu_chat') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/chat' }); }
+    if (data === 'menu_account') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/account' }); }
+    if (data === 'menu_myid') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/myid' }); }
     if (data === 'menu_help') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/help' }); }
     if (data === 'menu_settings') {
       bot.answerCallbackQuery(q.id);
@@ -753,7 +935,7 @@ bot.on('callback_query', async (q) => {
       return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/tictactoe' });
     }
 
- // TicTacToe
+    // TicTacToe
     if (data.startsWith('ttt_')) {
       const idx = parseInt(data.split('_')[1], 10);
       const g = games[userId];
@@ -799,47 +981,6 @@ bot.on('callback_query', async (q) => {
 });
 
 /* ============================================================================
- *  Presence — friend online notifications
- * ============================================================================ */
-const onlineState = new Map();
-
-db.collection('users').where('online', '==', true).onSnapshot(snap => {
-  snap.docChanges().forEach(change => {
-    if (change.type === 'added') {
-      const uid = change.doc.id;
-      if (onlineState.get(uid) === false) notifyFriendsOnline(uid, change.doc.data()).catch(() => {});
-      onlineState.set(uid, true);
-    } else if (change.type === 'removed') {
-      onlineState.set(change.doc.id, false);
-    }
-  });
-}, err => console.error('presence listener:', err.message));
-
-async function notifyFriendsOnline(uid, data) {
-  if (!data) return;
-  const name = data.displayName || data.name || 'A friend';
-  const q = await db.collection('friendships')
-    .where('participants', 'array-contains', uid)
-    .where('status', '==', 'accepted')
-    .limit(10).get();
-
-  for (const d of q.docs) {
-    const other = (d.data().participants || []).find(x => x !== uid);
-    if (!other) continue;
-    const s = await db.collection('users').doc(other).get();
-    if (!s.exists) continue;
-    const o = s.data();
-
-    if (o.telegramId && o.notifications !== false) {
-      bot.sendMessage(o.telegramId, `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`, { parse_mode: 'Markdown' }).catch(() => {});
-    }
-    if (o.fcmToken && o.notifications !== false) {
-      sendPushToUser(other, '🟢 Friend online', `${name} is now online on Zono!`).catch(() => {});
-    }
-  }
-}
-
-/* ============================================================================
  *  Admin
  * ============================================================================ */
 function isAdmin(id) { return ADMIN_IDS.includes(id); }
@@ -851,9 +992,7 @@ bot.onText(/\/broadcast\s+(.+)/, async (msg, match) => {
   let tgSent = 0;
   for (const d of snap.docs) {
     const u = d.data();
-    if (u.telegramId && u.notifications !== false) {
-      try { await bot.sendMessage(u.telegramId, `📢 *Announcement*\n\n${text}`, { parse_mode: 'Markdown' }); tgSent++; } catch {}
-    }
+    if (u.telegramId && u.notifications !== false) { try { await bot.sendMessage(u.telegramId, `📢 *Announcement*\n\n${text}`, { parse_mode: 'Markdown' }); tgSent++; } catch {} }
     if (u.fcmToken) sendPushToUser(d.id, '📢 Zono', text).catch(() => {});
   }
   bot.sendMessage(msg.chat.id, `📢 Sent to ${tgSent} Telegram users + all FCM`);
@@ -874,7 +1013,7 @@ bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
  *  Startup
  * ============================================================================ */
 if (!WEBHOOK_URL) {
-  const server = app.listen(PORT, () => console.log(`✅ Zono Bot v2.2 running on port ${PORT}`));
+  const server = app.listen(PORT, () => console.log(`✅ Zono Bot v2.3 running on port ${PORT}`));
   function shutdown(sig) {
     console.log(`\n${sig} received, shutting down…`);
     try { bot.stopPolling(); } catch (_) {}
@@ -884,5 +1023,5 @@ if (!WEBHOOK_URL) {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT',  () => shutdown('SIGINT'));
 } else {
-  console.log(`✅ Zono Bot v2.2 running (webhook) on ${WEBHOOK_URL}`);
+  console.log(`✅ Zono Bot v2.3 running (webhook) on ${WEBHOOK_URL}`);
 }

@@ -1,20 +1,23 @@
+/* ============================================================================
+ *  ZONO GAMES BOT — Telegram + Firestore (firebase-admin)
+ *  Version 2.0
+ * ============================================================================ */
+
 const TelegramBot = require('node-telegram-bot-api');
 const express = require('express');
 const admin = require('firebase-admin');
 
-/* =========================================================================
- *  FIX #6: Swallow Telegram network errors instead of crashing the process
- * ========================================================================= */
-process.on('unhandledRejection', (err) => console.error('Unhandled:', err));
-process.on('uncaughtException',  (err) => console.error('Uncaught:', err));
+/* ---------- Crash guards ---------- */
+process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
+process.on('uncaughtException',  (err) => console.error('[UNCAUGHT]',  err));
 
-/* =========================================================================
- *  Firebase Admin — FIX #1: validate env so we fail loud, not silent
- * ========================================================================= */
-if (!process.env.FIREBASE_PRIVATE_KEY || !process.env.FIREBASE_CLIENT_EMAIL) {
-  console.error('❌ Missing FIREBASE_PRIVATE_KEY or FIREBASE_CLIENT_EMAIL env vars');
-  process.exit(1);
+/* ---------- Env validation ---------- */
+const REQUIRED = ['BOT_TOKEN', 'FIREBASE_PRIVATE_KEY', 'FIREBASE_CLIENT_EMAIL'];
+for (const k of REQUIRED) {
+  if (!process.env[k]) { console.error(`❌ Missing env: ${k}`); process.exit(1); }
 }
+
+/* ---------- Firebase Admin ---------- */
 admin.initializeApp({
   credential: admin.credential.cert({
     projectId:   process.env.FIREBASE_PROJECT_ID || 'zonoco',
@@ -24,68 +27,86 @@ admin.initializeApp({
 });
 const db = admin.firestore();
 const FieldValue = admin.firestore.FieldValue;
+const Timestamp  = admin.firestore.Timestamp;
 
-/* =========================================================================
- *  Telegram + Express
- * ========================================================================= */
-const token = process.env.BOT_TOKEN;
-if (!token) { console.error('❌ Missing BOT_TOKEN'); process.exit(1); }
-const bot = new TelegramBot(token, { polling: true });
-const SITE = process.env.SITE || 'https://zono.onrender.com';
+/* ---------- Config ---------- */
+const token         = process.env.BOT_TOKEN;
+const SITE          = process.env.SITE || 'https://zono.onrender.com';
 const SHARED_SECRET = process.env.SHARED_SECRET || '';
+const ADMIN_IDS     = (process.env.ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean).map(Number);
+const WEBHOOK_URL   = process.env.WEBHOOK_URL || '';   // optional — set on Render for webhook mode
+const PORT          = process.env.PORT || 3000;
+const BOT_USERNAME  = process.env.BOT_USERNAME || 'zono_games_bot';
 
-// FIX #6: never let a polling error kill the process
-bot.on('polling_error', (e) => console.error('polling_error:', e.code, e.message));
+/* ---------- Telegram ---------- */
+const bot = WEBHOOK_URL
+  ? new TelegramBot(token, { webHook: { port: PORT } })
+  : new TelegramBot(token, { polling: { interval: 800 } });
+
+if (WEBHOOK_URL) {
+  bot.setWebHook(`${WEBHOOK_URL}/bot${token}`).catch(e => console.error('setWebHook:', e));
+} else {
+  bot.on('polling_error', (e) => console.error('polling_error:', e.code, e.message));
+}
 bot.on('webhook_error', (e) => console.error('webhook_error:', e.code, e.message));
 
+/* ---------- Express + rate limiting ---------- */
 const app = express();
 app.use(express.json({ limit: '64kb' }));
 
-/* =========================================================================
- *  FIX #1 + #2: ONE canonical key for every user
- *
- *  We always store a Telegram user under doc id `tg_<telegramId>`.
- *  If a website user later links their account, we MERGE into that same doc
- *  instead of creating a second one.
- * ========================================================================= */
+const rateBuckets = new Map();
+function rateLimit(req, res, next) {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  const now = Date.now();
+  const windowMs = 10_000;
+  const max = 5;
+  let bucket = rateBuckets.get(ip);
+  if (!bucket || now - bucket.start > windowMs) {
+    bucket = { start: now, count: 0 };
+    rateBuckets.set(ip, bucket);
+  }
+  bucket.count++;
+  if (bucket.count > max) return res.status(429).json({ error: 'rate_limited' });
+  next();
+}
+
+function checkSecret(req, res) {
+  if (!SHARED_SECRET) {
+    if (process.env.NODE_ENV === 'production') {
+      res.status(500).json({ error: 'server_misconfigured_no_secret' });
+      return false;
+    }
+    console.warn('⚠️  SHARED_SECRET not set — API unprotected (dev only)');
+    return true;
+  }
+  if (req.headers['x-shared-secret'] !== SHARED_SECRET) {
+    res.status(403).json({ error: 'forbidden' });
+    return false;
+  }
+  return true;
+}
+
+/* ---------- Firestore helpers ---------- */
 const tgKey = (id) => 'tg_' + id;
 
-/**
- * Look up a user. Accepts either:
- *   - a raw telegramId  (123456789)
- *   - a prefixed id     ("tg_123456789")
- *   - a website uid     (Firebase Auth uid)
- *   - a Firestore docId (whatever it is)
- *
- * Returns { id, ...data } or null.
- */
 async function findUser(idOrUid) {
   if (idOrUid === null || idOrUid === undefined) return null;
   const raw = String(idOrUid);
 
-  // 1. If it looks like tg_123 → direct doc read
   if (raw.startsWith('tg_')) {
     const s = await db.collection('users').doc(raw).get();
     if (s.exists) return { id: s.id, ...s.data() };
-    // maybe the raw number was also stored as telegramId
     return findByTelegramId(raw.replace('tg_', ''));
   }
-
-  // 2. Try as numeric telegramId → tg_123 doc
   if (/^\d+$/.test(raw)) {
     const s = await db.collection('users').doc('tg_' + raw).get();
     if (s.exists) return { id: s.id, ...s.data() };
     return findByTelegramId(raw);
   }
-
-  // 3. Otherwise assume it's a website uid / doc id
   const s = await db.collection('users').doc(raw).get();
   if (s.exists) return { id: s.id, ...s.data() };
-
-  // 4. Last resort: query by uid field
   const q = await db.collection('users').where('uid', '==', raw).limit(1).get();
   if (!q.empty) return { id: q.docs[0].id, ...q.docs[0].data() };
-
   return null;
 }
 
@@ -97,7 +118,6 @@ async function findByTelegramId(telegramId) {
   return null;
 }
 
-/** Write to the canonical doc for a telegram user. */
 async function saveTelegramUser(telegramId, data) {
   const id = tgKey(telegramId);
   await db.collection('users').doc(id).set(
@@ -113,58 +133,80 @@ async function isRegistered(telegramId) {
 
 function needRegister(chatId) {
   bot.sendMessage(chatId,
-    '👋 You are not signed in yet.\nSend /start to create your Zono account first.');
+    '👋 You are not signed in yet.\n\nSend /start to create your Zono account first.',
+    { reply_markup: { inline_keyboard: [[{ text: '✅ Create account', callback_data: 'do_start' }]] } });
 }
 
-/* =========================================================================
- *  Leaderboard — FIX #3: skip empty/zero docs, guard against missing fields
- * ========================================================================= */
-async function leaderboard() {
-  const snap = await db.collection('users').orderBy('xp', 'desc').limit(10).get();
+/* ---------- Rank math ---------- */
+const RANKS = [
+  { id:'bronze',   name:'Bronze',    min:0,    next:500,  icon:'🥉' },
+  { id:'silver',   name:'Silver',    min:500,  next:1500, icon:'🥈' },
+  { id:'gold',     name:'Gold',      min:1500, next:3500, icon:'🥇' },
+  { id:'platinum', name:'Platinum',  min:3500, next:7000, icon:'💠' },
+  { id:'diamond',  name:'Diamond',   min:7000, next:15000,icon:'💎' },
+  { id:'legend',   name:'Legend',    min:15000,next:999999,icon:'👑' },
+];
+function rankFor(xp) {
+  const x = xp || 0;
+  for (let i = RANKS.length - 1; i >= 0; i--) if (x >= RANKS[i].min) return RANKS[i];
+  return RANKS[0];
+}
+function nextRank(xp) {
+  const r = rankFor(xp || 0);
+  const i = RANKS.indexOf(r);
+  return RANKS[i + 1] || null;
+}
+
+/* ---------- Formatting ---------- */
+function fmt(n) { return Number(n || 0).toLocaleString(); }
+function bar(pct, len = 12) {
+  const filled = Math.round(pct * len);
+  return '█'.repeat(filled) + '░'.repeat(len - filled);
+}
+
+/* ---------- Leaderboard ---------- */
+async function leaderboard(limitN = 10) {
+  const snap = await db.collection('users').orderBy('xp', 'desc').limit(limitN).get();
   const rows = [];
   snap.forEach(d => {
     const u = d.data() || {};
-    if (!u.registered) return;                  // skip unregistered
-    if ((u.xp || 0) <= 0) return;               // skip empty
-    rows.push({
-      name: u.displayName || u.name || 'Player',
-      xp:   u.xp || 0,
-      wins: u.wins || 0,
-    });
+    if (!u.registered || (u.xp || 0) <= 0) return;
+    rows.push({ name: u.displayName || u.name || 'Player', xp: u.xp || 0, wins: u.wins || 0 });
   });
-  if (!rows.length) return '🏆 Leaderboard is empty. Be the first!';
-  let text = '🏆 *Zono Leaderboard* (live from Firestore)\n\n';
+  if (!rows.length) return null;
+  return rows;
+}
+
+function leaderboardText(rows) {
+  let t = '🏆 *Zono Leaderboard*\n\n';
   rows.forEach((r, i) => {
-    const medal = ['🥇','🥈','🥉'][i] || `${i + 1}.`;
-    text += `${medal} ${r.name} — ${r.xp.toLocaleString()} XP · ${r.wins} wins\n`;
+    const m = ['🥇','🥈','🥉'][i] || `${i + 1}.`;
+    t += `${m} *${r.name}* — ${fmt(r.xp)} XP · ${r.wins} wins\n`;
   });
-  return text;
+  return t;
 }
 
-/* =========================================================================
- *  HTTP API for the website
- * ========================================================================= */
+/* ============================================================================
+ *  HTTP API (website → bot)
+ * ============================================================================ */
 
-// FIX #7: refuse to run without a secret in production
-function checkSecret(req, res) {
-  if (!SHARED_SECRET) {
-    // Fail closed in production, but let local dev through with a warning
-    if (process.env.NODE_ENV === 'production') {
-      res.status(500).json({ error: 'server_misconfigured_no_secret' });
-      return false;
-    }
-    console.warn('⚠️  SHARED_SECRET not set — API is unprotected (dev only)');
-    return true;
+app.get('/healthz', async (req, res) => {
+  try {
+    const countSnap = await db.collection('users').count().get();
+    res.json({
+      ok: true,
+      uptime: Math.floor(process.uptime()),
+      users: countSnap.data().count,
+      mode: WEBHOOK_URL ? 'webhook' : 'polling',
+      ts: Date.now(),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
   }
-  if (req.headers['x-shared-secret'] !== SHARED_SECRET) {
-    res.status(403).json({ error: 'forbidden' });
-    return false;
-  }
-  return true;
-}
+});
 
 /* -------- GET /api/get-user/:id -------- */
-app.get('/api/get-user/:id', async (req, res) => {
+app.get('/api/get-user/:id', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   try {
     const u = await findUser(req.params.id);
@@ -173,170 +215,275 @@ app.get('/api/get-user/:id', async (req, res) => {
       exists: true,
       user: {
         name: u.displayName || u.name || 'Player',
-        xp: u.xp || 0,
-        wins: u.wins || 0,
-        kills: u.kills || 0,
-        gamesPlayed: u.gamesPlayed || 0,
+        xp: u.xp || 0, wins: u.wins || 0,
+        kills: u.kills || 0, gamesPlayed: u.gamesPlayed || 0,
+        rank: rankFor(u.xp).name,
         registered: !!u.registered,
       },
     });
-  } catch (e) {
-    console.error('get-user', e);
-    res.status(500).json({ error: 'server_error' });
-  }
+  } catch (e) { console.error('get-user', e); res.status(500).json({ error: 'server_error' }); }
 });
 
 /* -------- POST /api/register -------- */
-// FIX #2: idempotent — never create a duplicate doc
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   const { userId, name } = req.body || {};
   if (!userId) return res.status(400).json({ error: 'userId required' });
-
   try {
-    const telegramId = String(userId).startsWith('tg_')
-      ? String(userId).replace('tg_', '')
-      : String(userId);
+    const telegramId = String(userId).startsWith('tg_') ? String(userId).replace('tg_', '') : String(userId);
     const numeric = /^\d+$/.test(telegramId) ? Number(telegramId) : null;
-    if (!numeric) return res.status(400).json({ error: 'userId must be a telegram id or tg_<id>' });
+    if (!numeric) return res.status(400).json({ error: 'userId must be telegram id' });
 
-    // Try to find existing by telegramId first (handles the case where
-    // the bot created the doc before the website called us)
     const existing = await findUser(telegramId);
     if (existing && existing.registered) {
-      return res.json({
-        success: true, exists: true,
-        user: {
-          name: existing.displayName || existing.name || 'Player',
-          xp: existing.xp || 0,
-          wins: existing.wins || 0,
-          kills: existing.kills || 0,
-        },
-      });
+      return res.json({ success: true, exists: true, user: { name: existing.displayName || existing.name, xp: existing.xp || 0, wins: existing.wins || 0 } });
     }
-
-    // Create under the canonical tg_<id> doc
     await saveTelegramUser(telegramId, {
-      telegramId: numeric,
-      uid: tgKey(telegramId),
-      displayName: name || 'Player',
-      name: name || 'Player',
+      telegramId: numeric, uid: tgKey(telegramId),
+      displayName: name || 'Player', name: name || 'Player',
       xp: 0, wins: 0, losses: 0, draws: 0, gamesPlayed: 0, kills: 0,
       registered: true, online: true,
+      notifications: true,
       lastSeen: FieldValue.serverTimestamp(),
       createdAt: FieldValue.serverTimestamp(),
     });
-
-    res.json({
-      success: true, exists: false,
-      user: { name: name || 'Player', xp: 0, wins: 0, kills: 0 },
-    });
-  } catch (e) {
-    console.error('register', e);
-    res.status(500).json({ error: 'server_error' });
-  }
+    res.json({ success: true, exists: false, user: { name: name || 'Player', xp: 0, wins: 0 } });
+  } catch (e) { console.error('register', e); res.status(500).json({ error: 'server_error' }); }
 });
 
 /* -------- POST /api/add-points -------- */
-// FIX #3: refuse to increment if doc doesn't exist (no zombie docs)
-app.post('/api/add-points', async (req, res) => {
+app.post('/api/add-points', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   const { telegramId, points = 0, kills = 0, wins = 0, game } = req.body || {};
   if (!telegramId) return res.status(400).json({ error: 'telegramId required' });
 
   try {
     const u = await findUser(telegramId);
-    if (!u) {
-      return res.json({ error: 'not_registered', message: 'User must /start the bot first' });
-    }
-    const docId = u.id; // could be tg_123 OR a website uid — use whichever exists
+    if (!u) return res.json({ error: 'not_registered' });
+
+    const oldXp = u.xp || 0;
+    const oldRank = rankFor(oldXp);
+    const newXp = oldXp + (Number(points) || 0);
+    const newRank = rankFor(newXp);
+
     const winBonus = wins || ((game === 'warmode' || game === 'tictactoe') ? 1 : 0);
 
-    await db.collection('users').doc(docId).set({
-      xp:           FieldValue.increment(Number(points) || 0),
-      wins:         FieldValue.increment(Number(winBonus) || 0),
-      kills:        FieldValue.increment(Number(kills) || 0),
-      gamesPlayed:  FieldValue.increment(1),
-      lastGame:     game || null,
-      updatedAt:    FieldValue.serverTimestamp(),
+    await db.collection('users').doc(u.id).set({
+      xp:          FieldValue.increment(Number(points) || 0),
+      wins:        FieldValue.increment(Number(winBonus) || 0),
+      kills:       FieldValue.increment(Number(kills) || 0),
+      gamesPlayed: FieldValue.increment(1),
+      lastGame:    game || null,
+      updatedAt:   FieldValue.serverTimestamp(),
     }, { merge: true });
 
-    const fresh = await findUser(telegramId);
-    res.json({ success: true, totalXp: (fresh && fresh.xp) || 0 });
-  } catch (e) {
-    console.error('add-points', e);
-    res.status(500).json({ error: 'server_error' });
-  }
+    // Rank-up notification
+    if (newRank.id !== oldRank.id && u.telegramId) {
+      bot.sendMessage(u.telegramId,
+        `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\n` +
+        `You now have ${fmt(newXp)} XP.`,
+        { parse_mode: 'Markdown' }).catch(() => {});
+    }
+
+    res.json({ success: true, totalXp: newXp, rank: newRank.name });
+  } catch (e) { console.error('add-points', e); res.status(500).json({ error: 'server_error' }); }
 });
 
 /* -------- POST /api/link -------- */
-// Website calls this after a Telegram user signs in — merges two accounts
-app.post('/api/link', async (req, res) => {
+app.post('/api/link', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
   const { telegramId, uid, displayName } = req.body || {};
   if (!telegramId || !uid) return res.status(400).json({ error: 'telegramId + uid required' });
-
   try {
     const numeric = Number(telegramId);
     if (!numeric) return res.status(400).json({ error: 'telegramId must be numeric' });
 
-    // 1. Find any existing record by telegramId OR by website uid
     const byTg = await findUser(telegramId);
     const byUid = await findUser(uid);
 
-    // 2. Decide the canonical doc id. Prefer the website uid if the
-    //    website user already has XP there (so their progress isn't lost).
     let canonicalId;
-    if (byUid && (byUid.xp || 0) > 0)      canonicalId = byUid.id;
-    else if (byTg)                          canonicalId = byTg.id;
-    else                                    canonicalId = tgKey(telegramId);
+    if (byUid && (byUid.xp || 0) > 0) canonicalId = byUid.id;
+    else if (byTg) canonicalId = byTg.id;
+    else canonicalId = tgKey(telegramId);
 
-    // 3. Merge both records into the canonical doc
     const merged = {
-      telegramId: numeric,
-      registered: true,
-      online: true,
+      telegramId: numeric, registered: true, online: true,
       updatedAt: FieldValue.serverTimestamp(),
     };
     if (displayName) { merged.displayName = displayName; merged.name = displayName; }
 
-    // Carry over xp/wins from whichever side had more
-    const xpA = (byTg && byTg.xp) || 0;
-    const xpB = (byUid && byUid.xp) || 0;
-    if (xpB > xpA) merged.xp = xpB;
-    else if (xpA > 0) merged.xp = xpA;
+    const xpA = (byTg && byTg.xp) || 0, xpB = (byUid && byUid.xp) || 0;
+    if (xpB > xpA) merged.xp = xpB; else if (xpA > 0) merged.xp = xpA;
 
-    const winsA = (byTg && byTg.wins) || 0;
-    const winsB = (byUid && byUid.wins) || 0;
-    if (winsB > winsA) merged.wins = winsB;
-    else if (winsA > 0) merged.wins = winsA;
+    const wA = (byTg && byTg.wins) || 0, wB = (byUid && byUid.wins) || 0;
+    if (wB > wA) merged.wins = wB; else if (wA > 0) merged.wins = wA;
 
     await db.collection('users').doc(canonicalId).set(merged, { merge: true });
 
-    // 4. If the OTHER doc still exists and is different, delete it so
-    //    the leaderboard doesn't show the user twice.
-    if (byTg && byTg.id !== canonicalId) {
-      await db.collection('users').doc(byTg.id).delete().catch(() => {});
-    }
-    if (byUid && byUid.id !== canonicalId) {
-      await db.collection('users').doc(byUid.id).delete().catch(() => {});
-    }
+    if (byTg && byTg.id !== canonicalId) await db.collection('users').doc(byTg.id).delete().catch(() => {});
+    if (byUid && byUid.id !== canonicalId) await db.collection('users').doc(byUid.id).delete().catch(() => {});
 
     res.json({ success: true, canonicalId, xp: merged.xp || 0 });
-  } catch (e) {
-    console.error('link', e);
-    res.status(500).json({ error: 'server_error' });
-  }
+  } catch (e) { console.error('link', e); res.status(500).json({ error: 'server_error' }); }
 });
 
-/* -------- Health check -------- */
-app.get('/', (req, res) => res.send('Zono Bot live · Firestore connected ✅'));
-app.get('/healthz', (req, res) => res.json({ ok: true, ts: Date.now() }));
+/* -------- POST /api/notify -------- */
+// Website → user's Telegram: { telegramId, title, message }
+app.post('/api/notify', rateLimit, async (req, res) => {
+  if (!checkSecret(req, res)) return;
+  const { telegramId, title, message } = req.body || {};
+  if (!telegramId || !message) return res.status(400).json({ error: 'telegramId + message required' });
+  try {
+    const u = await findUser(telegramId);
+    if (!u || u.notifications === false) return res.json({ skipped: true });
+    const chatId = u.telegramId || Number(String(telegramId).replace('tg_', ''));
+    const text = title ? `*${title}*\n${message}` : message;
+    await bot.sendMessage(chatId, text, { parse_mode: 'Markdown' });
+    res.json({ success: true });
+  } catch (e) { console.error('notify', e); res.status(500).json({ error: 'server_error' }); }
+});
 
-/* =========================================================================
- *  Telegram commands
- * ========================================================================= */
+app.get('/', (req, res) => res.send('Zono Bot v2.0 live ✅'));
 
+/* ============================================================================
+ *  Menus (inline keyboards)
+ * ============================================================================ */
+
+function mainMenu() {
+  return {
+    inline_keyboard: [
+      [{ text: '🎮 Play on Zono', url: SITE }],
+      [
+        { text: '👤 Profile', callback_data: 'menu_profile' },
+        { text: '🏆 Leaderboard', callback_data: 'menu_lb' },
+      ],
+      [
+        { text: '🎁 Daily bonus', callback_data: 'menu_daily' },
+        { text: '🕹 Games', callback_data: 'menu_games' },
+      ],
+      [
+        { text: '📊 Stats', callback_data: 'menu_stats' },
+        { text: '⚙️ Settings', callback_data: 'menu_settings' },
+      ],
+      [{ text: '❓ Help', callback_data: 'menu_help' }],
+    ],
+  };
+}
+
+function persistentKeyboard() {
+  return {
+    keyboard: [
+      [{ text: '🎮 Play' }, { text: '👤 Profile' }],
+      [{ text: '🏆 Ranks' }, { text: '🎁 Daily' }],
+      [{ text: '🕹 Games' }, { text: '❓ Help' }],
+    ],
+    resize_keyboard: true,
+    persistent: true,
+  };
+}
+
+function gamesMenu() {
+  return {
+    inline_keyboard: [
+      [{ text: '🔫 War Mode', url: `${SITE}/games/war.html` }, { text: '🕵️ Imposter Hour', url: `${SITE}/games/imposter.html` }],
+      [{ text: '❌ TicTacToe (chat)', callback_data: 'ttt_new' }, { text: '🐍 Snake', url: `${SITE}/games/snake.html` }],
+      [{ text: '🧠 Bluff Club', url: `${SITE}/games/bluff.html` }, { text: '💀 Dead Signal', url: `${SITE}/games/deadsignal.html` }],
+      [{ text: '⬅ Back', callback_data: 'menu_main' }],
+    ],
+  };
+}
+
+/* ============================================================================
+ *  TicTacToe — MINIMAX (unbeatable)
+ * ============================================================================ */
+
+const games = {}; // userId → { board, chatId, msgId, difficulty }
+
+const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function checkWinner(b) {
+  for (const w of WINS) {
+    if (b[w[0]] && b[w[0]] === b[w[1]] && b[w[0]] === b[w[2]]) return b[w[0]];
+  }
+  return null;
+}
+
+function boardFull(b) { return b.every(c => c !== ''); }
+
+function minimax(board, isMax, depth) {
+  const winner = checkWinner(board);
+  if (winner === 'O') return 10 - depth;
+  if (winner === 'X') return depth - 10;
+  if (boardFull(board)) return 0;
+
+  if (isMax) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === '') {
+        board[i] = 'O';
+        best = Math.max(best, minimax(board, false, depth + 1));
+        board[i] = '';
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === '') {
+        board[i] = 'X';
+        best = Math.min(best, minimax(board, true, depth + 1));
+        board[i] = '';
+      }
+    }
+    return best;
+  }
+}
+
+function bestMove(board, difficulty = 'hard') {
+  const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+  if (!empty.length) return null;
+
+  // easy → 30% chance random
+  if (difficulty === 'easy' && Math.random() < 0.3) {
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+  // medium → 10% chance random
+  if (difficulty === 'medium' && Math.random() < 0.1) {
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+  // hard → minimax
+  let best = -Infinity, move = empty[0];
+  for (const i of empty) {
+    board[i] = 'O';
+    const score = minimax(board, false, 0);
+    board[i] = '';
+    if (score > best) { best = score; move = i; }
+  }
+  return move;
+}
+
+function boardKeyboard(board) {
+  const rows = [];
+  for (let r = 0; r < 3; r++) {
+    const row = [];
+    for (let c = 0; c < 3; c++) {
+      const i = r * 3 + c;
+      row.push({ text: board[i] || '·', callback_data: 'ttt_' + i });
+    }
+    rows.push(row);
+  }
+  return { inline_keyboard: rows };
+}
+
+function newTtt(userId, chatId, difficulty = 'hard') {
+  games[userId] = { board: Array(9).fill(''), chatId, msgId: null, difficulty };
+}
+
+/* ============================================================================
+ *  Telegram command handlers
+ * ============================================================================ */
+
+// /start
 bot.onText(/\/start/, async (msg) => {
   const id = msg.from.id;
   const name = msg.from.first_name || 'Player';
@@ -344,82 +491,128 @@ bot.onText(/\/start/, async (msg) => {
     let u = await findUser(id);
     if (!u) {
       await saveTelegramUser(id, {
-        telegramId: id,
-        uid: tgKey(id),
+        telegramId: id, uid: tgKey(id),
         displayName: name, name,
         xp: 0, wins: 0, losses: 0, draws: 0, gamesPlayed: 0, kills: 0,
-        registered: true, online: true,
+        registered: true, online: true, notifications: true,
         lastSeen: FieldValue.serverTimestamp(),
         createdAt: FieldValue.serverTimestamp(),
       });
       bot.sendMessage(msg.chat.id,
-        `Welcome to *Zono*, ${name}! 🎮\n\n` +
-        `Your account is live.\n\n` +
-        `/play – open the website\n` +
-        `/profile – your stats\n` +
-        `/leaderboard – top players\n` +
-        `/daily – free daily XP\n` +
-        `/tictactoe – play in chat\n` +
-        `/link – connect website account`,
-        { parse_mode: 'Markdown' });
+        `🎮 Welcome to *Zono*, ${name}!\n\n` +
+        `Your account is live. Tap below to get started:\n\n` +
+        `💡 Tip: I'll notify you when friends come online, ranks change, or invites arrive.`,
+        { parse_mode: 'Markdown', reply_markup: { ...mainMenu(), ...{ keyboard: persistentKeyboard().keyboard, resize_keyboard: true, persistent: true } } });
     } else {
       await saveTelegramUser(id, {
         registered: true, displayName: name, name,
         online: true, lastSeen: FieldValue.serverTimestamp(),
       });
       bot.sendMessage(msg.chat.id,
-        `Welcome back, ${name}.\n\nSend /profile to see your live stats.`);
+        `👋 Welcome back, *${name}*!\n\nWhat would you like to do?`,
+        { parse_mode: 'Markdown', reply_markup: mainMenu() });
     }
-  } catch (e) {
-    console.error('/start', e);
-    bot.sendMessage(msg.chat.id, '⚠️ Something went wrong. Try /start again.');
-  }
+  } catch (e) { console.error('/start', e); bot.sendMessage(msg.chat.id, '⚠️ Try /start again.'); }
 });
 
+// /menu
+bot.onText(/\/menu/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  bot.sendMessage(msg.chat.id, '📋 *Main Menu*', { parse_mode: 'Markdown', reply_markup: mainMenu() });
+});
+
+// /profile
 bot.onText(/\/profile/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
     if (!u) return needRegister(msg.chat.id);
-    bot.sendMessage(msg.chat.id,
-      `👤 *${u.displayName || u.name || 'Player'}*\n` +
-      `XP: ${(u.xp || 0).toLocaleString()}\n` +
-      `Wins: ${u.wins || 0}\n` +
-      `Matches: ${u.gamesPlayed || 0}\n` +
-      `War kills: ${u.kills || 0}`,
-      { parse_mode: 'Markdown' });
+    const rank = rankFor(u.xp || 0);
+    const next = nextRank(u.xp || 0);
+    const pct = next ? Math.min(1, ((u.xp || 0) - rank.min) / (next.min - rank.min)) : 1;
+
+    let text = `${rank.icon} *${u.displayName || u.name || 'Player'}*\n\n`;
+    text += `*Rank:* ${rank.name}\n`;
+    text += `*XP:* ${fmt(u.xp)}`;
+    if (next) text += ` / ${fmt(next.min)} (${Math.round(pct * 100)}%)`;
+    text += `\n`;
+    if (next) text += `\`${bar(pct)}\`\n`;
+    text += `\n*Wins:* ${u.wins || 0}\n`;
+    text += `*Matches:* ${u.gamesPlayed || 0}\n`;
+    text += `*Kills:* ${u.kills || 0}\n`;
+
+    bot.sendMessage(msg.chat.id, text, {
+      parse_mode: 'Markdown',
+      reply_markup: { inline_keyboard: [[{ text: '✏️ Open website', url: `${SITE}?tg=${msg.from.id}` }]] },
+    });
   } catch (e) { console.error('/profile', e); }
 });
 
+// /stats
+bot.onText(/\/stats/, async (msg) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    const games = u.gamesPlayed || 0;
+    const wins = u.wins || 0;
+    const losses = u.losses || 0;
+    const draws = u.draws || 0;
+    const kills = u.kills || 0;
+    const winRate = games ? Math.round((wins / games) * 100) : 0;
+    const kd = wins ? (kills / Math.max(games - wins, 1)).toFixed(2) : kills.toFixed(2);
+
+    let text = `📊 *Your Stats*\n\n`;
+    text += `*Win rate:* ${winRate}%\n`;
+    text += `*W / L / D:* ${wins} / ${losses} / ${draws}\n`;
+    text += `*K/D:* ${kd}\n`;
+    text += `*Total XP:* ${fmt(u.xp)}\n`;
+    text += `*Favourite game:* ${u.lastGame || 'Unknown'}\n`;
+    text += `*Daily streak:* ${u.dailyStreak || 0} 🔥\n`;
+
+    bot.sendMessage(msg.chat.id, text, { parse_mode: 'Markdown' });
+  } catch (e) { console.error('/stats', e); }
+});
+
+// /leaderboard
 bot.onText(/\/leaderboard/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-    const text = await leaderboard();
-    bot.sendMessage(msg.chat.id, text, { parse_mode: 'Markdown' });
+    const rows = await leaderboard(10);
+    if (!rows) return bot.sendMessage(msg.chat.id, '🏆 Leaderboard is empty. Be the first!');
+    bot.sendMessage(msg.chat.id, leaderboardText(rows), { parse_mode: 'Markdown' });
   } catch (e) { console.error('/leaderboard', e); }
 });
 
-// FIX #4: use UTC date, not server-local date, so everyone's "today" is the same
+// /daily
 bot.onText(/\/daily/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
     const u = await findUser(msg.from.id);
     if (!u) return needRegister(msg.chat.id);
-    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD in UTC
+    const today = new Date().toISOString().slice(0, 10);
     if (u.lastDaily === today) {
       return bot.sendMessage(msg.chat.id, '⏳ Already claimed today. Come back tomorrow.');
     }
+    // Streak calculation
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const streak = u.lastDaily === yesterday ? (u.dailyStreak || 0) + 1 : 1;
+    const bonus = 50 + Math.min(streak * 10, 100); // 50 base + streak bonus up to 150
+
     await db.collection('users').doc(u.id).set({
-      xp: FieldValue.increment(50),
+      xp: FieldValue.increment(bonus),
       lastDaily: today,
+      dailyStreak: streak,
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
+
     const fresh = await findUser(msg.from.id);
     bot.sendMessage(msg.chat.id,
-      `🎁 Daily bonus: +50 XP.\nTotal: ${((fresh && fresh.xp) || 0).toLocaleString()} XP`);
+      `🎁 *Daily bonus!*\n\n+${bonus} XP (streak ${streak} 🔥)\nTotal: ${fmt(fresh.xp)} XP`,
+      { parse_mode: 'Markdown' });
   } catch (e) { console.error('/daily', e); }
 });
 
+// /play
 bot.onText(/\/play/, async (msg) => {
   if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   const url = `${SITE}?tg=${msg.from.id}`;
@@ -428,141 +621,409 @@ bot.onText(/\/play/, async (msg) => {
   });
 });
 
+// /link
 bot.onText(/\/link/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  const url = `${SITE}?tg=${msg.from.id}&link=1`;
+  bot.sendMessage(msg.chat.id,
+    `🔗 *Link your website account*\n\nOpen the site while logged in. Your progress will be merged.`,
+    { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: 'Open Zono', url }]] } });
+});
+
+// /notify
+bot.onText(/\/notify\s*(.*)/, async (msg, match) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-    const url = `${SITE}?tg=${msg.from.id}&link=1`;
-    bot.sendMessage(msg.chat.id,
-      `🔗 *Link your website account*\n\n` +
-      `Open the site while logged into your Zono account. Your progress will be merged.\n\n${url}`,
-      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: [[{ text: 'Open Zono', url }]] } });
-  } catch (e) { console.error('/link', e); }
-});
-
-bot.onText(/\/warmode/, async (msg) => {
-  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  bot.sendMessage(msg.chat.id,
-    `⚔️ *War Mode*\nKill enemies, capture zones, rescue civilians.\n${SITE}?tg=${msg.from.id}`,
-    { parse_mode: 'Markdown' });
-});
-
-bot.onText(/\/imposter/, async (msg) => {
-  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  bot.sendMessage(msg.chat.id,
-    `🕵️ *Imposter Hour*\nCreate a lobby on the site, share the code.\n${SITE}?tg=${msg.from.id}`,
-    { parse_mode: 'Markdown' });
-});
-
-bot.onText(/\/snake/, async (msg) => {
-  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  bot.sendMessage(msg.chat.id,
-    `🐍 *Neon Snake*\nSolo game — play on the website.\n${SITE}?tg=${msg.from.id}`,
-    { parse_mode: 'Markdown' });
-});
-
-/* =========================================================================
- *  TicTacToe — FIX #5: key by USER id, not chat id, so cross-chat is safe
- *  and add a "restart" button on game over
- * ========================================================================= */
-const games = {}; // userId -> { board, chatId, msgId }
-
-function boardKeyboard(board) {
-  const keys = [];
-  for (let r = 0; r < 3; r++) {
-    const row = [];
-    for (let c = 0; c < 3; c++) {
-      const i = r * 3 + c;
-      row.push({ text: board[i] || '·', callback_data: 'ttt_' + i });
+    const arg = (match[1] || '').trim().toLowerCase();
+    const u = await findUser(msg.from.id);
+    if (arg === 'off') {
+      await db.collection('users').doc(u.id).set({ notifications: false }, { merge: true });
+      return bot.sendMessage(msg.chat.id, '🔕 Notifications off.');
     }
-    keys.push(row);
-  }
-  return { inline_keyboard: keys };
-}
+    if (arg === 'on') {
+      await db.collection('users').doc(u.id).set({ notifications: true }, { merge: true });
+      return bot.sendMessage(msg.chat.id, '🔔 Notifications on.');
+    }
+    const status = u.notifications === false ? '🔕 Off' : '🔔 On';
+    bot.sendMessage(msg.chat.id,
+      `Notifications are currently *${status}*\n\nUse:\n/notify on — enable\n/notify off — disable`,
+      { parse_mode: 'Markdown' });
+  } catch (e) { console.error('/notify', e); }
+});
 
-function checkWin(b, p) {
-  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  return wins.some(w => w.every(i => b[i] === p));
-}
-
-bot.onText(/\/tictactoe/, async (msg) => {
+// /history
+bot.onText(/\/history/, async (msg) => {
   try {
     if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-    games[msg.from.id] = { board: Array(9).fill(''), chatId: msg.chat.id, msgId: null };
+    const u = await findUser(msg.from.id);
+    const snap = await db.collection('matchHistory')
+      .where('uid', '==', u.id)
+      .orderBy('at', 'desc')
+      .limit(10).get();
+    if (snap.empty) return bot.sendMessage(msg.chat.id, '📜 No matches yet. Go play!');
+    let text = '📜 *Last 10 matches*\n\n';
+    snap.forEach(d => {
+      const m = d.data();
+      const res = m.won ? '✅' : '❌';
+      const when = m.at?.toDate ? m.at.toDate().toLocaleDateString() : '—';
+      text += `${res} *${m.game}* — ${m.won ? 'Won' : 'Lost'} · +${m.xp || 0} XP · ${when}\n`;
+    });
+    bot.sendMessage(msg.chat.id, text, { parse_mode: 'Markdown' });
+  } catch (e) { console.error('/history', e); }
+});
+
+// /friends
+bot.onText(/\/friends/, async (msg) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    if (!u) return needRegister(msg.chat.id);
+
+    const q = await db.collection('friendships')
+      .where('participants', 'array-contains', u.id)
+      .where('status', '==', 'accepted')
+      .limit(20).get();
+    if (q.empty) return bot.sendMessage(msg.chat.id, '👥 No friends yet. Add some on the website!');
+
+    const friends = [];
+    await Promise.all(q.docs.map(async d => {
+const uid = (d.data().participants || []).find(x => x !== u.id);
+      if (!uid) return;
+      const s = await db.collection('users').doc(uid).get();
+      if (s.exists) friends.push({ uid, ...s.data() });
+    }));
+
+    let text = '👥 *Friends*\n\n';
+    friends.forEach(f => {
+      const online = f.online ? '🟢' : '⚫';
+      const rank = rankFor(f.xp).name;
+      text += `${online} *${f.displayName || f.name || 'Player'}* — ${rank}\n`;
+    });
+    bot.sendMessage(msg.chat.id, text, { parse_mode: 'Markdown' });
+  } catch (e) { console.error('/friends', e); }
+});
+
+// /invite [code]
+bot.onText(/\/invite\s+(\S+)/, async (msg, match) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const code = (match[1] || '').trim().toUpperCase();
+    if (code.length < 4) return bot.sendMessage(msg.chat.id, 'Usage: /invite CODE');
+
+    let found = null;
+    let snap = await db.collection('matches').where('__name__', '==', code).get();
+    if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
+    if (!found) {
+      snap = await db.collection('warMatches').where('__name__', '==', code).get();
+      if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
+    }
+    if (!found) return bot.sendMessage(msg.chat.id, `No lobby found with code \`${code}\``, { parse_mode: 'Markdown' });
+    bot.sendMessage(msg.chat.id,
+      `🎯 *Lobby found*\nGame: ${found.data.gameId}\nPlayers: ${(found.data.players || []).length}/${found.data.maxPlayers || 8}`,
+      {
+        parse_mode: 'Markdown',
+        reply_markup: { inline_keyboard: [[{ text: '🚪 Join lobby', url: `${SITE}/games/lobby.html?match=${found.id}` }]] },
+      });
+  } catch (e) { console.error('/invite', e); }
+});
+
+// /report [text]
+bot.onText(/\/report\s+(.+)/, async (msg, match) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const u = await findUser(msg.from.id);
+    await db.collection('feedback').add({
+      uid: u.id, telegramId: msg.from.id,
+      name: u.displayName || u.name,
+      text: match[1].trim(),
+      at: FieldValue.serverTimestamp(),
+    });
+    bot.sendMessage(msg.chat.id, '✅ Report sent. Thanks!');
+  } catch (e) { console.error('/report', e); }
+});
+
+// /games
+bot.onText(/\/games/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  bot.sendMessage(msg.chat.id, '🕹 *Choose a game*', { parse_mode: 'Markdown', reply_markup: gamesMenu() });
+});
+
+// /help
+bot.onText(/\/help/, async (msg) => {
+  bot.sendMessage(msg.chat.id,
+    `🆘 *Zono Bot Help*\n\n` +
+    `*Account*\n` +
+    `/start — create account\n` +
+    `/profile — your stats\n` +
+    `/stats — detailed stats\n` +
+    `/link — link website account\n` +
+    `/notify on|off — toggle notifications\n\n` +
+    `*Play*\n` +
+    `/play — open website\n` +
+    `/games — game menu\n` +
+    `/tictactoe — play in chat\n` +
+    `/invite CODE — join a lobby\n\n` +
+    `*Social*\n` +
+    `/friends — friend list\n` +
+    `/leaderboard — top 10\n` +
+    `/daily — daily bonus\n` +
+    `/history — recent matches\n\n` +
+    `*Other*\n` +
+    `/report text — send feedback\n` +
+    `/help — this message`,
+    { parse_mode: 'Markdown' });
+});
+
+// /tictactoe [easy|medium|hard]
+bot.onText(/\/tictactoe(?:\s+(easy|medium|hard))?/, async (msg, match) => {
+  try {
+    if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+    const difficulty = match[1] || 'hard';
+    newTtt(msg.from.id, msg.chat.id, difficulty);
     const m = await bot.sendMessage(msg.chat.id,
-      '❌ TicTacToe — you are X. Tap a square:',
-      { reply_markup: boardKeyboard(games[msg.from.id].board) });
+      `❌ *TicTacToe* (${difficulty})\n\nYou are *X*. Tap a square:`,
+      { parse_mode: 'Markdown', reply_markup: boardKeyboard(games[msg.from.id].board) });
     games[msg.from.id].msgId = m.message_id;
   } catch (e) { console.error('/tictactoe', e); }
 });
 
-bot.on('callback_query', async (q) => {
-  try {
-    if (!q.data.startsWith('ttt_')) return;
-    const userId = q.from.id;
-    const g = games[userId];
-    if (!g) return bot.answerCallbackQuery(q.id, { text: 'Send /tictactoe to start' });
+// Text buttons (persistent keyboard)
+bot.on('message', async (msg) => {
+  const text = msg.text;
+  if (!text || text.startsWith('/')) return;
+  const id = msg.from.id;
+  if (!await isRegistered(id)) return needRegister(msg.chat.id);
 
-    const idx = parseInt(q.data.split('_')[1], 10);
-    if (g.board[idx] !== '') return bot.answerCallbackQuery(q.id, { text: 'Taken' });
-
-    g.board[idx] = 'X';
-    bot.answerCallbackQuery(q.id);
-
-    if (checkWin(g.board, 'X')) {
-      // Winner
-      const u = await findUser(userId);
-      const docId = u ? u.id : tgKey(userId);
-      await db.collection('users').doc(docId).set({
-        xp: FieldValue.increment(20),
-        wins: FieldValue.increment(1),
-        gamesPlayed: FieldValue.increment(1),
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      const fresh = await findUser(userId);
-      await bot.editMessageText(
-        `🎉 You won! +20 XP. Total: ${((fresh && fresh.xp) || 0).toLocaleString()} XP\nSend /tictactoe to play again.`,
-        { chat_id: g.chatId, message_id: g.msgId });
-      delete games[userId];
-      return;
-    }
-
-    const empty = g.board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-    if (!empty.length) {
-      await bot.editMessageText('🤝 Draw! Send /tictactoe to try again.',
-        { chat_id: g.chatId, message_id: g.msgId });
-      delete games[userId];
-      return;
-    }
-
-    const botMove = empty[Math.floor(Math.random() * empty.length)];
-    g.board[botMove] = 'O';
-
-    if (checkWin(g.board, 'O')) {
-      await bot.editMessageText('🤖 Bot won. Send /tictactoe to retry.',
-        { chat_id: g.chatId, message_id: g.msgId });
-      delete games[userId];
-      return;
-    }
-
-    await bot.editMessageText('Your turn — you are X',
-      { chat_id: g.chatId, message_id: g.msgId, reply_markup: boardKeyboard(g.board) });
-  } catch (e) {
-    console.error('callback_query', e);
-    try { bot.answerCallbackQuery(q.id); } catch (_) {}
+  switch (text) {
+    case '🎮 Play':      return bot.emit('text', msg); // fallthrough
+    case '👤 Profile':   return bot.emit('text', msg);
+    case '🏆 Ranks':     return bot.emit('text', msg);
+    case '🎁 Daily':     return bot.emit('text', msg);
   }
 });
 
-/* =========================================================================
- *  Graceful shutdown — Render sends SIGTERM before killing
- * ========================================================================= */
-const server = app.listen(process.env.PORT || 3000, () =>
-  console.log('✅ Zono Bot + Firestore running'));
+/* ============================================================================
+ *  Callback query handler (inline buttons)
+ * ============================================================================ */
 
-function shutdown(signal) {
-  console.log(`\n${signal} received, shutting down…`);
-  try { bot.stopPolling(); } catch (_) {}
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 5000).unref();
+bot.on('callback_query', async (q) => {
+  try {
+    const data = q.data || '';
+    const userId = q.from.id;
+    const chatId = q.message.chat.id;
+
+    // Start button
+    if (data === 'do_start') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/start');
+    }
+
+    // Menu items
+    if (data === 'menu_main') {
+      bot.answerCallbackQuery(q.id);
+      return bot.editMessageText('📋 *Main Menu*', { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown', reply_markup: mainMenu() });
+    }
+    if (data === 'menu_profile') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/profile');
+    }
+    if (data === 'menu_lb') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/leaderboard');
+    }
+    if (data === 'menu_daily') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/daily');
+    }
+    if (data === 'menu_games') {
+      bot.answerCallbackQuery(q.id);
+      return bot.editMessageText('🕹 *Choose a game*', { chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown', reply_markup: gamesMenu() });
+    }
+    if (data === 'menu_stats') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/stats');
+    }
+    if (data === 'menu_help') {
+      bot.answerCallbackQuery(q.id);
+      return bot.emitText(userId, '/help');
+    }
+    if (data === 'menu_settings') {
+      bot.answerCallbackQuery(q.id);
+      const u = await findUser(userId);
+      const notifOn = u?.notifications !== false;
+      return bot.editMessageText('⚙️ *Settings*', {
+        chat_id: chatId, message_id: q.message.message_id, parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: notifOn ? '🔔 Notifications: ON' : '🔕 Notifications: OFF', callback_data: notifOn ? 'set_notif_off' : 'set_notif_on' }],
+            [{ text: '🔗 Link account', url: `${SITE}?tg=${userId}&link=1` }],
+            [{ text: '⬅ Back', callback_data: 'menu_main' }],
+          ],
+        },
+      });
+    }
+    if (data === 'set_notif_on' || data === 'set_notif_off') {
+      const u = await findUser(userId);
+      await db.collection('users').doc(u.id).set({ notifications: data === 'set_notif_on' }, { merge: true });
+      bot.answerCallbackQuery(q.id, { text: 'Saved' });
+      return bot.emitText(userId, '/menu_settings');
+    }
+
+    // TicTacToe
+    if (data.startsWith('ttt_')) {
+      const idx = parseInt(data.split('_')[1], 10);
+      const g = games[userId];
+      if (!g) return bot.answerCallbackQuery(q.id, { text: 'Send /tictactoe to start' });
+      if (g.board[idx] !== '') return bot.answerCallbackQuery(q.id, { text: 'Taken' });
+
+      g.board[idx] = 'X';
+      bot.answerCallbackQuery(q.id);
+
+      const winner = checkWinner(g.board);
+      if (winner === 'X') {
+        const u = await findUser(userId);
+        const docId = u ? u.id : tgKey(userId);
+        await db.collection('users').doc(docId).set({
+          xp: FieldValue.increment(20),
+          wins: FieldValue.increment(1),
+          gamesPlayed: FieldValue.increment(1),
+          lastGame: 'tictactoe',
+          updatedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+        const fresh = await findUser(userId);
+        await bot.editMessageText(
+          `🎉 *You won!* +20 XP.\nTotal: ${fmt(fresh.xp)} XP\n\nSend /tictactoe to play again.`,
+          { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown' });
+        delete games[userId];
+        return;
+      }
+
+      if (boardFull(g.board)) {
+        await bot.editMessageText('🤝 *Draw!* Send /tictactoe to try again.',
+          { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown' });
+        delete games[userId];
+        return;
+      }
+
+      // Bot move — minimax for hard
+      const botIdx = bestMove(g.board, g.difficulty || 'hard');
+      g.board[botIdx] = 'O';
+
+      if (checkWinner(g.board) === 'O') {
+        await bot.editMessageText('🤖 *Bot won.* Send /tictactoe to retry.',
+          { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown' });
+        delete games[userId];
+        return;
+      }
+      if (boardFull(g.board)) {
+        await bot.editMessageText('🤝 *Draw!* Send /tictactoe to try again.',
+          { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown' });
+        delete games[userId];
+        return;
+      }
+
+      await bot.editMessageText('Your turn — you are *X*',
+        { chat_id: g.chatId, message_id: g.msgId, parse_mode: 'Markdown', reply_markup: boardKeyboard(g.board) });
+    }
+  } catch (e) { console.error('callback_query', e); try { bot.answerCallbackQuery(q.id); } catch (_) {} }
+});
+
+// Helper: emit a text command from a callback
+bot.emitText = (userId, text) => {
+  bot.emit('text', { from: { id: userId }, chat: { id: userId }, text });
+};
+
+/* ============================================================================
+ *  Admin commands
+ * ============================================================================ */
+
+function isAdmin(id) { return ADMIN_IDS.includes(id); }
+
+bot.onText(/\/broadcast\s+(.+)/, async (msg, match) => {
+  if (!isAdmin(msg.from.id)) return bot.sendMessage(msg.chat.id, '⛔ Admin only');
+  const text = match[1].trim();
+  const snap = await db.collection('users').where('registered', '==', true).get();
+  let sent = 0, failed = 0;
+  for (const d of snap.docs) {
+    const u = d.data();
+    if (!u.telegramId) continue;
+    try {
+      await bot.sendMessage(u.telegramId, `📢 *Announcement*\n\n${text}`, { parse_mode: 'Markdown' });
+      sent++;
+    } catch { failed++; }
+  }
+  bot.sendMessage(msg.chat.id, `📢 Broadcast: ${sent} sent, ${failed} failed`);
+});
+
+bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
+  if (!isAdmin(msg.from.id)) return bot.sendMessage(msg.chat.id, '⛔ Admin only');
+  const target = match[1], amount = parseInt(match[2], 10);
+  const u = await findUser(target);
+  if (!u) return bot.sendMessage(msg.chat.id, 'User not found');
+  await db.collection('users').doc(u.id).set({ xp: FieldValue.increment(amount) }, { merge: true });
+  bot.sendMessage(msg.chat.id, `✅ Gave ${amount} XP to ${u.displayName || u.name}`);
+  if (u.telegramId) bot.sendMessage(u.telegramId, `🎁 You received ${amount} XP from an admin!`).catch(() => {});
+});
+
+/* ============================================================================
+ *  Proactive — notify friends when you go online
+ *  (fires when `online` changes from false → true via snapshot)
+ * ============================================================================ */
+
+const onlineState = new Map(); // uid → bool
+
+const presenceUnsub = db.collection('users')
+  .where('online', '==', true)
+  .onSnapshot(snap => {
+    snap.docChanges().forEach(change => {
+      if (change.type === 'added') {
+        const uid = change.doc.id;
+        if (onlineState.has(uid) && !onlineState.get(uid)) {
+          // came back online — notify friends
+          notifyFriendsOnline(uid, change.doc.data()).catch(() => {});
+        }
+        onlineState.set(uid, true);
+      } else if (change.type === 'removed') {
+        onlineState.set(change.doc.id, false);
+      }
+    });
+  });
+
+async function notifyFriendsOnline(uid, data) {
+  if (!data || !data.telegramId) return;
+  const q = await db.collection('friendships')
+    .where('participants', 'array-contains', uid)
+    .where('status', '==', 'accepted')
+    .limit(10).get();
+  const name = data.displayName || data.name || 'A friend';
+  for (const d of q.docs) {
+    const other = (d.data().participants || []).find(x => x !== uid);
+    if (!other) continue;
+    const s = await db.collection('users').doc(other).get();
+    if (!s.exists) continue;
+    const o = s.data();
+    if (!o.telegramId || o.notifications === false) continue;
+    bot.sendMessage(o.telegramId,
+      `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`
+    ).catch(() => {});
+  }
 }
+
+/* ============================================================================
+ *  Startup
+ * ============================================================================ */
+
+if (!WEBHOOK_URL) {
+  const server = app.listen(PORT, () =>
+    console.log(`✅ Zono Bot v2.0 running on port ${PORT} (polling)`));
+  function shutdown(sig) {
+    console.log(`\n${sig} received, shutting down…`);
+    try { bot.stopPolling(); } catch (_) {}
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT',  () => shutdown('SIGINT'));
+  process.on('SIGINT',  () => shutdown('SIGINT'));
+} else {
+  console.log(`✅ Zono Bot v2.0 running (webhook mode) on ${WEBHOOK_URL}`);
+}

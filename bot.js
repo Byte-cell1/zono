@@ -1,5 +1,4 @@
 const TelegramBot = require('node-telegram-bot-api');
-const fs = require('fs');
 const express = require('express');
 
 const token = process.env.BOT_TOKEN;
@@ -8,75 +7,99 @@ const SITE = 'https://zono.onrender.com';
 const app = express();
 app.use(express.json());
 
-let db = {};
-if (fs.existsSync('scores.json')) {
-  try { db = JSON.parse(fs.readFileSync('scores.json')); } catch(e) { db = {}; }
+// PASTE YOUR FIREBASE URL HERE
+const FIREBASE_URL = process.env.FIREBASE_URL || 'https://YOUR-PROJECT-default-rtdb.firebaseio.com';
+
+// --- Firebase helpers (REAL DATA) ---
+async function getUser(id) {
+  const res = await fetch(`${FIREBASE_URL}/users/${id}.json`);
+  return await res.json();
 }
-function save() { fs.writeFileSync('scores.json', JSON.stringify(db)); }
-function isRegistered(id) { return db[id] && db[id].registered === true; }
-function needRegister(chatId) {
-  bot.sendMessage(chatId, 'You are not registered yet.\nSend /start to create your Zono account first.');
+async function saveUser(id, data) {
+  await fetch(`${FIREBASE_URL}/users/${id}.json`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+async function getAllUsers() {
+  const res = await fetch(`${FIREBASE_URL}/users.json`);
+  return await res.json() || {};
+}
+async function isRegistered(id) {
+  const u = await getUser(id);
+  return u && u.registered === true;
+}
+async function needRegister(chatId) {
+  bot.sendMessage(chatId, 'You are not signed in.\nSend /start to create your Zono account first.');
 }
 
-// --- WEBSITE TO BOT CONNECTION (REAL) ---
-// Your website can call this to add points
-// POST https://your-bot-url/api/add-points { userId, points, game, kills }
-app.post('/api/add-points', (req, res) => {
-  const { userId, points, game, kills } = req.body;
-  if (!db[userId]) return res.json({ error: 'user not found' });
-  db[userId].points += (points || 0);
-  if (kills) db[userId].kills += kills;
-  if (game === 'warmode') db[userId].wins += 1;
-  save();
-  res.json({ success: true, total: db[userId].points });
+// Website can send real points to Firebase via bot
+app.post('/api/add-points', async (req, res) => {
+  const { userId, points, kills } = req.body;
+  let u = await getUser(userId);
+  if (!u) return res.json({ error: 'user not found, user must /start first' });
+  u.points = (u.points || 0) + (points || 0);
+  u.kills = (u.kills || 0) + (kills || 0);
+  await saveUser(userId, u);
+  res.json({ success: true, total: u.points });
 });
-app.get('/', (req, res) => res.send('Zono Bot is live'));
+app.get('/', (req, res) => res.send('Zono Bot Live + Firebase'));
 app.listen(process.env.PORT || 3000);
 
-// --- START ---
-bot.onText(/\/start/, (msg) => {
+// START = SIGN IN
+bot.onText(/\/start/, async (msg) => {
   const id = msg.from.id;
-  if (!db[id]) {
-    db[id] = { name: msg.from.first_name, points: 0, wins: 0, kills: 0, registered: true, lastDaily: null };
-    save();
-    bot.sendMessage(msg.chat.id, `Welcome to Zono, ${msg.from.first_name}.\n\nAccount created. Your ID is: ${id}\nKeep this ID - your website uses it to sync scores.\n\n/play - Play on website\n/profile - Your stats\n/leaderboard - Top players\n/daily - Daily bonus\n/tictactoe - Play REAL TicTacToe now`);
+  let u = await getUser(id);
+  if (!u) {
+    u = { name: msg.from.first_name, points: 0, wins: 0, kills: 0, registered: true, createdAt: new Date().toISOString() };
+    await saveUser(id, u);
+    bot.sendMessage(msg.chat.id, `Welcome to Zono, ${msg.from.first_name}.\n\nAccount created and saved to Firebase.\nYour ID: ${id}\n\n/play - Play\n/profile - Stats\n/leaderboard - Top players\n/daily - Bonus\n/tictactoe - Play now`);
   } else {
-    db[id].registered = true; save();
-    bot.sendMessage(msg.chat.id, `Welcome back, ${msg.from.first_name}.\nYour ID: ${id}\nSend /profile to see stats.`);
+    u.registered = true; u.name = msg.from.first_name;
+    await saveUser(id, u);
+    bot.sendMessage(msg.chat.id, `Welcome back, ${msg.from.first_name}.\nYour ID: ${id}\nSend /profile to see real stats from Firebase.`);
   }
 });
 
-bot.onText(/\/profile/, (msg) => {
-  if (!isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  const u = db[msg.from.id];
-  bot.sendMessage(msg.chat.id, `Profile: ${u.name}\nID: ${msg.from.id}\nPoints: ${u.points}\nWins: ${u.wins}\nWar Kills: ${u.kills}`);
+// PROFILE - BLOCKED IF NOT SIGNED IN
+bot.onText(/\/profile/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  const u = await getUser(msg.from.id);
+  bot.sendMessage(msg.chat.id, `Profile: ${u.name}\nID: ${msg.from.id}\nPoints: ${u.points}\nWins: ${u.wins}\nWar Kills: ${u.kills}\n\nData from Firebase - REAL`);
 });
 
-bot.onText(/\/leaderboard/, (msg) => {
-  if (!isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  let top = Object.values(db).filter(u => u.registered).sort((a,b) => b.points - a.points).slice(0,10);
-  let text = 'Zono Leaderboard\n\n';
-  top.forEach((u,i) => text += `${i+1}. ${u.name} - ${u.points} pts\n`);
-  bot.sendMessage(msg.chat.id, text || 'No players yet.');
+bot.onText(/\/leaderboard/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  const all = await getAllUsers();
+  let top = Object.entries(all)
+    .filter(([id, u]) => u && u.registered)
+    .sort((a,b) => (b[1].points||0) - (a[1].points||0))
+    .slice(0,10);
+  let text = 'Zono Leaderboard - REAL Firebase Data\n\n';
+  if (!top.length) text += 'No players yet.';
+  top.forEach(([id, u], i) => { text += `${i+1}. ${u.name} - ${u.points} pts\n`; });
+  bot.sendMessage(msg.chat.id, text);
 });
 
-bot.onText(/\/daily/, (msg) => {
-  if (!isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  const u = db[msg.from.id];
+bot.onText(/\/daily/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  let u = await getUser(msg.from.id);
   const today = new Date().toDateString();
-  if (u.lastDaily === today) return bot.sendMessage(msg.chat.id, 'Already claimed today. Come back tomorrow.');
-  u.points += 50; u.lastDaily = today; save();
+  if (u.lastDaily === today) return bot.sendMessage(msg.chat.id, 'Already claimed today.');
+  u.points += 50; u.lastDaily = today;
+  await saveUser(msg.from.id, u);
   bot.sendMessage(msg.chat.id, `Daily bonus: +50 points. Total: ${u.points}`);
 });
 
-bot.onText(/\/play/, (msg) => {
-  if (!isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+bot.onText(/\/play/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
   bot.sendMessage(msg.chat.id, `Play Zono:\n${SITE}?tg=${msg.from.id}`, {
     reply_markup: { inline_keyboard: [[{ text: 'Play Zono', url: `${SITE}?tg=${msg.from.id}` }]] }
   });
 });
 
-// --- REAL TICTACTOE ---
+// REAL TICTACTOE WITH FIREBASE POINTS
 let games = {};
 function boardKeyboard(board) {
   let keys = [];
@@ -95,14 +118,13 @@ function checkWin(b, p) {
   return wins.some(w => w.every(i => b[i] === p));
 }
 
-bot.onText(/\/tictactoe/, (msg) => {
-  if (!isRegistered(msg.from.id)) return needRegister(msg.chat.id);
-  const chatId = msg.chat.id;
-  games[chatId] = Array(9).fill('');
-  bot.sendMessage(chatId, 'TicTacToe - You are X. Your turn:', { reply_markup: boardKeyboard(games[chatId]) });
+bot.onText(/\/tictactoe/, async (msg) => {
+  if (!await isRegistered(msg.from.id)) return needRegister(msg.chat.id);
+  games[msg.chat.id] = Array(9).fill('');
+  bot.sendMessage(msg.chat.id, 'TicTacToe - You are X. Tap a square:', { reply_markup: boardKeyboard(games[msg.chat.id]) });
 });
 
-bot.on('callback_query', (q) => {
+bot.on('callback_query', async (q) => {
   if (!q.data.startsWith('ttt_')) return;
   const chatId = q.message.chat.id;
   if (!games[chatId]) return;
@@ -111,12 +133,13 @@ bot.on('callback_query', (q) => {
   if (board[idx] !== '') return bot.answerCallbackQuery(q.id, { text: 'Already taken' });
   board[idx] = 'X';
   if (checkWin(board, 'X')) {
-    db[q.from.id].points += 20; db[q.from.id].wins += 1; save();
-    bot.editMessageText(`You won! +20 points. Total: ${db[q.from.id].points}\nSend /tictactoe to play again.`, { chat_id: chatId, message_id: q.message.message_id });
+    let u = await getUser(q.from.id);
+    u.points += 20; u.wins += 1;
+    await saveUser(q.from.id, u);
+    bot.editMessageText(`You won! +20 points saved to Firebase. Total: ${u.points}\nSend /tictactoe to play again.`, { chat_id: chatId, message_id: q.message.message_id });
     delete games[chatId];
     return bot.answerCallbackQuery(q.id);
   }
-  // Bot move - simple AI
   let empty = board.map((v,i) => v==='' ? i : -1).filter(i=>i!==-1);
   if (!empty.length) {
     bot.editMessageText('Draw! Send /tictactoe to play again.', { chat_id: chatId, message_id: q.message.message_id });
@@ -134,4 +157,4 @@ bot.on('callback_query', (q) => {
   bot.answerCallbackQuery(q.id);
 });
 
-console.log('Zono Bot Advanced is running...');
+console.log('Zono Bot + Firebase is running...');

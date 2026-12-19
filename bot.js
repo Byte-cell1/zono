@@ -26,6 +26,7 @@ admin.initializeApp({
   }),
 });
 const db = admin.firestore();
+const fcm = admin.messaging();
 const FieldValue = admin.firestore.FieldValue;
 const Timestamp  = admin.firestore.Timestamp;
 
@@ -92,6 +93,42 @@ const tgKey = (id) => 'tg_' + id;
 async function findUser(idOrUid) {
   if (idOrUid === null || idOrUid === undefined) return null;
   const raw = String(idOrUid);
+/* ---------- Send a web push to a user's FCM token ---------- */
+async function sendPushToUser(uid, title, body, url = SITE) {
+  try {
+    const snap = await db.collection('users').doc(uid).get();
+    if (!snap.exists) return;
+    const u = snap.data();
+    const token = u.fcmToken;
+    if (!token) return;
+    if (u.notifications === false) return;
+
+    await fcm.send({
+      token,
+      notification: { title, body, icon: '/icon-192.png' },
+      data: { url, click_action: url },
+      webpush: {
+        fcmOptions: { link: url },
+        notification: {
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          vibrate: [100, 50, 100],
+        },
+      },
+    });
+  } catch (e) {
+    // Token may be stale — clean it up
+    if (e.code === 'messaging/registration-token-not-registered' ||
+        e.code === 'messaging/invalid-registration-token') {
+      await db.collection('users').doc(uid).update({
+        fcmToken: admin.firestore.FieldValue.delete(),
+      }).catch(() => {});
+    } else {
+      console.warn('sendPushToUser:', e.message);
+    }
+  }
+}
+
 
   if (raw.startsWith('tg_')) {
     const s = await db.collection('users').doc(raw).get();
@@ -289,6 +326,19 @@ app.post('/api/add-points', rateLimit, async (req, res) => {
   } catch (e) { console.error('add-points', e); res.status(500).json({ error: 'server_error' }); }
 });
 
+// Rank-up notification (Telegram + web push)
+if (newRank.id !== oldRank.id) {
+  const title = `🎉 Rank up: ${newRank.name}`;
+  const msg = `You reached ${newRank.name} with ${fmt(newXp)} XP!`;
+
+  if (u.telegramId) {
+    bot.sendMessage(u.telegramId, `🎉 *Rank up!* You reached *${newRank.name}* ${newRank.icon}\nYou now have ${fmt(newXp)} XP.`, { parse_mode: 'Markdown' }).catch(() => {});
+  }
+  if (u.fcmToken) {
+    sendPushToUser(u.id, title, msg, `${SITE}?tg=${u.telegramId || ''}`).catch(() => {});
+  }
+}
+
 /* -------- POST /api/link -------- */
 app.post('/api/link', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
@@ -331,16 +381,39 @@ app.post('/api/link', rateLimit, async (req, res) => {
 // Website → user's Telegram: { telegramId, title, message }
 app.post('/api/notify', rateLimit, async (req, res) => {
   if (!checkSecret(req, res)) return;
-  const { telegramId, title, message } = req.body || {};
-  if (!telegramId || !message) return res.status(400).json({ error: 'telegramId + message required' });
+  const { telegramId, uid, title, message, url } = req.body || {};
+  if (!message) return res.status(400).json({ error: 'message required' });
+
+  let sent = { telegram: false, push: false };
+
   try {
-    const u = await findUser(telegramId);
-    if (!u || u.notifications === false) return res.json({ skipped: true });
-    const chatId = u.telegramId || Number(String(telegramId).replace('tg_', ''));
-    const text = title ? `*${title}*\n${message}` : message;
-    await bot.sendMessage(chatId, text, { parse_mode: 'Markdown' });
-    res.json({ success: true });
-  } catch (e) { console.error('notify', e); res.status(500).json({ error: 'server_error' }); }
+    // Find the user
+    let u = null;
+    if (uid) u = await findUser(uid);
+    else if (telegramId) u = await findUser(telegramId);
+    if (!u) return res.json({ skipped: true, reason: 'user_not_found' });
+
+    // 1. Telegram push
+    if (u.telegramId && u.notifications !== false) {
+      const text = title ? `*${title}*\n${message}` : message;
+      await bot.sendMessage(u.telegramId, text, {
+        parse_mode: 'Markdown',
+        reply_markup: url ? { inline_keyboard: [[{ text: 'Open Zono', url }]] } : undefined,
+      }).catch(() => {});
+      sent.telegram = true;
+    }
+
+    // 2. Web push (FCM)
+    if (u.fcmToken) {
+      await sendPushToUser(u.id, title || 'Zono', message, url || SITE);
+      sent.push = true;
+    }
+
+    res.json({ success: true, sent });
+  } catch (e) {
+    console.error('notify', e);
+    res.status(500).json({ error: 'server_error' });
+  }
 });
 
 app.get('/', (req, res) => res.send('Zono Bot v2.0 live ✅'));
@@ -990,22 +1063,28 @@ const presenceUnsub = db.collection('users')
   });
 
 async function notifyFriendsOnline(uid, data) {
-  if (!data || !data.telegramId) return;
+  if (!data) return;
+  const name = data.displayName || data.name || 'A friend';
   const q = await db.collection('friendships')
     .where('participants', 'array-contains', uid)
     .where('status', '==', 'accepted')
     .limit(10).get();
-  const name = data.displayName || data.name || 'A friend';
+
   for (const d of q.docs) {
     const other = (d.data().participants || []).find(x => x !== uid);
     if (!other) continue;
     const s = await db.collection('users').doc(other).get();
     if (!s.exists) continue;
     const o = s.data();
-    if (!o.telegramId || o.notifications === false) continue;
-    bot.sendMessage(o.telegramId,
-      `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`
-    ).catch(() => {});
+
+    // Telegram
+    if (o.telegramId && o.notifications !== false) {
+      bot.sendMessage(o.telegramId, `🟢 *${name}* just came online!\n\nTap to play: ${SITE}`).catch(() => {});
+    }
+    // Web push
+    if (o.fcmToken) {
+      sendPushToUser(other, '🟢 Friend online', `${name} is now online on Zono!`, SITE).catch(() => {});
+    }
   }
 }
 

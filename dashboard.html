@@ -202,174 +202,15 @@ a{color:inherit;text-decoration:none}
 .pick.sel{border-color:var(--mint);background:rgba(204,255,0,.1)}
 .pick .ck{margin-left:auto;color:var(--mint);opacity:0}.pick.sel .ck{opacity:1}
 
-/* ---------- NEW DOCKED CHARACTER EDITOR (Image 2 style) ---------- */
-#ed-m{
-  padding:0;
-  max-width:920px;
-  background:#0b0e14;
-  border:1px solid rgba(255,255,255,.1);
-  overflow:hidden;
-}
-.ed-shell{
-  display:flex;
-  flex-direction:column;
-  height:90vh;
-  max-height:760px;
-}
-/* top slot tabs */
-.ed-slots{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:26px;
-  padding:14px 20px;
-  background:rgba(255,255,255,.03);
-  border-bottom:1px solid var(--line);
-}
-.ed-slot{
-  width:42px;height:42px;border-radius:10px;
-  display:grid;place-items:center;
-  color:var(--mut);
-  font-size:1.15rem;
-  cursor:pointer;
-  transition:.15s;
-  position:relative;
-}
-.ed-slot:hover{background:rgba(255,255,255,.06);color:#fff}
-.ed-slot.on{background:rgba(204,255,0,.12);color:var(--mint)}
-.ed-slot.on::after{
-  content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
-  width:24px;height:3px;border-radius:99px;background:var(--mint);
-}
-/* 3-column body */
-.ed-body{
-  flex:1;
-  display:grid;
-  grid-template-columns:220px 1fr 240px;
-  overflow:hidden;
-  min-height:0;
-}
-/* left tools */
-.ed-tools{
-  padding:16px 12px;
-  border-right:1px solid var(--line);
-  display:flex;flex-direction:column;gap:8px;
-  overflow-y:auto;
-}
-.ed-tool{
-  display:flex;align-items:center;gap:12px;
-  padding:12px 14px;
-  border-radius:12px;
-  background:rgba(255,255,255,.03);
-  border:1px solid var(--line);
-  color:var(--mut);
-  font-weight:700;font-size:.85rem;
-  cursor:pointer;transition:.15s;
-  text-align:left;
-}
-.ed-tool i{font-size:1rem;width:20px;text-align:center}
-.ed-tool:hover{background:rgba(255,255,255,.07);color:#fff}
-.ed-tool.on{background:rgba(204,255,0,.1);border-color:rgba(204,255,0,.35);color:var(--mint)}
-.ed-tool-sub{
-  display:flex;gap:6px;margin-top:auto;padding-top:10px;
-}
-.ed-tool-sub button{
-  flex:1;padding:8px;border-radius:9px;
-  background:rgba(255,255,255,.05);border:1px solid var(--line);
-  font-size:.72rem;font-weight:800;color:var(--mut);
-}
-.ed-tool-sub button.on{background:var(--mint);color:#050507;border-color:var(--mint)}
-/* center preview */
-.ed-stage{
-  position:relative;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 35%,rgba(166,120,255,.18),transparent 60%),#0d1018;
-  overflow:hidden;
-  min-width:0;
-}
-.ed-prev-stage{
-  position:relative;
-  width:240px;height:320px;
-  display:grid;place-items:center;
-  perspective:900px;
-}
-.ed-prev-char{
-  width:100%;height:100%;
-  display:grid;place-items:center;
-  transition:transform .1s ease-out;
-  transform-style:preserve-3d;
-}
-.ed-prev-char svg{width:100%;height:100%;filter:drop-shadow(0 16px 24px rgba(0,0,0,.6))}
-.ed-stage-floor{
-  width:200px;height:18px;border-radius:50%;
-  background:rgba(0,0,0,.5);filter:blur(8px);
-  margin-top:-14px;
-}
-.ed-layerbar{
-  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:10px;
-  padding:6px 14px;
-  background:rgba(10,12,18,.85);
-  border:1px solid var(--line);
-  border-radius:12px;
-  font-size:.75rem;color:var(--mut);
-  white-space:nowrap;
-}
-.ed-layerbar button{
-  width:26px;height:26px;border-radius:7px;
-  display:grid;place-items:center;
-  background:rgba(255,255,255,.06);color:#fff;
-}
-.ed-layerbar b{color:#fff;font-family:var(--fb);min-width:70px;text-align:center}
-/* right color/details panel */
-.ed-panel{
-  padding:16px;
-  border-left:1px solid var(--line);
-  overflow-y:auto;
-  display:flex;flex-direction:column;gap:14px;
-}
-.ed-panel-title{
-  display:flex;align-items:center;gap:8px;
-  font-size:.72rem;font-weight:800;letter-spacing:1px;
-  text-transform:uppercase;color:var(--mut);
-}
-.ed-panel-title i{color:var(--mint)}
-.ed-swatch-lg{
-  height:34px;border-radius:8px;border:2px solid rgba(255,255,255,.15);
-}
-.ed-slider{
-  width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);
-  position:relative;margin:6px 0;
-}
-.ed-slider i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet));width:60%}
-.ed-slider::after{
-  content:"";position:absolute;top:50%;left:60%;transform:translate(-50%,-50%);
-  width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #0b0e14;
-}
-.ed-opt-l{font-size:.72rem;color:var(--mut);font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
-.ed-opt-l small{color:var(--mint)}
-/* override old editor classes inside docked modal */
-#ed-m .opts{display:flex;flex-wrap:wrap;gap:8px}
-#ed-m .sw{width:32px;height:32px;border-radius:8px;border:2px solid transparent;cursor:pointer}
-#ed-m .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(204,255,0,.5)}
-#ed-m .ch{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600;font-size:.78rem;cursor:pointer;color:#fff}
-#ed-m .ch.on{background:var(--mint);color:#050507;border-color:var(--mint)}
-/* editor footer actions */
-.ed-foot{
-  display:flex;gap:10px;padding:12px 18px;
-  background:rgba(255,255,255,.02);
-  border-top:1px solid var(--line);
-}
-.ed-foot .btn{flex:1;padding:12px}
-.ed-rand-btn{
-  display:flex;align-items:center;gap:10px;
-  padding:12px 14px;border-radius:12px;
-  background:rgba(255,255,255,.03);border:1px solid var(--line);
-  color:#fff;font-weight:700;font-size:.85rem;cursor:pointer;
-}
-.ed-rand-btn:hover{background:rgba(255,255,255,.07)}
-.ed-rand-btn i{color:var(--mint)}
+.ed-prev{width:220px;margin:0 auto 14px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(204,255,0,.22),transparent 70%);display:grid;place-items:center;position:relative;perspective:1000px}
+.ed-prev .char-wrap{width:100%;height:100%;display:grid;place-items:center;transition:transform .1s ease-out;transform-style:preserve-3d}
+.ed-prev svg{width:90%;height:auto}
+.ed-rand{position:absolute;right:-6px;bottom:-6px;width:36px;height:36px;border-radius:50%;background:var(--mint);color:#050507;border:0;display:grid;place-items:center;font-size:.9rem;z-index:10}
+.opt-l{font-size:.8rem;color:var(--mut);margin:12px 0 7px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.opt-l small{color:var(--mint)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#fff}
+.ch{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600;font-size:.85rem}.ch.on{background:var(--mint);color:#050507;border-color:var(--mint)}
 
 .drawer{position:fixed;top:0;right:-440px;width:400px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);z-index:10002;display:flex;flex-direction:column;transition:right .3s;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 .drawer.open{right:0}
@@ -400,6 +241,7 @@ a{color:inherit;text-decoration:none}
 .cin .send-btn{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1.1rem}
 #img-preview{max-width:200px;max-height:120px;border-radius:10px;margin:8px 0;display:none;border:1px solid var(--line)}
 
+/* typing indicator */
 .typing-indicator{display:none;align-self:flex-start;padding:8px 14px;background:var(--card-2);border-radius:16px;border-bottom-left-radius:4px;margin-top:2px;max-width:80px}
 .typing-indicator.on{display:flex;gap:4px;align-items:center}
 .typing-indicator .dot{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:typingBounce 1.2s infinite}
@@ -457,8 +299,11 @@ a{color:inherit;text-decoration:none}
 .gp-actions{display:flex;gap:10px}
 .gp-actions .btn{flex:1}
 
-/* ---------- MOBILE BOTTOM BAR ---------- */
-.mob-bar{display:none}
+.sbd,.msb{display:none}
+.msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.msb-top .brand{margin:0;padding:0}
+.msb-x{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:1rem}
+
 @media(max-width:920px){
   .app{display:block;grid-template-columns:none}
   .rail{display:none!important}
@@ -501,176 +346,154 @@ a{color:inherit;text-decoration:none}
   .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(110px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
-  /* editor responsive */
-  .ed-body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
-  .ed-tools{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}
-  .ed-tool{white-space:nowrap;padding:9px 12px;font-size:.75rem}
-  .ed-panel{border-left:0;border-top:1px solid var(--line);max-height:180px}
-  .ed-prev-stage{width:180px;height:240px}
-
-  /* ---------- MOBILE SIDEBAR — IMAGE 1 STYLE ---------- */
+  /* ---------- IMPROVED MOBILE SIDEBAR - IMAGE STYLE ---------- */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.75);backdrop-filter:blur(6px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
   .msb{
     display:flex;flex-direction:column;
     position:fixed;top:0;bottom:0;left:0;
-    width:330px;max-width:90vw;
-    background:#f6f7fb;
-    color:#111;
+    width:320px;max-width:88vw;
+    background:#0a0a10;
     z-index:10004;
     transform:translateX(-102%);
     transition:transform .3s cubic-bezier(.32,.72,0,1);
     overflow-y:auto;
     overflow-x:hidden;
-    box-shadow:16px 0 50px rgba(0,0,0,.5);
-    border-radius:0 26px 26px 0;
-    padding:0;
+    box-shadow:16px 0 50px rgba(0,0,0,.7);
+    border-radius:0 24px 24px 0;
   }
   .msb.open{transform:none}
 
-  /* Colored gradient header */
+  /* Header colored area */
   .msb-header{
-    background:linear-gradient(150deg, var(--flare), var(--amber));
-    padding:calc(18px + env(safe-area-inset-top)) 18px 26px;
-    border-radius:0 26px 0 26px;
+    background:linear-gradient(135deg, var(--flare), var(--amber));
+    padding:24px 18px 16px;
+    border-radius:0 24px 0 24px;
     color:#fff;
     position:relative;
   }
-  .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .msb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
   .msb-top .brand{margin:0;padding:0;color:#fff;font-size:1rem}
   .msb-top .brand span{color:#fff}
-  .msb-top .logo{background:rgba(255,255,255,.25);color:#fff}
-  .msb-x{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);border:0;color:#fff;display:grid;place-items:center;font-size:.85rem}
+  .msb-top .logo{background:rgba(255,255,255,.2);color:#fff}
+  .msb-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);border:0;color:#fff;display:grid;place-items:center;font-size:.9rem}
 
   .msb-prof{display:flex;align-items:center;gap:12px}
-  .msb-prof .av{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;border:2px solid rgba(255,255,255,.5);flex-shrink:0;overflow:hidden}
+  .msb-prof .av{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;border:2px solid rgba(255,255,255,.4)}
   .msb-prof .av svg{width:100%}
-  .msb-prof .info{flex:1;min-width:0}
-  .msb-prof .info b{display:block;font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .msb-prof .info small{display:block;font-size:.72rem;color:rgba(255,255,255,.9);margin-top:2px}
-  .msb-pills{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
-  .msb-pill{
-    padding:4px 10px;border-radius:99px;
-    background:rgba(255,255,255,.2);color:#fff;
-    font-size:.62rem;font-weight:700;
-    display:inline-flex;align-items:center;gap:4px;
-  }
-  .msb-pill.on{background:#fff;color:var(--flare)}
+  .msb-prof .info b{display:block;font-size:1rem;color:#fff}
+  .msb-prof .info small{display:block;font-size:.75rem;color:rgba(255,255,255,.9);margin-top:2px}
 
-  /* White card menu (like image) */
-  .msb-card{
-    background:#fff;
-    border-radius:22px;
-    margin:-16px 12px 0;
-    padding:12px 10px;
-    box-shadow:0 8px 30px rgba(0,0,0,.12);
-    position:relative;z-index:1;
-  }
-  .msb-item{
-    display:flex;align-items:center;gap:12px;
-    padding:13px 12px;
-    border-radius:14px;
-    color:#1a1a22;
-    font-size:.86rem;font-weight:600;
-    cursor:pointer;transition:.15s;
-    width:100%;text-align:left;background:none;border:0;
-    text-decoration:none;
-  }
-  .msb-item:hover{background:#f1f2f7}
-  .msb-item i{width:20px;text-align:center;color:#555;font-size:.95rem}
-  .msb-item .m-count{
-    margin-left:auto;
-    display:inline-flex;align-items:center;gap:5px;
-    font-size:.65rem;font-weight:800;
-    color:#111;
-  }
-  .msb-item .m-count .dot{width:6px;height:6px;border-radius:50%;background:var(--flare)}
-  .msb-item .m-badge{
-    margin-left:auto;
-    background:var(--flare);color:#fff;
-    min-width:20px;height:20px;border-radius:99px;
-    display:grid;place-items:center;
-    font-size:.62rem;font-weight:800;padding:0 6px;
-  }
-  .msb-divider{height:1px;background:#eceef4;margin:8px 6px}
-  .msb-foot-links{padding:8px 12px 0}
-  .msb-foot-links a{
-    display:block;padding:10px 2px;
-    font-size:.8rem;font-weight:600;color:#333;
-    text-decoration:none;
-  }
-  .msb-foot-links a:hover{color:var(--flare)}
+  /* Quick stats inline */
+  .msb-quick{display:flex;gap:12px;margin-top:12px}
+  .msb-quick div{display:flex;align-items:baseline;gap:4px}
+  .msb-quick b{font-family:var(--fh);font-size:.9rem;color:#fff}
+  .msb-quick span{font-size:.65rem;color:rgba(255,255,255,.8)}
 
-  .msb-bottom-bar{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:16px 18px calc(20px + env(safe-area-inset-bottom));
-    margin-top:auto;
-    font-size:.75rem;color:#666;
+  /* Zono ID */
+  .msb-id{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 14px;border-radius:12px;
+    background:rgba(255,255,255,.08);
+    margin-top:14px;font-size:.8rem;
   }
-  .msb-logout{
-    display:inline-flex;align-items:center;gap:6px;
-    color:#111;font-weight:700;font-size:.78rem;
-  }
-  .msb-logout i{color:var(--flare)}
-  .msb-ver{font-size:.68rem;color:#999}
+  .msb-id span{color:rgba(255,255,255,.7);font-size:.62rem;display:block;text-transform:uppercase;letter-spacing:1px}
+  .msb-id b{font-family:var(--fh);font-size:.78rem;color:#fff;letter-spacing:1px}
+  .msb-id button{padding:6px 10px;border-radius:8px;background:#fff;color:#050507;font-weight:800;font-size:.7rem}
 
-  /* NEW floating pill bottom bar */
-  .mob-bar{
-    display:flex;
-    position:fixed;
-    bottom:calc(14px + env(safe-area-inset-bottom));
-    left:50%;
-    transform:translateX(-50%);
-    width:calc(100% - 24px);
-    max-width:420px;
-    background:rgba(30,30,34,.88);
-    backdrop-filter:blur(22px) saturate(160%);
-    -webkit-backdrop-filter:blur(22px) saturate(160%);
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:26px;
-    box-shadow:0 12px 40px rgba(0,0,0,.55);
-    padding:8px 6px;
-    align-items:center;
-    justify-content:space-around;
-    z-index:950;
-    gap:2px;
+  /* Clean list card style */
+  .msb-list-card{
+    background:#131318;
+    border-radius:20px;
+    padding:12px 14px;
+    margin-top:16px;
+    margin-left:12px;
+    margin-right:12px;
+    border:1px solid var(--line);
+    box-shadow:0 4px 20px rgba(0,0,0,.3);
   }
-  .mob-bar button{
-    flex:1;
-    display:flex;flex-direction:column;align-items:center;gap:3px;
-    padding:8px 4px 6px;border-radius:16px;
-    color:rgba(255,255,255,.55);
-    font-size:.62rem;font-weight:600;
-    transition:.18s;position:relative;min-width:0;
+
+  .msb .nav-group{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+  .msb .nav-head{font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;padding:0 4px;margin:4px 0 8px;text-align:left}
+  .msb .nav-link{
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
+    padding:12px 12px;border-radius:12px;font-size:.9rem;font-weight:600;
+    text-align:left;transition:.15s;background:none;border:none;color:var(--tx);
   }
-  .mob-bar button i{font-size:1.35rem;line-height:1}
-  .mob-bar button .lbl{font-family:var(--fb);letter-spacing:.2px;white-space:nowrap}
-  .mob-bar button:active{transform:scale(.94)}
-  .mob-bar button.on{color:var(--mint)}
-  .mob-bar button.on i{filter:drop-shadow(0 0 8px rgba(204,255,0,.5))}
-  .mob-bar button.on::before{
-    content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-    width:22px;height:3px;border-radius:99px;
-    background:var(--mint);box-shadow:0 0 10px var(--mint);
-  }
-  .mob-bar button .m-badge{
-    position:absolute;top:4px;right:calc(50% - 22px);
-    min-width:16px;height:16px;border-radius:99px;
-    background:var(--flare);color:#fff;
-    font-size:.55rem;font-weight:800;
-    display:grid;place-items:center;padding:0 4px;
-    border:2px solid rgba(30,30,34,.88);
-  }
+  .msb .nav-link i{font-size:1.05rem;width:22px;text-align:center;color:var(--mut);flex-shrink:0}
+  .msb .nav-link span{flex:1}
+  .msb .nav-link:hover{background:rgba(255,255,255,.04)}
+  .msb .nav-link.on{background:rgba(204,255,0,.08);color:var(--mint)}
+  .msb .nav-link.on i{color:var(--mint)}
+  .msb .nav-link .badge{margin:0;background:var(--flare);color:#fff;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:99px;min-width:20px;text-align:center}
+  .msb .nav-link.danger{color:var(--flare)}
+  .msb .nav-link.danger i{color:var(--flare)}
+
+  /* Bottom section */
+  .msb-bottom{margin-top:auto;padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+  .msb-bottom .nav-link{margin-bottom:4px}
+  .msb-bottom .discount-card{margin-top:12px}
 }
 
 @media(max-width:420px){
   .hero-name{font-size:1.3rem}
   .games{grid-template-columns:1fr}
-  .mob-bar button{font-size:.58rem}
-  .mob-bar button i{font-size:1.25rem}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+.mob-bar{display:none}
+@media(max-width:920px){
+.mob-bar{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;padding:8px;border-radius:22px;background:rgba(19,19,24,.92);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.mob-bar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;color:var(--mut);font-size:.65rem;font-weight:700}
+.mob-bar button i{font-size:1.05rem}
+.mob-bar button.on{background:rgba(204,255,0,.12);color:var(--mint)}
+.mob-bar .m-badge{position:absolute;top:2px;right:22%;background:var(--flare);color:#fff;font-size:.58rem;font-weight:800;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.msb{width:310px;background:var(--bg-deep);padding:18px 14px calc(18px + env(safe-area-inset-bottom));gap:12px}
+}
+.sb-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;position:relative}
+.sb-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--mut)}
+.sb-prof{display:flex;gap:12px;align-items:center;padding-right:24px}
+.sb-prof .av{width:62px;height:62px;flex-shrink:0;border-radius:18px;background:var(--card-2);display:grid;place-items:center;position:relative}
+.sb-prof .av svg{width:100%}
+.sb-prof .info{min-width:0}.sb-prof .info b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-prof .info small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
+.sb-edit{padding:6px 16px;border-radius:99px;border:1px solid var(--mint);color:var(--mint);font-weight:800;font-size:.75rem}
+.sb-soc{display:flex;gap:8px;margin-left:auto}
+.sb-soc button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mint);font-size:.8rem}
+.sb-list{display:flex;flex-direction:column;gap:8px}
+.sb-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;font-size:.9rem;text-align:left}
+.sb-row .ic{width:20px;text-align:center;color:var(--mint)}
+.sb-row .b{margin-left:auto;font-size:.68rem;font-weight:800}
+.sb-row .b.new{color:var(--mut);display:flex;align-items:center;gap:5px}
+.sb-row .b.new::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--flare)}
+.sb-row .b.n{background:var(--flare);color:#fff;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px}
+.sb-link{display:block;padding:7px 4px;font-weight:600;font-size:.85rem}
+.sb-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0;font-size:.72rem;color:var(--mut)}
+.sb-foot button{color:var(--flare);font-weight:800;display:flex;gap:6px;align-items:center;font-size:.8rem}
+
+/* character creator */
+.ed-md{max-width:880px;background:linear-gradient(160deg,#16161d,#0a0a10)}
+.ed-top{display:flex;align-items:center;margin-bottom:14px}
+.ed-tabs{display:flex;gap:6px;margin:0 auto}
+.ed-tab{width:46px;height:46px;border-radius:12px;color:var(--mut);font-size:1.15rem;border:1px solid transparent}
+.ed-tab.on{color:var(--mint);background:rgba(204,255,0,.1);border-color:rgba(204,255,0,.35)}
+.ed-close{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mut)}
+.ed-grid{display:grid;grid-template-columns:200px 1fr 200px;gap:16px;align-items:center}
+.ed-opt{display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid transparent;font-weight:700;font-size:.78rem;text-transform:uppercase;text-align:left}
+.ed-opt small{margin-left:auto;color:var(--mint);text-transform:none}
+.ed-opt.on{border-left-color:var(--mint);background:rgba(204,255,0,.08)}
+.ed-rand{margin-top:14px;font-size:.75rem;font-weight:700}
+.ed-rand div{display:flex;gap:6px;margin-top:6px}
+.ed-rand button{flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:.7rem;text-transform:uppercase}
+.ed-md .ed-prev{width:100%;max-width:250px;margin:0 auto;aspect-ratio:1/1.6;border-radius:24px;background:radial-gradient(circle at 50% 60%,rgba(204,255,0,.18),transparent 70%)}
+.ed-md .ed-prev svg{width:auto;height:92%}
+.ed-bottom{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:420px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.ed-bottom b{flex:1;text-align:center}
+.ed-bottom button{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08)}
+.ed-bottom input{flex:1;accent-color:var(--mint)}
+@media(max-width:700px){.ed-grid{grid-template-columns:1fr}.ed-left{order:2}.ed-right{order:3}.ed-md .ed-prev{max-width:190px}}
 </style>
 </head>
 <body>
@@ -810,7 +633,7 @@ a{color:inherit;text-decoration:none}
   </aside>
 </div>
 
-<!-- MOBILE FLOATING BOTTOM BAR -->
+<!-- NEW floating pill bottom bar (mobile only) -->
 <nav class="mob-bar" aria-label="Mobile navigation">
   <button type="button" data-go="home" class="on">
     <i class="fa-solid fa-house"></i>
@@ -832,87 +655,43 @@ a{color:inherit;text-decoration:none}
 </nav>
 
 <div class="sbd" id="sbd"></div>
-
-<!-- ---------- MOBILE SIDEBAR — IMAGE 1 STYLE ---------- -->
 <aside class="msb" id="msb" aria-label="Menu" aria-hidden="true">
-  <div class="msb-header">
-    <div class="msb-top">
-      <div class="brand"><div class="logo"><i class="fa-solid fa-ghost"></i></div><span>ZONO</span></div>
-      <button class="msb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="msb-prof">
+  <div class="sb-card">
+    <button class="sb-x" id="msb-x" type="button" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    <div class="sb-prof">
       <div class="av" id="m-av"></div>
-      <div class="info">
-        <b id="m-name">Loading…</b>
-        <small id="m-rank">Bronze · 0 XP</small>
-        <div class="msb-pills">
-          <span class="msb-pill on" id="m-zid">ZONO-••••••</span>
-          <span class="msb-pill"><i class="fa-solid fa-star"></i> <span id="m-total-xp">0</span> XP</span>
-        </div>
+      <div class="info"><b id="m-name">Loading…</b><small id="m-rank">Bronze · 0 XP</small><small id="m-zid">ZONO-••••••</small></div>
+    </div>
+    <div style="display:flex;align-items:center;margin-top:14px">
+      <button class="sb-edit" type="button" data-act="edit">Edit Profile</button>
+      <div class="sb-soc">
+        <button type="button" id="m-copy" aria-label="Copy Zono ID"><i class="fa-regular fa-copy"></i></button>
+        <button type="button" data-act="joinroom" aria-label="Join room"><i class="fa-solid fa-key"></i></button>
       </div>
     </div>
   </div>
-
-  <div class="msb-card">
-    <button class="msb-item" type="button" data-go="friends">
-      <i class="fa-solid fa-user-group"></i>
-      <span>Find Friends</span>
-      <span class="m-count"><span class="dot"></span> <span id="m-new-count">0</span> New</span>
-    </button>
-
-    <button class="msb-item" type="button" data-go="games">
-      <i class="fa-solid fa-dice-d20"></i>
-      <span>Recent Games</span>
-    </button>
-
-    <button class="msb-item" type="button" data-act="openchat">
-      <i class="fa-solid fa-comments"></i>
-      <span>Message</span>
-      <span class="m-badge" id="m-msg-badge">0</span>
-    </button>
-
-    <button class="msb-item" type="button" data-act="opennotif">
-      <i class="fa-solid fa-bell"></i>
-      <span>Notifications</span>
-      <span class="m-badge" id="m-notif-badge" style="background:#ff9f1c">0</span>
-    </button>
-
-    <button class="msb-item" type="button" data-go="home">
-      <i class="fa-solid fa-trophy"></i>
-      <span>Tournaments &amp; Events</span>
-    </button>
-
-    <button class="msb-item" type="button" data-act="joinroom">
-      <i class="fa-solid fa-key"></i>
-      <span>Join Room</span>
-    </button>
-
-    <div class="msb-divider"></div>
-
-    <div class="msb-foot-links">
-      <a href="#">Help and Support</a>
-      <a href="#">Settings &amp; Privacy Policy</a>
-    </div>
+  <div class="sb-list">
+    <button class="sb-row" type="button" data-act="addfriend"><i class="fa-solid fa-user-plus ic"></i>Find Friends<span class="b new" id="m-req">0 New</span></button>
+    <button class="sb-row" type="button" data-go="games"><i class="fa-solid fa-dice-d20 ic"></i>Games</button>
+    <a class="sb-row" href="tournament.html"><i class="fa-solid fa-trophy ic"></i>Tournaments</a>
+    <button class="sb-row" type="button" data-go="friends"><i class="fa-regular fa-comment ic"></i>Message<span class="b n" id="m-badge">0</span></button>
+    <a class="sb-row" href="history.html"><i class="fa-solid fa-clock-rotate-left ic"></i>History</a>
+    <a class="sb-row" href="leaderboard.html"><i class="fa-solid fa-ranking-star ic"></i>Leaderboard</a>
+    <button class="sb-row" type="button" data-act="notif"><i class="fa-regular fa-bell ic"></i>Notifications</button>
+    <button class="sb-row" type="button" data-act="edit"><i class="fa-solid fa-wand-magic-sparkles ic"></i>Edit Character</button>
   </div>
-
-  <div style="padding:8px 12px">
-    <button class="msb-item" type="button" data-act="edit" style="background:#f1f2f7">
-      <i class="fa-solid fa-wand-magic-sparkles"></i>
-      <span>Edit Character</span>
-    </button>
+  <div>
+    <a class="sb-link" href="#">Help and Support</a>
+    <a class="sb-link" href="#">Settings &amp; Privacy Policy</a>
   </div>
-
-  <div class="msb-bottom-bar">
-    <button class="msb-logout" type="button" data-act="logout">
-      <i class="fa-solid fa-right-from-bracket"></i> Logout
-    </button>
-    <span class="msb-ver">App Version - V2.0</span>
+  <div class="sb-foot">
+    <button type="button" data-act="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    <span>Zono v2.0</span>
   </div>
 </aside>
 
 <button class="fab" id="fab-add" aria-label="Add friend"><i class="fa-solid fa-user-plus"></i></button>
 
-<!-- modals -->
 <div class="mb" id="add-m"><div class="md">
   <h3>Add a friend</h3>
   <p>Enter their Zono ID, like ZONO-A7X9K2.</p>
@@ -935,73 +714,17 @@ a{color:inherit;text-decoration:none}
   <div class="acts"><button class="btn gho" id="inv-x">Cancel</button><button class="btn pri" id="inv-ok">Send invites</button></div>
 </div></div>
 
-<!-- ---------- NEW CHARACTER EDITOR (Image 2 style) ---------- -->
-<div class="mb" id="ed-m"><div class="ed-shell">
-  <!-- top slot tabs -->
-  <div class="ed-slots">
-    <div class="ed-slot on" data-slot="body" title="Body"><i class="fa-solid fa-person"></i></div>
-    <div class="ed-slot" data-slot="face" title="Face"><i class="fa-solid fa-face-smile"></i></div>
-    <div class="ed-slot" data-slot="outfit" title="Outfit"><i class="fa-solid fa-shirt"></i></div>
-    <div class="ed-slot" data-slot="hair" title="Hair"><i class="fa-solid fa-scissors"></i></div>
-    <div class="ed-slot" data-slot="gear" title="Gear"><i class="fa-solid fa-glasses"></i></div>
-  </div>
-
-  <!-- 3-column body -->
-  <div class="ed-body">
-    <!-- left tools -->
-    <div class="ed-tools">
-      <button class="ed-tool on" data-tool="skin"><i class="fa-solid fa-palette"></i> Skin Color</button>
-      <button class="ed-tool" data-tool="skindetail"><i class="fa-solid fa-droplet"></i> Skin Details</button>
-      <button class="ed-tool" data-tool="slider"><i class="fa-solid fa-sliders"></i> Body Sliders</button>
-      <button class="ed-rand-btn" id="ed-rand" type="button"><i class="fa-solid fa-shuffle"></i> Randomize</button>
-      <div class="ed-tool-sub">
-        <button class="on" type="button">Parts</button>
-        <button type="button">Color</button>
-      </div>
+<div class="mb" id="ed-m"><div class="md ed-md">
+  <div class="ed-top"><div class="ed-tabs" id="ed-tabs"></div><button class="ed-close" id="ed-x" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="ed-grid">
+    <div class="ed-left"><div id="ed-opts"></div>
+      <div class="ed-rand"><i class="fa-solid fa-dice"></i> Randomize<div><button type="button" id="ed-rp">Parts</button><button type="button" id="ed-rc">Color</button></div></div>
     </div>
-
-    <!-- center preview -->
-    <div class="ed-stage">
-      <div class="ed-prev-stage" id="ed-prev-container">
-        <div class="ed-prev-char" id="ed-prev"></div>
-      </div>
-      <div class="ed-stage-floor"></div>
-      <div class="ed-layerbar">
-        <button type="button" title="Previous layer"><i class="fa-solid fa-chevron-left"></i></button>
-        <b>Default</b>
-        <button type="button" title="Next layer"><i class="fa-solid fa-chevron-right"></i></button>
-      </div>
-    </div>
-
-    <!-- right panel: active tool controls -->
-    <div class="ed-panel" id="ed-panel">
-      <div class="ed-panel-title"><i class="fa-solid fa-paintbrush"></i> Skin Color</div>
-      <div class="ed-swatch-lg" id="ed-swatch-lg" style="background:#FFDFC4"></div>
-      <div class="ed-opt-l">Available tones <small id="ed-skinname">Light</small></div>
-      <div class="opts" id="ed-skin"></div>
-
-      <div class="ed-panel-title" style="margin-top:6px"><i class="fa-solid fa-sliders"></i> Skin Details</div>
-      <div class="ed-slider"><i></i></div>
-
-      <div class="ed-opt-l">Hair Style <small id="ed-hairname">Short</small></div>
-      <div class="opts" id="ed-hair"></div>
-
-      <div class="ed-opt-l">Hair Color <small id="ed-haircolorname">Black</small></div>
-      <div class="opts" id="ed-haircolor"></div>
-
-      <div class="ed-opt-l">Outfit <small id="ed-shirtname">Mint</small></div>
-      <div class="opts" id="ed-shirt"></div>
-
-      <div class="ed-opt-l">Accessory <small id="ed-accname">None</small></div>
-      <div class="opts" id="ed-acc"></div>
-    </div>
+    <div class="ed-prev" id="ed-prev-container"><div class="char-wrap" id="ed-prev"></div></div>
+    <div class="ed-right" id="ed-right"></div>
   </div>
-
-  <!-- footer -->
-  <div class="ed-foot">
-    <button class="btn gho" id="ed-x">Cancel</button>
-    <button class="btn pri" id="ed-ok">Save character</button>
-  </div>
+  <div class="ed-bottom" id="ed-bottom"></div>
+  <div class="acts"><button class="btn gho" id="ed-x2">Cancel</button><button class="btn pri" id="ed-ok">Save character</button></div>
 </div></div>
 
 <div class="mb" id="friend-profile-m"><div class="md">
@@ -1162,66 +885,73 @@ function nextRankOf(xp){ const r = rankFor(xp || 0); const i = RANKS.indexOf(r);
 
 const LOBBY_GAMES = new Set(['war', 'imposter']);
 const GAMES = [
-  { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html', desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'war', own:true, name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:2, max:8, time:'3 min', isNew:true, href:'games/war.html', desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'deadsignal', name:'Dead Signal', icon:'fa-skull', c:'#a678ff', min:2, max:4, time:'Voice', isNew:true, href:'games/deadsignal.html', desc:'Survive the night in a dark facility. Voice only carries to teammates close by.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
-  { id:'bluff', name:'Bluff Club', icon:'fa-masks-theater', c:'#2bd67b', min:2, max:6, time:'3 min', isNew:true, href:'games/bluff.html', desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.', videoUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=0' },
+  { id:'imposter', own:true, name:'Imposter Hour', icon:'fa-user-secret', c:'#ff3366', min:1, max:8, time:'5 min', isNew:true, href:'games/imposter.html', desc:'One of you is faking it. Argue, accuse and vote them out before the clock hits zero.', videoUrl:'' },
+  { id:'war', own:true, name:'War Mode', icon:'fa-crosshair', c:'#ff9f1c', min:2, max:8, time:'3 min', isNew:true, href:'games/war.html', desc:'Area Boys vs Street Kings. Paintball, bots, cover, and chaos in a Lagos market.', videoUrl:'' },
+  { id:'deadsignal', name:'Dead Signal', icon:'fa-skull', c:'#a678ff', min:2, max:4, time:'Voice', isNew:true, href:'games/deadsignal.html', desc:'Survive the night in a dark facility. Voice only carries to teammates close by.', videoUrl:'' },
+  { id:'bluff', name:'Bluff Club', icon:'fa-masks-theater', c:'#2bd67b', min:2, max:6, time:'3 min', isNew:true, href:'games/bluff.html', desc:'Play cards face down and lie with a straight face. Call a bluff and you might be wrong.', videoUrl:'' },
   { id:'tictactoe', name:'Tic-Tac-Toe', icon:'fa-hashtag', c:'#00d4ff', min:2, max:2, time:'1 min', href:'games/tictactoe.html', desc:'The classic duel. Fast, tense and surprisingly personal.', videoUrl:'' },
   { id:'snake', name:'Neon Snake', icon:'fa-worm', c:'#2bd67b', min:1, max:1, time:'Solo', href:'games/snake.html', desc:'Eat, grow, and do not touch yourself.', videoUrl:'' },
   { id:'race', name:'Street Race', icon:'fa-flag-checkered', c:'#14d9c5', min:2, max:6, time:'Soon', soon:true, desc:'Lekki to Ikeja. Pick a danfo, keke or sports car and outrun the traffic.', videoUrl:'' },
   { id:'ludo', name:'Ludo Classic', icon:'fa-chess-board', c:'#8b8b93', min:2, max:4, time:'Soon', soon:true, desc:'Dice, tokens and betrayal. Opening soon.', videoUrl:'' }
 ];
 
-const SKIN_TONES = ['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
-const SKIN_NAMES = ['Light','Fair','Tan','Brown','Dark','Deep'];
-const HAIR_STYLES = ['Short','Long','Curly','Bun','Spiky','Bald'];
-const HAIR_COLORS = ['#2B2B3A','#5C3A21','#D4AF37','#A0522D','#E8A76A','#FF3366','#00D4FF'];
-const HAIR_COLOR_NAMES = ['Black','Brown','Blonde','Auburn','Ginger','Pink','Blue'];
-const OUTFIT_COLORS = ['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67b','#ff8fab','#14d9c5','#ff6b35','#ffd23f','#4361ee','#c77dff'];
-const OUTFIT_NAMES = ['Lime','Strawberry','Sky','Violet','Amber','Green','Pink','Teal','Orange','Gold','Royal','Lavender'];
-const ACCS = ['None','Glasses','Hat','Headphones','Crown'];
+const SKIN_TONES=['#FFDFC4','#F0C8A0','#D4A373','#A97155','#7A4B35','#3B2215'];
+const HAIR_STYLES=['Short','Long','Curly','Bun','Spiky','Bald','Ponytail','Afro','Mohawk'];
+const HAIR_COLORS=['#2B2B3A','#5C3A21','#D4AF37','#A0522D','#E8A76A','#FF3366','#00D4FF'];
+const OUTFIT_COLORS=['#ccff00','#ff3366','#00d4ff','#a678ff','#ff9f1c','#2bd67b','#ff8fab','#14d9c5','#ff6b35','#ffd23f','#4361ee','#c77dff'];
+const PANTS=['#2b2f4a','#1f2937','#3b3b4f','#5b4636','#0f766e','#7c2d12','#e5e7eb','#111111'];
+const SHOES=['#1a1a22','#ffffff','#ff3366','#ccff00','#00d4ff','#ffd23f'];
+const EYE_COLORS=['#050507','#3b82f6','#16a34a','#92400e'];
+const ACC_COLORS=['#ff3366','#ccff00','#00d4ff','#a678ff','#ffffff','#111111'];
+const ACCS=['None','Glasses','Cap','Headphones','Crown','Shades','Beanie','Mask'];
+const BODIES=['Slim','Average','Broad'],DETAILS=['None','Freckles','Blush','Scar'],EYES=['Round','Happy','Sleepy','Wide'],MOUTHS=['Smile','Grin','Smirk','Calm'],BROWS=['Soft','Angry','Raised','Thick'],FITS=['Tee','Hoodie','Jacket','Tank'];
+const pick=a=>a[Math.floor(Math.random()*a.length)],ri=n=>Math.floor(Math.random()*n);
+const CHAR_DEFAULT={skin:SKIN_TONES[2],hair:0,hairColor:HAIR_COLORS[0],shirt:OUTFIT_COLORS[0],acc:0,body:1,detail:0,eyes:0,mouth:0,brows:0,fit:0,pants:PANTS[0],shoes:SHOES[0],eyeColor:EYE_COLORS[0],accColor:ACC_COLORS[0],height:100};
+function getChar(c){return {...CHAR_DEFAULT,...(c||{})}}           // deterministic
+function randomChar(){return {skin:pick(SKIN_TONES),hair:ri(HAIR_STYLES.length),hairColor:pick(HAIR_COLORS),shirt:pick(OUTFIT_COLORS),acc:ri(ACCS.length),body:ri(3),detail:ri(4),eyes:ri(4),mouth:ri(4),brows:ri(4),fit:ri(4),pants:pick(PANTS),shoes:pick(SHOES),eyeColor:pick(EYE_COLORS),accColor:pick(ACC_COLORS),height:96+ri(11)}}
 
-function getChar(c) {
-  if (!c) c = {};
-  return {
-    skin: c.skin || SKIN_TONES[Math.floor(Math.random()*SKIN_TONES.length)],
-    hair: c.hair !== undefined ? c.hair : Math.floor(Math.random()*HAIR_STYLES.length),
-    hairColor: c.hairColor || HAIR_COLORS[Math.floor(Math.random()*HAIR_COLORS.length)],
-    shirt: c.shirt || OUTFIT_COLORS[Math.floor(Math.random()*OUTFIT_COLORS.length)],
-    acc: c.acc !== undefined ? c.acc : Math.floor(Math.random()*ACCS.length)
-  };
-}
 function humanSvg(c){
-  c = getChar(c);
-  const { skin, hair, hairColor, shirt, acc } = c;
-  let svg = `<svg viewBox="0 0 100 160" aria-hidden="true" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
-      <rect x="35" y="110" width="12" height="35" rx="4" fill="${skin}"/>
-      <rect x="53" y="110" width="12" height="35" rx="4" fill="${skin}"/>
-      <rect x="30" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
-      <rect x="52" y="145" width="18" height="10" rx="3" fill="#1a1a22"/>
-      <rect x="30" y="65" width="40" height="50" rx="10" fill="${shirt}"/>
-      <rect x="18" y="70" width="12" height="40" rx="6" fill="${skin}"/>
-      <rect x="70" y="70" width="12" height="40" rx="6" fill="${skin}"/>
-      <circle cx="24" cy="112" r="7" fill="${skin}"/>
-      <circle cx="76" cy="112" r="7" fill="${skin}"/>
-      <rect x="42" y="55" width="16" height="15" rx="4" fill="${skin}"/>
-      <circle cx="50" cy="40" r="26" fill="${skin}"/>
-      <circle cx="40" cy="38" r="3.5" fill="#050507"/>
-      <circle cx="60" cy="38" r="3.5" fill="#050507"/>
-      <circle cx="41" cy="37" r="1" fill="#fff"/>
-      <circle cx="61" cy="37" r="1" fill="#fff"/>
-      <path d="M45 50 Q50 54 55 50" stroke="#050507" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if (hair === 0) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
-  else if (hair === 1) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><path d="M24 40 Q24 80 32 90 L38 90 Q30 70 30 40 Z" fill="${hairColor}"/><path d="M76 40 Q76 80 68 90 L62 90 Q70 70 70 40 Z" fill="${hairColor}"/>`;
-  else if (hair === 2) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="28" cy="25" r="8" fill="${hairColor}"/><circle cx="40" cy="12" r="10" fill="${hairColor}"/><circle cx="60" cy="12" r="10" fill="${hairColor}"/><circle cx="72" cy="25" r="8" fill="${hairColor}"/>`;
-  else if (hair === 3) svg += `<path d="M24 40 Q24 10 50 10 Q76 10 76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/><circle cx="50" cy="5" r="12" fill="${hairColor}"/>`;
-  else if (hair === 4) svg += `<path d="M24 40 L26 15 L36 25 L40 10 L50 22 L60 10 L64 25 L74 15 L76 40 Q76 25 50 25 Q24 25 24 40" fill="${hairColor}"/>`;
-  if (acc === 1) svg += `<rect x="28" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><rect x="54" y="32" width="18" height="12" rx="3" fill="none" stroke="#050507" stroke-width="2"/><line x1="46" y1="38" x2="54" y2="38" stroke="#050507" stroke-width="2"/>`;
-  else if (acc === 2) svg += `<rect x="22" y="14" width="56" height="10" rx="3" fill="#ff3366"/><rect x="32" y="2" width="36" height="15" rx="5" fill="#ff3366"/>`;
-  else if (acc === 3) svg += `<path d="M18 40 A32 32 0 0 1 82 40" stroke="#050507" stroke-width="4" fill="none"/><rect x="12" y="35" width="12" height="20" rx="4" fill="#050507"/><rect x="76" y="35" width="12" height="20" rx="4" fill="#050507"/>`;
-  else if (acc === 4) svg += `<path d="M30 15 L35 0 L42 10 L50 -5 L58 10 L65 0 L70 15 Z" fill="#ffd23f"/>`;
-  svg += `</svg>`;
-  return svg;
+  c=getChar(c);const{skin,hair,hairColor:hc,shirt,pants,shoes,acc,accColor:ac,fit}=c;
+  const w=[.9,1,1.12][c.body]||1,s=(c.height||100)/100,sh='rgba(0,0,0,.14)',ink='#050507',st=`stroke="${ink}" stroke-linecap="round" fill="none"`;
+  const cap=`<path d="M24 40Q23 9 50 9Q77 9 76 40Q74 24 50 22Q26 24 24 40Z" fill="${hc}"/>`;
+  let back='',front='';
+  if(hair===1)back=`<path d="M23 38Q19 80 29 98L43 98Q34 72 35 40ZM77 38Q81 80 71 98L57 98Q66 72 65 40Z" fill="${hc}"/>`;
+  if(hair===6)back=`<path d="M68 24Q96 26 88 70Q84 46 66 38Z" fill="${hc}"/><circle cx="71" cy="27" r="3" fill="${ac}"/>`;
+  if(hair===7)back=`<circle cx="50" cy="26" r="35" fill="${hc}"/>`;
+  front=[cap,cap,cap+`<circle cx="28" cy="25" r="8" fill="${hc}"/><circle cx="40" cy="12" r="10" fill="${hc}"/><circle cx="60" cy="12" r="10" fill="${hc}"/><circle cx="72" cy="25" r="8" fill="${hc}"/>`,cap+`<circle cx="50" cy="5" r="12" fill="${hc}"/>`,`<path d="M24 40L26 15L36 25L40 8L50 22L60 8L64 25L74 15L76 40Q76 25 50 25Q24 25 24 40Z" fill="${hc}"/>`,'',cap,`<path d="M26 36Q28 18 50 17Q72 18 74 36Q70 26 50 25Q30 26 26 36Z" fill="${hc}"/>`,`<path d="M44 14L45 -6L50 6L55 -6L56 14Z" fill="${hc}"/><path d="M26 38Q26 14 50 13Q74 14 74 38Q72 22 50 21Q28 22 26 38Z" fill="${hc}" opacity=".35"/>`][hair]||'';
+  const eyes=[`<circle cx="40" cy="38" r="3.4" fill="${c.eyeColor}"/><circle cx="60" cy="38" r="3.4" fill="${c.eyeColor}"/><circle cx="41" cy="37" r="1" fill="#fff"/><circle cx="61" cy="37" r="1" fill="#fff"/>`,
+    `<path d="M36 39Q40 34 44 39M56 39Q60 34 64 39" ${st} stroke-width="2.4"/>`,
+    `<path d="M36 38Q40 42 44 38M56 38Q60 42 64 38" ${st} stroke-width="2.4"/>`,
+    `<circle cx="40" cy="38" r="5" fill="#fff"/><circle cx="60" cy="38" r="5" fill="#fff"/><circle cx="40" cy="38" r="2.6" fill="${c.eyeColor}"/><circle cx="60" cy="38" r="2.6" fill="${c.eyeColor}"/>`][c.eyes];
+  const brows=[`M35 31Q40 29 45 31M55 31Q60 29 65 31`,`M35 29L45 33M65 29L55 33`,`M35 29Q40 25 45 29M55 29Q60 25 65 29`,`M35 31H45M55 31H65`][c.brows];
+  const mouth=[`<path d="M43 49Q50 55 57 49" ${st} stroke-width="2"/>`,`<path d="M42 48Q50 58 58 48Z" fill="#fff" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`,`<path d="M44 51Q52 53 57 48" ${st} stroke-width="2"/>`,`<path d="M45 51H55" ${st} stroke-width="2"/>`][c.mouth];
+  const detail=[ '',`<g fill="rgba(120,60,20,.55)"><circle cx="35" cy="44" r="1"/><circle cx="39" cy="46" r="1"/><circle cx="33" cy="47" r="1"/><circle cx="65" cy="44" r="1"/><circle cx="61" cy="46" r="1"/><circle cx="67" cy="47" r="1"/></g>`,`<circle cx="34" cy="45" r="4" fill="#ff3366" opacity=".25"/><circle cx="66" cy="45" r="4" fill="#ff3366" opacity=".25"/>`,`<path d="M62 30L68 46" stroke="rgba(130,30,30,.75)" stroke-width="1.6" fill="none"/>`][c.detail];
+  const accs=['',`<rect x="28" y="32" width="18" height="12" rx="3" ${st} stroke-width="2"/><rect x="54" y="32" width="18" height="12" rx="3" ${st} stroke-width="2"/><path d="M46 38H54" ${st} stroke-width="2"/>`,
+    `<path d="M24 24Q26 8 50 8Q74 8 76 24Z" fill="${ac}"/><rect x="48" y="20" width="42" height="6" rx="3" fill="${ac}"/>`,
+    `<path d="M20 40A30 30 0 0 1 80 40" ${st} stroke-width="4"/><rect x="14" y="35" width="12" height="20" rx="4" fill="${ink}"/><rect x="74" y="35" width="12" height="20" rx="4" fill="${ink}"/>`,
+    `<path d="M30 15L35 0L42 10L50 -5L58 10L65 0L70 15Z" fill="#ffd23f"/>`,
+    `<rect x="28" y="33" width="19" height="10" rx="4" fill="${ink}"/><rect x="53" y="33" width="19" height="10" rx="4" fill="${ink}"/><path d="M47 37H53" ${st} stroke-width="2"/>`,
+    `<path d="M23 26Q22 4 50 4Q78 4 77 26Z" fill="${ac}"/><rect x="22" y="22" width="56" height="8" rx="4" fill="${ac}"/><rect x="22" y="22" width="56" height="8" rx="4" fill="rgba(0,0,0,.25)"/><circle cx="50" cy="3" r="4" fill="${ac}"/>`,
+    `<path d="M27 44Q50 40 73 44Q73 66 50 68Q27 66 27 44Z" fill="${ac}"/><path d="M40 52H60M40 57H60" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`][acc]||'';
+  const longArm=fit===1||fit===2, armFill=longArm?shirt:skin;
+  const neckline=fit===1?'':fit===2?`<path d="M40 63L50 74L60 63" stroke="rgba(0,0,0,.3)" stroke-width="3" fill="none"/>`:`<path d="M43 64Q50 72 57 64Z" fill="${skin}"/>`;
+  return `<svg viewBox="0 -12 100 182" aria-hidden="true" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))"><g transform="translate(50 160) scale(${s}) translate(-50 -160)">${back}
+<g transform="translate(50 0) scale(${w} 1) translate(-50 0)">
+<rect x="35" y="108" width="12" height="40" rx="4" fill="${pants}"/><rect x="53" y="108" width="12" height="40" rx="4" fill="${pants}"/>
+<rect x="31" y="146" width="17" height="10" rx="4" fill="${shoes}"/><rect x="52" y="146" width="17" height="10" rx="4" fill="${shoes}"/><rect x="31" y="153" width="17" height="3" rx="1.5" fill="rgba(255,255,255,.5)"/><rect x="52" y="153" width="17" height="3" rx="1.5" fill="rgba(255,255,255,.5)"/>
+<rect x="18" y="68" width="13" height="42" rx="6" fill="${armFill}"/><rect x="69" y="68" width="13" height="42" rx="6" fill="${armFill}"/>
+${fit===0?`<rect x="17" y="67" width="14" height="17" rx="5" fill="${shirt}"/><rect x="69" y="67" width="14" height="17" rx="5" fill="${shirt}"/>`:''}
+<circle cx="24.5" cy="113" r="6.5" fill="${skin}"/><circle cx="75.5" cy="113" r="6.5" fill="${skin}"/>
+<rect x="43" y="52" width="14" height="16" rx="4" fill="${skin}"/><rect x="43" y="60" width="14" height="6" fill="${sh}"/>
+<rect x="30" y="64" width="40" height="52" rx="11" fill="${shirt}"/><path d="M50 64H59Q70 64 70 75V105Q70 116 59 116H50Z" fill="${sh}"/>
+<rect x="32" y="106" width="36" height="12" rx="5" fill="${pants}"/>
+${fit===1?`<path d="M38 62Q50 78 62 62" stroke="rgba(0,0,0,.3)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="38" y="90" width="24" height="12" rx="4" fill="rgba(0,0,0,.14)"/>`:''}
+${fit===2?`<path d="M50 66V106" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>`:''}${neckline}
+</g>
+<circle cx="25" cy="40" r="4.5" fill="${skin}"/><circle cx="75" cy="40" r="4.5" fill="${skin}"/><ellipse cx="50" cy="38" rx="25" ry="27" fill="${skin}"/>
+<path d="M49 41Q47 46 51 46" stroke="rgba(0,0,0,.25)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+${detail}<path d="${brows}" ${st} stroke-width="2.2" opacity=".7"/>${eyes}${mouth}${front}${accs}
+</g></svg>`;
 }
 
 function avatar(u, dot){
@@ -1279,8 +1009,6 @@ function updateNotifBadge(){
   const unread = notifications.filter(n => !n.read).length;
   if (unread > 0){ badge.textContent = unread > 9 ? '9+' : unread; badge.hidden = false; $('notif-btn').classList.add('pulse'); setTimeout(() => $('notif-btn').classList.remove('pulse'), 800); }
   else badge.hidden = true;
-  const mN = $('m-notif-badge');
-  if (mN) { mN.textContent = unread > 9 ? '9+' : unread; mN.style.display = unread ? 'grid' : 'none'; }
 }
 function startNotifListener(){
   if (!me) return;
@@ -1347,9 +1075,8 @@ $('msb').addEventListener('click', e => {
     if (a === 'edit') openEditor();
     else if (a === 'addfriend'){ $('add-in').value=''; $('add-err').style.display='none'; open('add-m'); setTimeout(()=>$('add-in').focus(),120); }
     else if (a === 'joinroom'){ $('join-room-in').value=''; $('join-room-err').style.display='none'; open('join-room-m'); setTimeout(()=>$('join-room-in').focus(),120); }
+    else if (a === 'notif') setTimeout(() => $('notif-panel').classList.add('on'), 0);
     else if (a === 'logout') $('logout').click();
-    else if (a === 'openchat'){ setTab('friends'); }
-    else if (a === 'opennotif'){ $('notif-panel').classList.add('on'); }
     return;
   }
   if (e.target.closest('a[href]')) closeMenu();
@@ -1484,9 +1211,6 @@ function updateHero(d){
   $('m-name').textContent = d.displayName || 'Player';
   $('m-rank').textContent = `${rank.name} · ${(d.xp||0).toLocaleString()} XP`;
   $('m-zid').textContent = d.zonoId || 'ZONO-••••••';
-  $('m-wins').textContent = d.wins || 0;
-  $('m-matches').textContent = d.gamesPlayed || 0;
-  $('m-total-xp').textContent = (d.xp||0).toLocaleString();
   renderPlayed();
   if (d.telegramId) $('link-tg-btn').style.display = 'none';
   else $('link-tg-btn').style.display = 'inline-flex';
@@ -1501,13 +1225,13 @@ onAuthStateChanged(auth, async user => {
     await setDoc(ref, {
       uid:user.uid, zonoId: await uniqueId(), email:user.email, displayName:name, photoURL:user.photoURL||'',
       wins:0, losses:0, draws:0, gamesPlayed:0, xp:0, recentGames:['imposter','war','snake'],
-      character: getChar(), online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp()
+      character: randomChar(), online:true, lastSeen:serverTimestamp(), createdAt:serverTimestamp()
     });
     setTimeout(() => toast('Welcome to Zono! Complete your profile and start playing.'), 1500);
   } else {
     const d = snap.data(), patch = { online:true, lastSeen:serverTimestamp() };
     if (!d.zonoId) patch.zonoId = await uniqueId();
-    if (!d.character) patch.character = getChar();
+    if (!d.character) patch.character = randomChar();
     else if (d.character.skin === undefined) patch.character = getChar(d.character);
     if (!d.recentGames) patch.recentGames = ['imposter','war','snake'];
     await updateDoc(ref, patch);
@@ -1545,6 +1269,7 @@ onAuthStateChanged(auth, async user => {
 
 $('enable-notif-btn').onclick = requestNotificationPermission;
 
+/* --- FIXED: no more tg:// error --- */
 $('link-tg-btn').onclick = async () => {
   if (!me) return toast('Sign in first', true);
   try {
@@ -1554,11 +1279,19 @@ $('link-tg-btn').onclick = async () => {
       headers: { 'Content-Type': 'application/json', 'x-shared-secret': BOT_SECRET },
       body: JSON.stringify({ uid: me.uid }),
     }).then(x => x.json());
-    if (r.url) { window.open(r.url, '_blank'); toast('Follow the steps in the new tab'); }
-    else toast('Could not start link', true);
-  } catch (e) { console.error(e); toast('Link failed. Try /link in the bot instead.', true); }
+    if (r.url) {
+      window.open(r.url, '_blank');
+      toast('Follow the steps in the new tab');
+    } else {
+      toast('Could not start link', true);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Link failed. Try /link in the bot instead.', true);
+  }
 };
 
+/* --- Read tg_link token from URL --- */
 (async () => {
   const tgLink = new URLSearchParams(location.search).get('tg_link');
   if (tgLink) {
@@ -1598,8 +1331,7 @@ function friendsListener(){
   let latestSnap = null;
   const q = query(collection(db,'friendships'), where('participants','array-contains',me.uid), where('status','==','accepted'));
   const render = async (snap) => {
-    $('f-count').textContent = snap.size; $('f-badge').textContent = snap.size;
-    const mNew = $('m-new-count'); if (mNew) mNew.textContent = snap.size;
+    $('f-count').textContent = snap.size; $('f-badge').textContent = snap.size; $('m-badge').textContent = snap.size;
     const mb = $('mb-friends'); if (mb){ mb.textContent = snap.size; mb.hidden = snap.size === 0; }
     if (snap.empty){ friends = []; renderFriends(); return; }
     const out = await Promise.all(snap.docs.map(async d => {
@@ -1623,6 +1355,7 @@ function requestsListener(){
   const q = query(collection(db,'friendships'), where('receiver','==',me.uid), where('status','==','pending'));
   reqUnsub = onSnapshot(q, async snap => {
     $('r-count').textContent = snap.size;
+    $('m-req').textContent = snap.size + ' New';
     const box = $('requests');
     if (snap.empty){
       box.innerHTML = `<div class="empty-cta"><i class="fa-solid fa-inbox" style="font-size:1.4rem;opacity:.5"></i>No pending requests.</div>`;
@@ -1686,11 +1419,8 @@ $('join-room-ok').onclick = async () => {
   $('join-room-ok').disabled = true;
   try {
     let found = null;
-    let snap = await getDocs(query(collection(db, 'matches'), where('__name__', '==', code)));
-    if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() };
-    if (!found) { snap = await getDocs(query(collection(db, 'warMatches'), where('__name__', '==', code))); if (!snap.empty) found = { id: snap.docs[0].id, data: snap.docs[0].data() }; }
-    if (!found) { const mSnap = await getDocs(query(collection(db, 'matches'), limit(50))); for (const d of mSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } } }
-    if (!found) { const wSnap = await getDocs(query(collection(db, 'warMatches'), limit(50))); for (const d of wSnap.docs) { if (d.id.startsWith(code)) { found = { id: d.id, data: d.data() }; break; } } }
+    for (const col of ['matches','warMatches']) { const s = await getDoc(doc(db, col, code)); if (s.exists()) { found = { id: s.id, data: s.data() }; break; } }
+    if (!found) for (const col of ['matches','warMatches']) { const s = await getDocs(query(collection(db, col), limit(50))); const d = s.docs.find(x => x.id.toUpperCase().startsWith(code)); if (d) { found = { id: d.id, data: d.data() }; break; } }
     if (!found) { $('join-room-ok').disabled = false; $('join-room-err').textContent = 'No room found with that code.'; $('join-room-err').style.display = 'block'; return; }
     const players = found.data.players || [];
     if (players.includes(me.uid)) { location.href = 'games/lobby.html?match=' + found.id; return; }
@@ -1786,72 +1516,41 @@ function invitesListener(){
   }, err => console.error(err));
 }
 
-/* ---------- NEW DOCKED CHARACTER EDITOR LOGIC ---------- */
-let edActiveSlot = 'body';
-let edActiveTool = 'skin';
-
+/* ---- character creator ---- */
+const ED_TABS={
+  body:{icon:'fa-person',opts:[{k:'body',l:'Body type',n:BODIES,i:'fa-person'},{k:'detail',l:'Skin details',n:DETAILS,i:'fa-hand-sparkles'},{k:'height',l:'Body sliders',slider:1,i:'fa-sliders'}],col:[{k:'skin',l:'Skin color',a:SKIN_TONES}]},
+  face:{icon:'fa-face-smile',opts:[{k:'eyes',l:'Eyes',n:EYES,i:'fa-eye'},{k:'brows',l:'Brows',n:BROWS,i:'fa-minus'},{k:'mouth',l:'Mouth',n:MOUTHS,i:'fa-face-grin'}],col:[{k:'eyeColor',l:'Eye color',a:EYE_COLORS}]},
+  hair:{icon:'fa-scissors',opts:[{k:'hair',l:'Hair style',n:HAIR_STYLES,i:'fa-scissors'}],col:[{k:'hairColor',l:'Hair color',a:HAIR_COLORS}]},
+  outfit:{icon:'fa-shirt',opts:[{k:'fit',l:'Top style',n:FITS,i:'fa-shirt'}],col:[{k:'shirt',l:'Top color',a:OUTFIT_COLORS},{k:'pants',l:'Pants color',a:PANTS},{k:'shoes',l:'Shoes color',a:SHOES}]},
+  gear:{icon:'fa-glasses',opts:[{k:'acc',l:'Accessory',n:ACCS,i:'fa-glasses'}],col:[{k:'accColor',l:'Accessory color',a:ACC_COLORS}]}
+};
+let edTab='body',edOpt='body';
 function drawEditor(){
-  const container = $('ed-prev');
-  container.innerHTML = humanSvg(draft);
-  const parent = $('ed-prev-container');
-  parent.onmousemove = (e) => {
-    const rect = parent.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const rotateY = ((x - rect.width/2) / (rect.width/2)) * 30;
-    container.style.transform = `rotateY(${rotateY}deg)`;
-  };
-  parent.onmouseleave = () => container.style.transform = 'rotateY(0deg)';
-
-  // update big swatch
-  const sw = $('ed-swatch-lg'); if (sw) sw.style.background = draft.skin || '#FFDFC4';
-
-  $('ed-skin').innerHTML = SKIN_TONES.map((c,i) => `<button class="sw ${draft.skin===c?'on':''}" style="background:${c}" data-k="skin" data-v="${c}" aria-label="${SKIN_NAMES[i]}" type="button"></button>`).join('');
-  $('ed-hair').innerHTML = HAIR_STYLES.map((n,i) => `<button class="ch ${draft.hair===i?'on':''}" data-k="hair" data-v="${i}" type="button">${n}</button>`).join('');
-  $('ed-haircolor').innerHTML = HAIR_COLORS.map((c,i) => `<button class="sw ${draft.hairColor===c?'on':''}" style="background:${c}" data-k="hairColor" data-v="${c}" aria-label="${HAIR_COLOR_NAMES[i]}" type="button"></button>`).join('');
-  $('ed-shirt').innerHTML = OUTFIT_COLORS.map((c,i) => `<button class="sw ${draft.shirt===c?'on':''}" style="background:${c}" data-k="shirt" data-v="${c}" aria-label="${OUTFIT_NAMES[i]}" type="button"></button>`).join('');
-  $('ed-acc').innerHTML = ACCS.map((n,i) => `<button class="ch ${draft.acc===i?'on':''}" data-k="acc" data-v="${i}" type="button">${n}</button>`).join('');
-
-  $('ed-skinname').textContent = SKIN_NAMES[Math.max(0, SKIN_TONES.indexOf(draft.skin))] || 'Custom';
-  $('ed-hairname').textContent = HAIR_STYLES[draft.hair] || '—';
-  $('ed-haircolorname').textContent = HAIR_COLOR_NAMES[Math.max(0, HAIR_COLORS.indexOf(draft.hairColor))] || 'Custom';
-  $('ed-shirtname').textContent = OUTFIT_NAMES[Math.max(0, OUTFIT_COLORS.indexOf(draft.shirt))] || 'Custom';
-  $('ed-accname').textContent = ACCS[draft.acc] || '—';
+  const T=ED_TABS[edTab];if(!T.opts.some(o=>o.k===edOpt))edOpt=T.opts[0].k;
+  const O=T.opts.find(o=>o.k===edOpt);
+  $('ed-prev').innerHTML=humanSvg(draft);
+  $('ed-tabs').innerHTML=Object.entries(ED_TABS).map(([id,t])=>`<button type="button" class="ed-tab ${id===edTab?'on':''}" data-tab="${id}" aria-label="${id}"><i class="fa-solid ${t.icon}"></i></button>`).join('');
+  $('ed-opts').innerHTML=T.opts.map(o=>`<button type="button" class="ed-opt ${o.k===edOpt?'on':''}" data-opt="${o.k}"><i class="fa-solid ${o.i}"></i><span>${o.l}</span>${o.n?`<small>${o.n[draft[o.k]]}</small>`:''}</button>`).join('');
+  $('ed-right').innerHTML=T.col.map(g=>`<div class="opt-l">${g.l}</div><div class="opts">${g.a.map(c=>`<button type="button" class="sw ${draft[g.k]===c?'on':''}" style="background:${c}" data-c="${g.k}" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>`).join('');
+  $('ed-bottom').innerHTML=O.slider?`<span>Height</span><input type="range" id="ed-range" min="92" max="108" value="${draft.height}">`:`<button type="button" data-step="-1" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button><b>${O.n[draft[O.k]]}</b><button type="button" data-step="1" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>`;
 }
-function randomizeChar(){ draft = getChar(); drawEditor(); }
-function openEditor(){
-  draft = getChar(meData?.character);
-  drawEditor();
-  open('ed-m');
-}
-$('hero-edit').onclick = openEditor;
-$('hero-edit-float').onclick = openEditor;
-$('profile-card').onclick = openEditor;
-$('profile-edit').onclick = (e) => { e.stopPropagation(); openEditor(); };
-$('ed-rand').onclick = randomizeChar;
-
-// top slot tabs
-document.querySelectorAll('.ed-slot').forEach(slot => {
-  slot.addEventListener('click', () => {
-    document.querySelectorAll('.ed-slot').forEach(s => s.classList.remove('on'));
-    slot.classList.add('on');
-    edActiveSlot = slot.dataset.slot;
-  });
+function openEditor(){draft=getChar(meData?.character);edTab='body';edOpt='body';drawEditor();open('ed-m')}
+$('hero-edit').onclick=openEditor;$('hero-edit-float').onclick=openEditor;$('profile-card').onclick=openEditor;
+$('profile-edit').onclick=e=>{e.stopPropagation();openEditor()};
+$('ed-x').onclick=$('ed-x2').onclick=()=>close('ed-m');
+$('ed-rp').onclick=()=>{const r=randomChar();['hair','acc','body','detail','eyes','mouth','brows','fit','height'].forEach(k=>draft[k]=r[k]);drawEditor()};
+$('ed-rc').onclick=()=>{const r=randomChar();['skin','hairColor','shirt','pants','shoes','eyeColor','accColor'].forEach(k=>draft[k]=r[k]);drawEditor()};
+$('ed-bottom').addEventListener('input',e=>{if(e.target.id==='ed-range'){draft.height=+e.target.value;$('ed-prev').innerHTML=humanSvg(draft)}});
+$('ed-m').addEventListener('click',e=>{
+  if(e.target.id==='ed-m')return close('ed-m');
+  const t=e.target.closest('[data-tab]');if(t){edTab=t.dataset.tab;edOpt=ED_TABS[edTab].opts[0].k;return drawEditor()}
+  const o=e.target.closest('[data-opt]');if(o){edOpt=o.dataset.opt;return drawEditor()}
+  const c=e.target.closest('[data-c]');if(c){draft[c.dataset.c]=c.dataset.v;return drawEditor()}
+  const s=e.target.closest('[data-step]');if(s){const O=ED_TABS[edTab].opts.find(x=>x.k===edOpt),n=O.n.length;draft[O.k]=(draft[O.k]+ +s.dataset.step+n)%n;drawEditor()}
 });
-// left tool buttons
-document.querySelectorAll('.ed-tool').forEach(tool => {
-  tool.addEventListener('click', () => {
-    document.querySelectorAll('.ed-tool').forEach(t => t.classList.remove('on'));
-    tool.classList.add('on');
-    edActiveTool = tool.dataset.tool;
-  });
-});
-$('ed-m').addEventListener('click', e => {
-  if (e.target.id === 'ed-m') return close('ed-m');
-  const b = e.target.closest('[data-k]'); if (!b) return;
-  draft[b.dataset.k] = ['skin','hairColor','shirt'].includes(b.dataset.k) ? b.dataset.v : +b.dataset.v;
-  drawEditor();
-});
-$('ed-x').onclick = () => close('ed-m');
+const edp=$('ed-prev-container'),edw=$('ed-prev');
+edp.onmousemove=e=>{const r=edp.getBoundingClientRect();edw.style.transform=`rotateY(${((e.clientX-r.left-r.width/2)/(r.width/2))*30}deg)`};
+edp.onmouseleave=()=>edw.style.transform='rotateY(0deg)';
 $('ed-ok').onclick = async () => {
   try {
     await updateDoc(doc(db,'users',me.uid), { character: draft });

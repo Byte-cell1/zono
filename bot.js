@@ -412,15 +412,26 @@ db.collection('friendships').where('status', '==', 'pending').onSnapshot(async s
  *  Website → bot chat mirror
  * ============================================================================ */
 const seenMsgIds = new Set();
+
 app.get('/api/chats', async (req, res) => {
-  const chatsSnap = await db.collection('chats').get();
-let allMessages = [];
-for (const chatDoc of chatsSnap.docs) {
-  const msgs = await chatDoc.ref.collection('messages')
-    .where('viaTelegram', '==', true).get();
-  msgs.forEach(m => allMessages.push(m.data()));
-}
- null).onSnapshot(snap => {
+  try {
+    const chatsSnap = await db.collection('chats').get();
+    let allMessages = [];
+    for (const chatDoc of chatsSnap.docs) {
+      const msgs = await chatDoc.ref.collection('messages')
+        .where('viaTelegram', '==', true).get();
+      msgs.forEach(m => allMessages.push(m.data()));
+    }
+    res.json(allMessages);
+  } catch (e) {
+    console.log('api/chats error', e);
+    res.json([]);
+  }
+});
+
+db.collectionGroup('messages').where('viaTelegram', '==', true).onSnapshot(snap => {
+  snap.docChanges().forEach(async change => {
+    // ... rest of your code from line 424 onwards stays EXACTLY the same
   snap.docChanges().forEach(async change => {
     if (change.type !== 'added') return;
     const m = change.doc.data();

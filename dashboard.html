@@ -549,7 +549,25 @@ a{color:inherit;text-decoration:none}
 .ed-md .ed-prev{grid-area:p;max-width:120px;position:sticky;top:0}.ed-left{grid-area:l}.ed-right{grid-area:r}
 }
 
+
+
+.hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(166,120,255,.18),transparent 40%,rgba(255,51,102,.16),transparent 70%);animation:aur 18s linear infinite;pointer-events:none}@keyframes aur{to{transform:rotate(360deg)}}
+.hero-body{z-index:1}
+.hero-xp-bar i{background-image:linear-gradient(90deg,var(--mint),var(--green),var(--mint));background-size:200% 100%;animation:shim 3s linear infinite}@keyframes shim{to{background-position:-200% 0}}
+.tick{transition:transform .15s,box-shadow .25s;will-change:transform}
+.tick::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:.25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 60%)}.tick:hover::before{opacity:1}
+.tick:hover{box-shadow:0 18px 50px color-mix(in srgb,var(--c) 35%,transparent)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.qa-t{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);text-align:left;transition:.2s}
+.qa-t:hover{transform:translateY(-3px)}.qa-t:active{transform:scale(.97)}.qa-t i{color:var(--c);font-size:1.2rem;margin-bottom:6px}.qa-t b{font-size:.9rem}.qa-t small{color:var(--mut);font-size:.7rem}.qa-t.done{opacity:.65}
+.notif-banner{display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(204,255,0,.12),rgba(0,212,255,.08));border:1px solid rgba(204,255,0,.3)}.notif-banner.on{display:flex}
+.notif-banner .bi{font-size:1.3rem;color:var(--mint)}.notif-banner div{flex:1;font-size:.82rem;line-height:1.3}.notif-banner b{display:block}
+.notif-banner .go{padding:8px 14px;border-radius:10px;background:var(--mint);color:#050507;font-weight:800;font-size:.75rem}.notif-banner .x{color:var(--mut);padding:4px 8px}
+.side-section{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:18px;padding:14px}
+@media(max-width:920px){.qa{grid-template-columns:repeat(2,1fr)}.app[data-tab=games] .sec-extra{display:none}}
+
 </style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#050507"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
 <div id="offline"><i class="fa-solid fa-wifi"></i> You're offline — some features won't work</div>
@@ -602,6 +620,7 @@ a{color:inherit;text-decoration:none}
       </button>
     </div>
 
+    <div class="notif-banner sec-extra" id="notif-banner"><i class="fa-solid fa-bell bi"></i><div><b>Never miss a match</b>Get alerts for invites, messages and friend requests.</div><button class="go" id="nb-go" type="button">Enable</button><button class="x" id="nb-x" type="button" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button></div>
     <section class="hero sec-hero">
       <div class="hero-body">
         <div class="hero-info">
@@ -630,6 +649,13 @@ a{color:inherit;text-decoration:none}
           <button class="edit-float" id="hero-edit-float" title="Edit character"><i class="fa-solid fa-pen"></i></button>
         </div>
       </div>
+    </section>
+
+    <section class="qa sec-extra">
+      <button class="qa-t" id="qa-daily" type="button" style="--c:var(--mint)"><i class="fa-solid fa-gift"></i><b>Daily reward</b><small id="qa-daily-s">Claim XP</small></button>
+      <button class="qa-t" id="qa-host" type="button" style="--c:var(--flare)"><i class="fa-solid fa-bolt"></i><b>Quick match</b><small>Host a lobby</small></button>
+      <button class="qa-t" id="qa-join" type="button" style="--c:var(--teal)"><i class="fa-solid fa-key"></i><b>Join room</b><small>Enter a code</small></button>
+      <button class="qa-t" id="qa-add" type="button" style="--c:var(--violet)"><i class="fa-solid fa-user-plus"></i><b>Add friend</b><small>By Zono ID</small></button>
     </section>
 
     <section class="sec-games">
@@ -849,9 +875,9 @@ a{color:inherit;text-decoration:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs, deleteDoc, addDoc, orderBy, limit, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, getDocs, deleteDoc, addDoc, orderBy, limit, arrayUnion , increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
+import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8", authDomain: "zonoco.firebaseapp.com", projectId: "zonoco",
@@ -890,41 +916,31 @@ addEventListener('online', toggleOffline);
 addEventListener('offline', toggleOffline);
 toggleOffline();
 
-async function initNotifications() {
-  if (!messaging) return;
-  if (!('Notification' in window)) return;
-  if (Notification.permission === 'granted') { await saveFcmToken(); $('enable-notif-btn').style.display = 'none'; return; }
-  if (Notification.permission === 'denied') return;
-  $('enable-notif-btn').style.display = 'inline-flex';
-}
-async function requestNotificationPermission() {
-  if (!messaging) return toast('Notifications not supported', true);
-  try {
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') { toast('Notifications blocked.', true); return; }
-    await saveFcmToken();
-    $('enable-notif-btn').style.display = 'none';
-    toast('🔔 Notifications enabled!');
-  } catch (e) { console.error(e); toast('Could not enable notifications', true); }
-}
-async function saveFcmToken() {
-  try {
-    const token = await getToken(messaging, { vapidKey: VAPID_KEY });
-    if (!token) return;
-    await updateDoc(doc(db, 'users', me.uid), { fcmToken: token, fcmUpdatedAt: serverTimestamp() });
-  } catch (e) { console.warn('getToken failed:', e); }
-}
-function startForegroundListener() {
-  if (!messaging) return;
-  onMessage(messaging, (payload) => {
-    const title = payload.notification?.title || payload.data?.title || 'Zono';
-    const body  = payload.notification?.body  || payload.data?.body  || '';
-    toast(`${title}: ${body}`);
-    if (Notification.permission === 'granted') {
-      new Notification(title, { body, icon: '/icon-192.png', data: { url: payload.data?.url || location.href } });
-    }
-  });
-}
+let swReg=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function getSW(){if(swReg)return swReg;if(!('serviceWorker' in navigator))throw new Error('Service workers unsupported');await navigator.serviceWorker.register('/firebase-messaging-sw.js');swReg=await navigator.serviceWorker.ready;return swReg}
+function notifUI(show){const b=$('enable-notif-btn'),n=$('notif-banner');if(b)b.style.display=show?'inline-flex':'none';if(n)n.classList.toggle('on',show&&!localStorage.getItem('nbx'))}
+async function initNotifications(){
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){notifUI(isIOS&&!isStandalone);return}
+ if(Notification.permission==='granted'){notifUI(false);await saveFcmToken();return}
+ notifUI(true)}
+async function requestNotificationPermission(){
+ if(isIOS&&!isStandalone)return toast('iPhone: tap Share > Add to Home Screen, open Zono from your home screen, then enable notifications',true);
+ if(!('Notification' in window))return toast('This browser does not support notifications',true);
+ if(Notification.permission==='denied')return toast('Notifications are blocked. Allow them in your browser site settings.',true);
+ try{const p=await Notification.requestPermission();if(p!=='granted')return toast('Permission not granted',true);await saveFcmToken(true);notifUI(false);toast('🔔 Notifications enabled!')}
+ catch(e){console.error(e);toast('Could not enable: '+(e.code||e.message),true)}}
+async function saveFcmToken(loud){
+ try{if(!messaging){if(!(await isSupported()))throw new Error('Push is not supported on this browser');messaging=getMessaging(app)}
+  const reg=await getSW(),token=await getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  if(!token)throw new Error('No token returned');
+  await updateDoc(doc(db,'users',me.uid),{fcmToken:token,fcmTokens:arrayUnion(token),fcmUpdatedAt:serverTimestamp()});
+  if(!window._fg){window._fg=1;startForegroundListener()}}
+ catch(e){console.warn('FCM token:',e);if(loud)toast('Push setup failed: '+(e.code||e.message),true)}}
+function startForegroundListener(){
+ if(!messaging)return;
+ onMessage(messaging,p=>{const d=p.data||{},n=p.notification||{},title=n.title||d.title||'Zono',body=n.body||d.body||'';toast(title+': '+body);
+  if(document.hidden&&Notification.permission==='granted')getSW().then(r=>r.showNotification(title,{body,icon:'/icon-192.png',data:{url:d.url||location.href}})).catch(()=>{})})}
 
 const RANKS = [
   { id:'bronze',   name:'Bronze',    min:0,    next:500,  icon:'fa-shield-halved' },
@@ -1044,6 +1060,19 @@ $('mic-btn').onclick=async()=>{
   rec.ondataavailable=e=>recChunks.push(e.data);
   rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('mic-btn').classList.remove('rec');const dur=Math.round((Date.now()-recT0)/1000);if(dur<1)return;try{await sendVoice(new Blob(recChunks,{type:rec.mimeType||'audio/webm'}),dur)}catch(e){toast('Voice note failed',true)}};
   rec.start();$('mic-btn').classList.add('rec');toast('Recording… tap the mic again to send')}catch(e){toast('Microphone blocked',true)}};
+$('nb-go').onclick=requestNotificationPermission;
+$('nb-x').onclick=()=>{try{localStorage.setItem('nbx','1')}catch(e){}$('notif-banner').classList.remove('on')};
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function dailyState(){const d=meData||{},t=dayKey(new Date()),y=dayKey(new Date(Date.now()-864e5)),claimed=d.lastClaim===t,cur=claimed||d.lastClaim===y?(d.streak||0):0;return{claimed,next:claimed?cur:cur+1,t}}
+function renderDaily(){const s=dailyState(),e=$('qa-daily-s');if(e)e.textContent=s.claimed?`Streak: ${s.next} day${s.next>1?'s':''} ✓`:`Claim +${20+10*Math.min(s.next,7)} XP`;const b=$('qa-daily');if(b)b.classList.toggle('done',s.claimed)}
+$('qa-daily').onclick=async()=>{const s=dailyState();if(s.claimed)return toast('Come back tomorrow for more XP');const xp=20+10*Math.min(s.next,7);
+ try{await updateDoc(doc(db,'users',me.uid),{xp:increment(xp),streak:s.next,lastClaim:s.t});toast(`🎁 +${xp} XP · ${s.next}-day streak`)}catch(e){toast('Could not claim',true)}};
+$('qa-host').onclick=()=>openInvite(GAMES.find(g=>g.id==='imposter'));
+$('qa-join').onclick=()=>$('join-room-btn').click();
+$('qa-add').onclick=()=>$('fab-add').click();
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tick:not(.soon)');if(!c||e.pointerType==='touch')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ c.style.transform=`perspective(700px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateY(-4px)`;c.style.setProperty('--mx',(x+.5)*100+'%');c.style.setProperty('--my',(y+.5)*100+'%')});
+document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.tick');if(c)c.style.transform=''});
 function avatar(u, dot){
   u = u || {};
   const rank = rankFor(u.xp);
@@ -1301,7 +1330,7 @@ function updateHero(d){
   $('m-name').textContent = d.displayName || 'Player';
   $('m-rank').textContent = `${rank.name} · ${(d.xp||0).toLocaleString()} XP`;
   $('m-zid').textContent = d.zonoId || 'ZONO-••••••';
-  renderPlayed(); sbStats(d);
+  renderPlayed(); sbStats(d); renderDaily();
   if (d.telegramId) $('link-tg-btn').style.display = 'none';
   else $('link-tg-btn').style.display = 'inline-flex';
 }

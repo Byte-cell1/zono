@@ -1,5 +1,5 @@
 /* ============================================================================
- *  ZONO GAMES BOT — v2.5
+ *  ZONO GAMES BOT — v2.5 (fixed)
  *  Telegram + Firestore + FCM + chat + duel + daily reminders + promos + QR
  * ============================================================================ */
 
@@ -33,7 +33,7 @@ const ADMIN_IDS     = (process.env.ADMIN_IDS || '').split(',').map(x => x.trim()
 const WEBHOOK_URL   = process.env.WEBHOOK_URL || '';
 const PORT          = process.env.PORT || 3000;
 const BOT_SELF_URL  = process.env.BOT_SELF_URL || `https://${process.env.RENDER_EXTERNAL_HOSTNAME || 'zono-bot.onrender.com'}`;
-const STICKER_DAILY = process.env.STICKER_DAILY || ''; // optional Telegram sticker file_id
+const STICKER_DAILY = process.env.STICKER_DAILY || '';
 
 const bot = WEBHOOK_URL
   ? new TelegramBot(token, { webHook: { port: PORT } })
@@ -413,36 +413,23 @@ db.collection('friendships').where('status', '==', 'pending').onSnapshot(async s
  * ============================================================================ */
 const seenMsgIds = new Set();
 
-app.get('/api/chats', async (req, res) => {
-  try {
-    const chatsSnap = await db.collection('chats').get();
-    let allMessages = [];
-    for (const chatDoc of chatsSnap.docs) {
-      const msgs = await chatDoc.ref.collection('messages')
-        .where('viaTelegram', '==', true).get();
-      msgs.forEach(m => allMessages.push(m.data()));
-    }
-    res.json(allMessages);
-  } catch (e) {
-    console.log('api/chats error', e);
-    res.json([]);
-  }
-});
-
-db.collectionGroup('messages').where('viaTelegram', '==', true).onSnapshot(snap => {
-  snap.docChanges().forEach(async change => {
-    // ... rest of your code from line 424 onwards stays EXACTLY the same
+db.collectionGroup('messages').onSnapshot(snap => {
   snap.docChanges().forEach(async change => {
     if (change.type !== 'added') return;
     const m = change.doc.data();
-    if (!m || !m.senderId || m.viaTelegram) return;
+    if (!m || !m.senderId) return;
+    if (m.viaTelegram === true) return;          // skip messages that came FROM Telegram
     if (seenMsgIds.has(change.doc.id)) return;
     seenMsgIds.add(change.doc.id);
+
     const roomRef = change.doc.ref.parent.parent;
     if (!roomRef) return;
     const chatDoc = await roomRef.get();
     const chatData = chatDoc.exists ? chatDoc.data() : null;
-    if (!chatData || !chatData.participants) return;
+    if (!chatData || !chatData.participants) {
+      console.log('[chat mirror] no participants for', roomRef.id);
+      return;
+    }
     const [a, b] = chatData.participants;
     const recipientId = (m.senderId === a) ? b : a;
     const recipient = await findUser(recipientId);
@@ -456,12 +443,11 @@ db.collectionGroup('messages').where('viaTelegram', '==', true).onSnapshot(snap 
 }, err => console.error('chat mirror:', err.message));
 
 /* ============================================================================
- *  Daily reminder cron (every hour, sends if not claimed and hour is 9 UTC+... )
+ *  Daily reminder cron
  * ============================================================================ */
 async function dailyReminderTick() {
   const now = new Date();
   const hour = now.getUTCHours();
-  // Send around 9:00 UTC (or 8-10 to be safe)
   if (hour !== 9) return;
   const today = now.toISOString().slice(0, 10);
   try {
@@ -485,8 +471,7 @@ async function dailyReminderTick() {
     console.log(`Daily reminders sent to ${sent} users`);
   } catch (e) { console.error('daily cron:', e); }
 }
-setInterval(dailyReminderTick, 60 * 60 * 1000); // every hour
-// also run once at startup (for immediate testing)
+setInterval(dailyReminderTick, 60 * 60 * 1000);
 setTimeout(dailyReminderTick, 15 * 1000);
 
 /* ============================================================================
@@ -547,7 +532,7 @@ function newTtt(userId, chatId, difficulty = 'hard') {
 /* ============================================================================
  *  Duel state
  * ============================================================================ */
-const duelInvites = new Map(); // token -> { fromUid, toUid, gameId, createdAt }
+const duelInvites = new Map();
 
 /* ============================================================================
  *  Commands
@@ -1055,7 +1040,6 @@ bot.on('callback_query', async (q) => {
       const to = await findUser(duel.toUid);
       if (!from || !to) return bot.answerCallbackQuery(q.id, { text: 'User not found' });
 
-      // Create a War Mode lobby with both players
       const m = await db.collection('warMatches').add({
         gameId: 'war', players: [from.id, to.id], host: from.id,
         maxPlayers: 8, status: 'active', phase: 'lobby',
@@ -1099,7 +1083,6 @@ bot.on('callback_query', async (q) => {
     if (data === 'menu_help') { bot.answerCallbackQuery(q.id); return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/help' }); }
     if (data === 'menu_duel') {
       bot.answerCallbackQuery(q.id);
-      // delegate to duel flow
       return bot.emit('text', { from: q.from, chat: { id: chatId }, text: '/duel' });
     }
     if (data === 'menu_settings') {
@@ -1207,7 +1190,6 @@ bot.onText(/\/give\s+(\S+)\s+(\d+)/, async (msg, match) => {
   await sendPushToUser(u.id, '🎁 Bonus XP', `You received ${amount} XP from an admin!`);
 });
 
-/* ---------- Admin: create promo code ---------- */
 bot.onText(/\/promo\s+(\S+)\s+(\d+)(?:\s+(\d+))?/, async (msg, match) => {
   if (!isAdmin(msg.from.id)) return bot.sendMessage(msg.chat.id, '⛔ Admin only');
   const code = match[1].trim().toUpperCase();

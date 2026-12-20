@@ -412,7 +412,14 @@ db.collection('friendships').where('status', '==', 'pending').onSnapshot(async s
  *  Website → bot chat mirror
  * ============================================================================ */
 const seenMsgIds = new Set();
-db.collectionGroup('messages').where('viaTelegram', '==', null).onSnapshot(snap => {
+const chatsSnap = await db.collection('chats').get();
+let allMessages = [];
+for (const chatDoc of chatsSnap.docs) {
+  const msgs = await chatDoc.ref.collection('messages')
+    .where('viaTelegram', '==', true).get();
+  msgs.forEach(m => allMessages.push(m.data()));
+}
+ null).onSnapshot(snap => {
   snap.docChanges().forEach(async change => {
     if (change.type !== 'added') return;
     const m = change.doc.data();

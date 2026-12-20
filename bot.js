@@ -412,7 +412,8 @@ db.collection('friendships').where('status', '==', 'pending').onSnapshot(async s
  *  Website → bot chat mirror
  * ============================================================================ */
 const seenMsgIds = new Set();
-const chatsSnap = await db.collection('chats').get();
+app.get('/api/chats', async (req, res) => {
+  const chatsSnap = await db.collection('chats').get();
 let allMessages = [];
 for (const chatDoc of chatsSnap.docs) {
   const msgs = await chatDoc.ref.collection('messages')

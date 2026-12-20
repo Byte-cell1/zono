@@ -1062,11 +1062,11 @@ $('mic-btn').onclick=async()=>{
   rec.start();$('mic-btn').classList.add('rec');toast('Recording… tap the mic again to send')}catch(e){toast('Microphone blocked',true)}};
 $('nb-go').onclick=requestNotificationPermission;
 $('nb-x').onclick=()=>{try{localStorage.setItem('nbx','1')}catch(e){}$('notif-banner').classList.remove('on')};
-const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function dailyState(){const d=meData||{},t=dayKey(new Date()),y=dayKey(new Date(Date.now()-864e5)),claimed=d.lastClaim===t,cur=claimed||d.lastClaim===y?(d.streak||0):0;return{claimed,next:claimed?cur:cur+1,t}}
-function renderDaily(){const s=dailyState(),e=$('qa-daily-s');if(e)e.textContent=s.claimed?`Streak: ${s.next} day${s.next>1?'s':''} ✓`:`Claim +${20+10*Math.min(s.next,7)} XP`;const b=$('qa-daily');if(b)b.classList.toggle('done',s.claimed)}
-$('qa-daily').onclick=async()=>{const s=dailyState();if(s.claimed)return toast('Come back tomorrow for more XP');const xp=20+10*Math.min(s.next,7);
- try{await updateDoc(doc(db,'users',me.uid),{xp:increment(xp),streak:s.next,lastClaim:s.t});toast(`🎁 +${xp} XP · ${s.next}-day streak`)}catch(e){toast('Could not claim',true)}};
+const isoDay=d=>d.toISOString().slice(0,10),bonusFor=n=>50+Math.min(n*10,100);
+function dailyState(){const d=meData||{},t=isoDay(new Date()),y=isoDay(new Date(Date.now()-864e5)),claimed=d.lastDaily===t,cur=claimed||d.lastDaily===y?(d.dailyStreak||0):0;return{claimed,next:claimed?cur:cur+1,t}}
+function renderDaily(){const s=dailyState(),e=$('qa-daily-s');if(e)e.textContent=s.claimed?`Streak: ${s.next} day${s.next>1?'s':''} ✓`:`Claim +${bonusFor(s.next)} XP`;const b=$('qa-daily');if(b)b.classList.toggle('done',s.claimed)}
+$('qa-daily').onclick=async()=>{const s=dailyState();if(s.claimed)return toast('Come back tomorrow for more XP');const xp=bonusFor(s.next);
+ try{await updateDoc(doc(db,'users',me.uid),{xp:increment(xp),dailyStreak:s.next,lastDaily:s.t});toast(`🎁 +${xp} XP · ${s.next}-day streak`)}catch(e){toast('Could not claim',true)}};
 $('qa-host').onclick=()=>openInvite(GAMES.find(g=>g.id==='imposter'));
 $('qa-join').onclick=()=>$('join-room-btn').click();
 $('qa-add').onclick=()=>$('fab-add').click();

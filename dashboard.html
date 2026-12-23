@@ -1050,7 +1050,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('.vn-p');if(!b)re
  vnEl=v;vnAudio=new Audio(v.dataset.src);const ic=v.querySelector('.vn-p i'),stop=()=>{v.classList.remove('play');ic.className='fa-solid fa-play'};
  vnAudio.onplay=()=>{v.classList.add('play');ic.className='fa-solid fa-pause'};vnAudio.onpause=stop;vnAudio.onended=stop;vnAudio.play().catch(()=>{})});
 async function sendVoice(blob,dur){if(!chatFriend)return;const r=roomOf(chatFriend.uid),sRef=storageRef(storage,`chat-audio/${r}/${Date.now()}.webm`);await uploadBytes(sRef,blob);const audioUrl=await getDownloadURL(sRef);
- await addDoc(collection(db,'chats',r,'messages'),{senderId:me.uid,text:'',audioUrl,dur,createdAt:serverTimestamp()});
+ await addDoc(collection(db, 'chats', roomId, 'messages'), {
+  senderId: me.uid,
+  text: messageText,
+  createdAt: serverTimestamp(),
+  isPushSent: false          // <-- ADD THIS 
+});
  await setDoc(doc(db,'chats',r),{participants:[me.uid,chatFriend.uid],lastMessage:'🎤 Voice message',lastSender:me.uid,lastAt:serverTimestamp(),typing:{[me.uid]:0}},{merge:true})}
 let rec=null,recChunks=[],recT0=0;
 $('mic-btn').onclick=async()=>{

@@ -5,6 +5,7 @@ main = "worker.js"
 [assets]
 directory = "./"
 binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[kv_namespaces]]
 binding = "OTP_KV"

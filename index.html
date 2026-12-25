@@ -26,7 +26,7 @@
 <meta property="og:image" content="https://byte-cell1.github.io/zono/favicon.png">
 <meta property="og:url" content="https://byte-cell1.github.io/zono/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050507'/><text x='50' y='68' font-size='56' text-anchor='middle'>🎄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050507'/><path d='M50 15 L58 38 L82 38 L63 53 L70 78 L50 63 L30 78 L37 53 L18 38 L42 38 Z' fill='%23ffd166'/></svg>">
 <title>Zono | Christmas & New Year Bonuses — Play. Compete. Celebrate.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -317,62 +317,84 @@ a.game-card{display:block}
 @media(prefers-reduced-motion:reduce){.picks{overflow-x:auto}.picks-track{animation:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
-/* ===== FESTIVE CHRISTMAS / NEW YEAR ADDITIONS ===== */
+/* ===== FESTIVE CHRISTMAS / NEW YEAR THEME ===== */
 :root{
-  --xmas-red:#e63946;
-  --xmas-green:#2a9d8f;
+  --xmas-red:#c1121f;
+  --xmas-red-dark:#8b0d17;
+  --xmas-green:#1f8a5b;
+  --xmas-green-dark:#145c3c;
   --xmas-gold:#ffd166;
-  --snow:#f0f4f8;
-  --xmas-glow:rgba(255,209,102,.55);
+  --xmas-gold-dark:#e6b800;
+  --xmas-glow:rgba(255,209,102,.5);
 }
 body{
-  background: radial-gradient(ellipse at 20% 30%, rgba(42,157,143,.12), transparent 55%),
-              radial-gradient(ellipse at 80% 60%, rgba(230,57,70,.12), transparent 55%),
+  background: radial-gradient(ellipse at 20% 30%, rgba(31,138,91,.10), transparent 55%),
+              radial-gradient(ellipse at 80% 60%, rgba(193,18,31,.10), transparent 55%),
               #050507;
 }
 .hero{
-  background: radial-gradient(ellipse at 75% 40%, rgba(255,209,102,.12), transparent 55%),
-              radial-gradient(ellipse at 20% 70%, rgba(230,57,70,.1), transparent 50%),
+  background: radial-gradient(ellipse at 75% 40%, rgba(255,209,102,.10), transparent 55%),
+              radial-gradient(ellipse at 20% 70%, rgba(193,18,31,.08), transparent 50%),
               #050507;
 }
 .hero h1 span{ -webkit-text-stroke:1px var(--xmas-gold); text-shadow:0 0 40px var(--xmas-glow); }
 .hero-tag{ color: var(--xmas-gold); }
 .hero-tag::before{ background: var(--xmas-gold); box-shadow:0 0 10px var(--xmas-gold); }
 
+/* Snowflakes */
 .snowflake{
-  position:fixed; top:-10vh; color:#fff; font-size:1.2rem;
-  pointer-events:none; z-index:1; opacity:.7;
+  position:fixed; top:-10vh; color:#fff; font-size:1rem;
+  pointer-events:none; z-index:1; opacity:.5;
   animation: snowFall linear infinite;
-  text-shadow:0 0 6px rgba(255,255,255,.8);
 }
 @keyframes snowFall{
-  0%{ transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:.9; }
-  100%{ transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:.2; }
+  0%{ transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:.7; }
+  100%{ transform:translateY(110vh) translateX(30px) rotate(360deg); opacity:.1; }
 }
 
-/* Festive banner */
-.festive-banner{
-  background: linear-gradient(90deg, var(--xmas-red), var(--xmas-green), var(--xmas-red));
+/* Header wrapper with festive banner */
+#site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  z-index:1000;
+}
+#site-header .festive-banner{
+  background: linear-gradient(90deg, var(--xmas-red-dark), var(--xmas-green-dark), var(--xmas-red-dark));
   background-size: 300% 100%;
-  animation: bannerShift 6s ease infinite;
-  padding: 12px 0;
+  animation: bannerShift 8s ease infinite;
+  padding: 8px 0;
   text-align: center;
   font-family: var(--fh);
-  font-size: .85rem;
+  font-size: .72rem;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1.8px;
   color: #fff;
-  text-shadow: 0 2px 8px rgba(0,0,0,.6);
-  position: relative;
-  z-index: 999;
-  border-bottom: 2px solid var(--xmas-gold);
+  text-shadow: 0 1px 6px rgba(0,0,0,.6);
+  border-bottom: 1px solid rgba(255,209,102,.6);
+  line-height: 1.4;
 }
 @keyframes bannerShift{
   0%{ background-position: 0% 50%; }
   50%{ background-position: 100% 50%; }
   100%{ background-position: 0% 50%; }
 }
-.festive-banner i{ color: var(--xmas-gold); margin: 0 8px; }
+#site-header .festive-banner i{ color: var(--xmas-gold); margin: 0 8px; }
+#site-header header{
+  position:relative;
+  padding:16px 0;
+  border-bottom:1px solid transparent;
+  transition:var(--t);
+  background:transparent;
+}
+#site-header.scrolled header{
+  background:rgba(5,5,7,.85);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.hero{padding-top:160px;}
 
 /* Bonus cards */
 .bonus-grid{
@@ -383,7 +405,7 @@ body{
 }
 .bonus-card{
   background: linear-gradient(145deg, #1a0a0a, #0a0a0a);
-  border: 1px solid rgba(255,209,102,.25);
+  border: 1px solid rgba(255,209,102,.22);
   border-radius: 12px;
   padding: 36px 28px;
   text-align: center;
@@ -394,21 +416,21 @@ body{
 .bonus-card::before{
   content:'';
   position:absolute; inset:0;
-  background: radial-gradient(circle at 50% 0%, rgba(255,209,102,.12), transparent 70%);
+  background: radial-gradient(circle at 50% 0%, rgba(255,209,102,.10), transparent 70%);
   pointer-events:none;
 }
 .bonus-card:hover{
   transform: translateY(-8px);
   border-color: var(--xmas-gold);
-  box-shadow: 0 20px 50px rgba(0,0,0,.7), 0 0 40px rgba(255,209,102,.15);
+  box-shadow: 0 20px 50px rgba(0,0,0,.7), 0 0 40px rgba(255,209,102,.12);
 }
 .bonus-icon{
-  font-size: 2.6rem;
+  font-size: 2.4rem;
   color: var(--xmas-gold);
   margin-bottom: 20px;
-  filter: drop-shadow(0 0 16px var(--xmas-glow));
+  filter: drop-shadow(0 0 14px var(--xmas-glow));
 }
-.bonus-card h3{ font-size: 1.25rem; margin-bottom: 12px; color: var(--xmas-gold); }
+.bonus-card h3{ font-size: 1.2rem; margin-bottom: 12px; color: var(--xmas-gold); }
 .bonus-card p{ color: var(--muted); font-size: .95rem; margin-bottom: 18px; }
 .bonus-badge{
   display: inline-block;
@@ -421,17 +443,17 @@ body{
   letter-spacing: 1px;
   border-radius: 3px;
   text-transform: uppercase;
-  box-shadow: 0 0 16px rgba(230,57,70,.5);
+  box-shadow: 0 0 14px rgba(193,18,31,.5);
 }
 
 /* Festive marquee */
-.marquee{ border-color: rgba(255,209,102,.2); background: linear-gradient(90deg, #0a1510, #120a0a); }
+.marquee{ border-color: rgba(255,209,102,.18); background: linear-gradient(90deg, #0a1510, #120a0a); }
 .track span i{ color: var(--xmas-gold); }
 
 /* Countdown festive */
 .countdown{
-  background: linear-gradient(90deg, rgba(230,57,70,.12), rgba(42,157,143,.12), rgba(255,209,102,.12));
-  border-bottom: 1px solid rgba(255,209,102,.25);
+  background: linear-gradient(90deg, rgba(193,18,31,.10), rgba(31,138,91,.10), rgba(255,209,102,.10));
+  border-bottom: 1px solid rgba(255,209,102,.22);
 }
 .timer div{ border-color: var(--xmas-gold); background: #0a0a0a; }
 .timer b{ color: var(--xmas-gold); text-shadow: 0 0 14px var(--xmas-glow); }
@@ -446,7 +468,7 @@ body{
 
 /* Section backgrounds with festive tint */
 .games-section{
-  background: radial-gradient(circle at top center, rgba(42,157,143,.08) 0%, var(--bg) 70%);
+  background: radial-gradient(circle at top center, rgba(31,138,91,.07) 0%, var(--bg) 70%);
 }
 
 /* Newsletter festive */
@@ -457,39 +479,39 @@ body{
 .newsletter-box h2{ color: #fff; }
 .newsletter-box p{ color: rgba(255,255,255,.9); }
 .newsletter-form button{ background: var(--xmas-gold); color: #1a0a0a; }
-.newsletter-form button:hover{ background: #e6b800; }
+.newsletter-form button:hover{ background: var(--xmas-gold-dark); }
 
 /* Footer festive */
-footer{ border-top: 2px solid rgba(255,209,102,.2); }
+footer{ border-top: 2px solid rgba(255,209,102,.18); }
 .footer-bottom{ color: rgba(255,209,102,.7); }
 
 /* Portal rings festive */
 .r1{ border-color: var(--xmas-gold); box-shadow: 0 0 60px var(--xmas-glow), inset 0 0 60px var(--xmas-glow); }
-.r2{ border-color: rgba(255,209,102,.6); }
+.r2{ border-color: rgba(255,209,102,.55); }
 .r3{ border-color: var(--xmas-red); box-shadow: 0 0 40px var(--xmas-red), inset 0 0 40px var(--xmas-red); }
-.core{ background: radial-gradient(circle,#000 25%, rgba(255,209,102,.5) 70%, transparent 72%); }
+.core{ background: radial-gradient(circle,#000 25%, rgba(255,209,102,.45) 70%, transparent 72%); }
 .portal i{ color: var(--xmas-gold); filter: drop-shadow(0 0 20px var(--xmas-gold)); }
 
 /* Chip festive */
-.chip{ border-color: rgba(255,209,102,.35); }
+.chip{ border-color: rgba(255,209,102,.3); }
 .chip i, .chip .live{ color: var(--xmas-gold); }
 .live{ background: var(--xmas-gold); box-shadow: 0 0 10px var(--xmas-gold); }
 
 /* Feature card hover */
-.feature-card:hover{ border-color: rgba(255,209,102,.35); }
+.feature-card:hover{ border-color: rgba(255,209,102,.3); }
 .feature-card::after{ background: var(--xmas-gold); box-shadow: 0 0 20px var(--xmas-glow); }
-.feature-icon{ background: rgba(255,209,102,.08); color: var(--xmas-gold); }
+.feature-icon{ background: rgba(255,209,102,.07); color: var(--xmas-gold); }
 .feature-card:hover .feature-icon{ background: var(--xmas-gold); color: #000; box-shadow: 0 0 30px var(--xmas-glow); }
 
 /* Steps number */
 .step::before{ -webkit-text-stroke:1px var(--xmas-gold); }
 
 /* FAQ */
-.faq details[open]{ border-color: rgba(255,209,102,.4); }
+.faq details[open]{ border-color: rgba(255,209,102,.35); }
 .faq summary::after{ color: var(--xmas-gold); }
 
 /* Badge */
-.badge{ background: var(--xmas-red); color: #fff; box-shadow: 0 0 14px rgba(230,57,70,.6); }
+.badge{ background: var(--xmas-red); color: #fff; box-shadow: 0 0 12px rgba(193,18,31,.55); }
 
 /* Play icon */
 .play-icon{ background: var(--xmas-gold); color: #000; box-shadow: 0 0 30px var(--xmas-glow); }
@@ -498,7 +520,7 @@ footer{ border-top: 2px solid rgba(255,209,102,.2); }
 .game-category{ color: var(--xmas-gold); }
 
 /* Picks hover */
-.pick:hover{ border-color: rgba(255,209,102,.5); box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 30px rgba(255,209,102,.12); }
+.pick:hover{ border-color: rgba(255,209,102,.45); box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 30px rgba(255,209,102,.10); }
 
 /* View all */
 .view-all{ color: var(--xmas-gold); }
@@ -506,7 +528,7 @@ footer{ border-top: 2px solid rgba(255,209,102,.2); }
 /* Cursor */
 .cursor-dot{ background: var(--xmas-gold); box-shadow: 0 0 10px var(--xmas-gold); }
 .cursor-outline{ border-color: var(--xmas-gold); }
-.cursor-outline.hover{ background: rgba(255,209,102,.1); }
+.cursor-outline.hover{ background: rgba(255,209,102,.08); }
 
 /* Progress bar */
 #progress{ background: var(--xmas-gold); box-shadow: 0 0 12px var(--xmas-gold); }
@@ -518,14 +540,14 @@ footer{ border-top: 2px solid rgba(255,209,102,.2); }
 ::-webkit-scrollbar-thumb{ background: var(--xmas-gold); }
 
 /* Feature mini */
-.feature-mini{ border-color: rgba(255,209,102,.4); }
+.feature-mini{ border-color: rgba(255,209,102,.35); }
 .feature-mini small{ color: var(--xmas-gold); }
 .feature-mini i{ color: var(--xmas-gold); }
 .feature-mini:hover{ border-color: var(--xmas-gold); }
 
 /* Search */
 .search i{ color: var(--xmas-gold); }
-.search input:focus{ border-color: var(--xmas-gold); box-shadow: 0 0 18px rgba(255,209,102,.15); }
+.search input:focus{ border-color: var(--xmas-gold); box-shadow: 0 0 18px rgba(255,209,102,.12); }
 
 /* Filters */
 .filter:hover{ border-color: var(--xmas-gold); color: var(--xmas-gold); }
@@ -535,82 +557,76 @@ footer{ border-top: 2px solid rgba(255,209,102,.2); }
 .stat b{ color: var(--xmas-gold); text-shadow: 0 0 18px var(--xmas-glow); }
 
 /* Mobile menu festive */
-.mobile-menu{ background: linear-gradient(160deg,#1a0a0a,#050507 70%); border-left-color: rgba(255,209,102,.3); }
+.mobile-menu{ background: linear-gradient(160deg,#1a0a0a,#050507 70%); border-left-color: rgba(255,209,102,.25); }
 .mm-nav a i{ color: var(--xmas-gold); }
-.mm-nav a:hover{ background: rgba(255,209,102,.07); border-color: rgba(255,209,102,.3); color: var(--xmas-gold); }
-.mm-close{ border-color: rgba(255,209,102,.4); background: rgba(255,209,102,.08); color: var(--xmas-gold); }
-.menu-toggle{ background: rgba(255,209,102,.08); border-color: rgba(255,209,102,.4); }
+.mm-nav a:hover{ background: rgba(255,209,102,.06); border-color: rgba(255,209,102,.25); color: var(--xmas-gold); }
+.mm-close{ border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.07); color: var(--xmas-gold); }
+.menu-toggle{ background: rgba(255,209,102,.07); border-color: rgba(255,209,102,.35); }
 .menu-toggle span{ background: var(--xmas-gold); }
 .menu-toggle:hover{ background: var(--xmas-gold); box-shadow: 0 0 20px var(--xmas-glow); }
 .menu-toggle:hover span{ background: #000; }
 
-/* xmas-v2 */
-.script{font-family:'Mountains of Christmas',cursive;font-size:clamp(1.8rem,5vw,3rem);background:linear-gradient(90deg,#ffd166,#fff,#ffd166);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shT 4s linear infinite}@keyframes shT{to{background-position:200% 0}}
-.hero{background:radial-gradient(ellipse at 75% 40%,rgba(255,209,102,.12),transparent 55%),radial-gradient(ellipse at 20% 70%,rgba(230,57,70,.1),transparent 50%)}
-.aurora{position:fixed;inset:-20% -10% auto -10%;height:70vh;z-index:0;pointer-events:none;opacity:.35;background:radial-gradient(40% 60% at 20% 40%,rgba(42,157,143,.55),transparent 70%),radial-gradient(35% 55% at 65% 30%,rgba(230,57,70,.35),transparent 70%),radial-gradient(30% 50% at 85% 55%,rgba(255,209,102,.3),transparent 70%);filter:blur(50px);animation:aur 22s ease-in-out infinite alternate}@keyframes aur{to{transform:translateX(6%) skewX(-6deg);opacity:.5}}
-.xl{position:fixed;top:0;left:0;right:0;height:22px;z-index:1900;display:flex;justify-content:space-around;pointer-events:none}
-.xl::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;background:#1b1b1b}
-.xl i{width:9px;height:13px;margin-top:3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:bulb 1.6s ease-in-out infinite alternate}@keyframes bulb{from{opacity:.35}to{opacity:1}}
-.festive-banner{padding-top:26px}
-.sleigh{position:fixed;top:14%;left:-25%;font-size:2.6rem;z-index:1;pointer-events:none;white-space:nowrap;animation:fly 32s linear infinite;filter:drop-shadow(0 0 10px rgba(255,209,102,.6))}@keyframes fly{0%{left:-25%;transform:translateY(0)}50%{transform:translateY(-40px)}100%{left:110%;transform:translateY(10px)}}
-.logo::before{content:'🎅';font-size:1.15rem;margin-right:-6px;transform:rotate(-12deg)}
-.tree{position:relative;z-index:2;width:46%;filter:drop-shadow(0 0 18px rgba(255,209,102,.55))}.tree .o{animation:twk 1.4s infinite alternate}@keyframes twk{from{opacity:.3}to{opacity:1}}
-footer{position:relative}footer::before{content:"";position:absolute;top:-14px;left:0;right:0;height:16px;background:radial-gradient(circle at 12px 16px,#f0f4f8 0 13px,transparent 14px) 0 0/34px 16px repeat-x}
-.bonus-card{border-top:3px solid var(--xmas-red);backdrop-filter:blur(6px)}
-.ny-box{text-align:center;border:1px solid rgba(255,209,102,.3);border-radius:16px;padding:56px 24px;background:radial-gradient(circle at 50% 0%,rgba(230,57,70,.18),transparent 60%),linear-gradient(145deg,#0f1a14,#12090a);position:relative;overflow:hidden}
-.ny-box h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:6px 0 26px}.ny-box h2 span{color:var(--xmas-gold)}
+/* New Year countdown box */
+.ny-box{text-align:center;border:1px solid rgba(255,209,102,.25);border-radius:16px;padding:50px 24px;background:radial-gradient(circle at 50% 0%,rgba(193,18,31,.15),transparent 60%),linear-gradient(145deg,#0f1a14,#12090a);position:relative;overflow:hidden}
+.ny-box h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0 26px}.ny-box h2 span{color:var(--xmas-gold)}
 .ny-timer{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:30px}
-.ny-timer div{min-width:92px;padding:16px 10px;background:#000;border:1px solid var(--xmas-gold);border-radius:10px;box-shadow:0 0 24px rgba(255,209,102,.15)}
-.ny-timer b{display:block;font-family:var(--fh);font-size:2.2rem;color:var(--xmas-gold);text-shadow:0 0 16px var(--xmas-glow)}.ny-timer span{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.ny-timer div{min-width:90px;padding:16px 10px;background:#000;border:1px solid var(--xmas-gold);border-radius:10px;box-shadow:0 0 24px rgba(255,209,102,.12)}
+.ny-timer b{display:block;font-family:var(--fh);font-size:2rem;color:var(--xmas-gold);text-shadow:0 0 16px var(--xmas-glow)}.ny-timer span{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
 .ny-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.gift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px;max-width:760px;margin:34px auto 18px}
-.gift{font-size:3rem;padding:22px 0;border:1px solid rgba(255,209,102,.25);border-radius:14px;background:linear-gradient(145deg,#1a0a0a,#0a0a0a);transition:var(--t);animation:bob 3s ease-in-out infinite;animation-delay:var(--d)}@keyframes bob{50%{transform:translateY(-8px)}}
-.gift:hover{transform:scale(1.1) rotate(-4deg);border-color:var(--xmas-gold);box-shadow:0 0 30px var(--xmas-glow)}.gift.open{animation:none;border-color:var(--xmas-gold);background:rgba(255,209,102,.12)}
-#gift-msg{font-size:1.1rem;color:var(--text);min-height:1.6em}#gift-msg a{color:var(--xmas-gold);text-decoration:underline}
-.xpop{position:fixed;inset:0;z-index:3500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);padding:18px}.xpop.open{display:flex}
-.xp-box{position:relative;display:grid;grid-template-columns:1fr 1.2fr;width:min(720px,100%);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px #000;animation:popIn .5s cubic-bezier(.16,1,.3,1)}@keyframes popIn{from{transform:scale(.85);opacity:0}}
-.xp-art{display:flex;align-items:center;justify-content:center;font-size:7rem;background:radial-gradient(circle,#c1121f,#6a040f);min-height:240px}
-.xp-body{background:#f7f3ee;color:#1a0a0a;padding:34px 28px}.xp-body small{letter-spacing:3px;font-family:var(--fh);font-size:.7rem}.xp-body h3{font-size:1.8rem;margin:6px 0 10px}.xp-body h3 span{color:#c1121f}.xp-body p{color:#444;margin-bottom:16px}
-.xp-code{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px dashed #c1121f;padding:8px 12px;margin-bottom:16px;font-family:var(--fh)}.xp-code button{background:#c1121f;color:#fff;border:0;padding:6px 14px;font-family:var(--fh);font-size:.7rem}
-.xp-x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#0003;color:#fff;font-size:1rem}
-#fw{position:fixed;inset:0;z-index:1500;pointer-events:none}
-.snd-btn{position:fixed;left:22px;bottom:24px;width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,209,102,.5);background:#120a0a;font-size:1.4rem;z-index:900;box-shadow:0 0 20px rgba(255,209,102,.25)}
-@media(max-width:640px){.xp-box{grid-template-columns:1fr}.xp-art{min-height:120px;font-size:4rem}.sleigh{font-size:1.8rem}}
 
-</style></style>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+/* Gift grid */
+.gift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px;max-width:760px;margin:34px auto 18px}
+.gift{font-size:2.4rem;padding:20px 0;border:1px solid rgba(255,209,102,.22);border-radius:14px;background:linear-gradient(145deg,#1a0a0a,#0a0a0a);transition:var(--t);animation:bob 3s ease-in-out infinite;animation-delay:var(--d);cursor:none;color:var(--xmas-gold)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.gift:hover{transform:scale(1.08) rotate(-3deg);border-color:var(--xmas-gold);box-shadow:0 0 30px var(--xmas-glow)}
+.gift.open{animation:none;border-color:var(--xmas-gold);background:rgba(255,209,102,.10)}
+#gift-msg{font-size:1.05rem;color:var(--text);min-height:1.6em}
+#gift-msg a{color:var(--xmas-gold);text-decoration:underline}
+
+/* Audio button */
+.snd-btn{position:fixed;left:22px;bottom:24px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,209,102,.45);background:#120a0a;font-size:1.2rem;z-index:900;box-shadow:0 0 20px rgba(255,209,102,.2);color:var(--xmas-gold);display:flex;align-items:center;justify-content:center;transition:var(--t)}
+.snd-btn:hover{background:var(--xmas-gold);color:#000;box-shadow:0 0 30px var(--xmas-glow)}
+
+@media(max-width:640px){
+.gift{font-size:1.8rem;padding:14px 0}
+.ny-timer div{min-width:70px}
+.ny-timer b{font-size:1.5rem}
+.snd-btn{width:42px;height:42px;left:14px;bottom:16px}
+}
+</style>
 </head>
 <body>
 
 <!-- Snowflakes -->
 <div id="snow-container"></div>
 
-<!-- Festive banner -->
-<div class="festive-banner">
-  <i class="fa-solid fa-gift"></i> CHRISTMAS &amp; NEW YEAR BONUS EVENT — DOUBLE XP ALL WEEK! <i class="fa-solid fa-star"></i> <i class="fa-solid fa-gift"></i>
+<!-- Header Wrapper: Festive banner + fixed header -->
+<div id="site-header">
+  <div class="festive-banner">
+    <i class="fa-solid fa-gift"></i> CHRISTMAS &amp; NEW YEAR BONUS EVENT — DOUBLE XP ALL WEEK! <i class="fa-solid fa-star"></i>
+  </div>
+  <header id="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo"><i class="fa-solid fa-gamepad"></i> ZONO</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Games</a></li>
+        <li><a href="leaderboard.html">Leaderboards</a></li>
+        <li><a href="tournaments.html">Tournaments</a></li>
+        <li><a href="community.html">Community</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="signup.html" class="btn btn-primary">Claim Bonus</a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
 </div>
 
 <div class="cursor-dot" id="cursor-dot"></div>
 <div class="cursor-outline" id="cursor-outline"></div>
 <div id="loader"><div class="ld-logo"><i class="fa-solid fa-gamepad"></i> ZONO</div><div class="ld-bar"><span></span></div></div>
 <div id="progress"></div>
-
-<header id="header">
-  <div class="container nav-container">
-    <a href="index.html" class="logo"><i class="fa-solid fa-gamepad"></i> ZONO</a>
-    <ul class="nav-links">
-      <li><a href="dashboard.html">Games</a></li>
-      <li><a href="leaderboard.html">Leaderboards</a></li>
-      <li><a href="tournaments.html">Tournaments</a></li>
-      <li><a href="community.html">Community</a></li>
-    </ul>
-    <div class="nav-actions">
-      <a href="login.html" class="btn btn-outline">Login</a>
-      <a href="signup.html" class="btn btn-primary">Claim Bonus</a>
-      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</header>
 
 <div id="menu-backdrop"></div>
 <aside class="mobile-menu" id="mobile-menu" aria-hidden="true" aria-label="Main menu">
@@ -658,7 +674,7 @@ footer{position:relative}footer::before{content:"";position:absolute;top:-14px;l
     <div class="portal-wrap" aria-hidden="true">
       <div class="portal">
         <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-        <div class="core"></div><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon class="o" points="60,4 65,19 81,19 68,29 73,45 60,36 47,45 52,29 39,19 55,19" fill="#ffd166"/><polygon points="60,28 92,68 28,68" fill="#1f8a5b"/><polygon points="60,50 100,100 20,100" fill="#26a06c"/><polygon points="60,76 108,130 12,130" fill="#2fbf80"/><rect x="54" y="130" width="12" height="16" fill="#7a4a24"/><g><circle class="o" cx="60" cy="60" r="4" fill="#e63946"/><circle class="o" cx="48" cy="88" r="4" fill="#ffd166" style="animation-delay:.3s"/><circle class="o" cx="74" cy="92" r="4" fill="#4cc9f0" style="animation-delay:.6s"/><circle class="o" cx="38" cy="118" r="4" fill="#e63946" style="animation-delay:.2s"/><circle class="o" cx="64" cy="114" r="4" fill="#ffd166" style="animation-delay:.5s"/><circle class="o" cx="86" cy="120" r="4" fill="#4cc9f0" style="animation-delay:.8s"/></g></svg>
+        <div class="core"></div><i class="fa-solid fa-snowflake"></i>
       </div>
       <div class="chip c1"><span class="live"></span> Players online</div>
       <div class="chip c2"><i class="fa-solid fa-gift"></i> Christmas bonus</div>
@@ -723,9 +739,24 @@ footer{position:relative}footer::before{content:"";position:absolute;top:-14px;l
 </section>
 
 <!-- NEW YEAR COUNTDOWN -->
-<section class="pad" style="padding-bottom:0"><div class="container"><div class="ny-box reveal"><span class="script">Merry Christmas &amp; Happy New Year</span><h2 id="ny-title">Countdown to <span></span></h2>
-<div class="ny-timer" role="timer"><div><b id="ny-d">00</b><span>Days</span></div><div><b id="ny-h">00</b><span>Hours</span></div><div><b id="ny-m">00</b><span>Min</span></div><div><b id="ny-s">00</b><span>Sec</span></div></div>
-<div class="ny-actions"><button class="btn btn-primary" id="fw-btn" type="button">🎆 Launch fireworks</button><button class="btn btn-outline" id="jingle-btn" type="button">🔔 Play jingle</button></div></div></div></section>
+<section class="pad" style="padding-bottom:0">
+  <div class="container">
+    <div class="ny-box reveal">
+      <h2 id="ny-title">Countdown to <span></span></h2>
+      <div class="ny-timer" role="timer">
+        <div><b id="ny-d">00</b><span>Days</span></div>
+        <div><b id="ny-h">00</b><span>Hours</span></div>
+        <div><b id="ny-m">00</b><span>Min</span></div>
+        <div><b id="ny-s">00</b><span>Sec</span></div>
+      </div>
+      <div class="ny-actions">
+        <button class="btn btn-primary" id="fw-btn" type="button">Launch Fireworks</button>
+        <button class="btn btn-outline" id="jingle-btn" type="button">Play Jingle</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- TOP PICKS -->
 <section class="pad" style="padding-top:0">
   <div class="container">
@@ -816,8 +847,15 @@ footer{position:relative}footer::before{content:"";position:absolute;top:-14px;l
 </section>
 
 <!-- GIFTS -->
-<section class="pad" style="padding-top:20px"><div class="container" style="text-align:center"><h2 class="title reveal">Open a <span>Gift</span></h2><p class="sub reveal" style="margin:0 auto">One gift per day during the festive event. Tap a box to see what you unlocked.</p>
-<div class="gift-grid" id="gift-grid"></div><p id="gift-msg" role="status"></p></div></section>
+<section class="pad" style="padding-top:20px">
+  <div class="container" style="text-align:center">
+    <h2 class="title reveal">Open a <span>Gift</span></h2>
+    <p class="sub reveal" style="margin:0 auto">One gift per day during the festive event. Tap a box to see what you unlocked.</p>
+    <div class="gift-grid" id="gift-grid"></div>
+    <p id="gift-msg" role="status"></p>
+  </div>
+</section>
+
 <!-- FAQ -->
 <section class="pad" style="padding-top:20px">
   <div class="container">
@@ -835,7 +873,7 @@ footer{position:relative}footer::before{content:"";position:absolute;top:-14px;l
 <section class="newsletter">
   <div class="container">
     <div class="newsletter-box reveal">
-      <h2><i class="fa-solid fa-gift"></i> Join The Arena <i class="fa-solid fa-snowflake"></i></h2>
+      <h2>Join The Arena</h2>
       <p>Subscribe to our newsletter for early access to new games, exclusive Christmas tournament invites, and platform updates.</p>
       <form class="newsletter-form" id="newsletterForm">
         <input type="email" placeholder="Enter your email address" aria-label="Email address" required>
@@ -881,26 +919,26 @@ footer{position:relative}footer::before{content:"";position:absolute;top:-14px;l
 // ===== SNOWFLAKE GENERATION =====
 (function snow(){
   const container=document.getElementById('snow-container');
-  const flakes=['❄','❅','❆','✻','✼'];
+  const flakes=['\u2744','\u2745','\u2746'];
   function create(){
     const s=document.createElement('span');
     s.className='snowflake';
     s.textContent=flakes[Math.floor(Math.random()*flakes.length)];
     s.style.left=Math.random()*100+'vw';
-    s.style.fontSize=(Math.random()*1.4+0.6)+'rem';
+    s.style.fontSize=(Math.random()*1.0+0.6)+'rem';
     s.style.animationDuration=(Math.random()*8+6)+'s';
     s.style.animationDelay=Math.random()*8+'s';
-    s.style.opacity=Math.random()*0.6+0.3;
+    s.style.opacity=Math.random()*0.4+0.2;
     container.appendChild(s);
     setTimeout(()=>s.remove(),16000);
   }
-  for(let i=0;i<40;i++)setTimeout(create,i*180);
-  setInterval(create,600);
+  for(let i=0;i<30;i++)setTimeout(create,i*220);
+  setInterval(create,750);
 })();
 
 // Header scroll
-const header=document.getElementById('header');
-window.addEventListener('scroll',()=>header.classList.toggle('scrolled',window.scrollY>50));
+const siteHeader=document.getElementById('site-header');
+window.addEventListener('scroll',()=>siteHeader.classList.toggle('scrolled',window.scrollY>50));
 
 // Mobile menu
 const menuToggle=document.getElementById('menu-toggle'),mobileMenu=document.getElementById('mobile-menu'),backdrop=document.getElementById('menu-backdrop');
@@ -951,7 +989,7 @@ window.addEventListener('scroll',()=>{
 // Marquee loop
 const track=document.getElementById('track');track.innerHTML+=track.innerHTML;
 
-// ====== FIREBASE (paste your config from Firebase Console > Project settings > Your apps) ======
+// ====== FIREBASE ======
 const FIREBASE_CONFIG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"YOUR_SENDER_ID",appId:"YOUR_APP_ID"};
 const TRAILER_URL='';
 
@@ -969,7 +1007,6 @@ function bindTilt(card){
 }
 document.querySelectorAll('.tilt-card').forEach(bindTilt);
 
-// Games from Firestore
 const art=g=>`<div class="art" style="background:${esc(g.color||'linear-gradient(135deg,#1a2a05,#050507)')}"><i class="fa-solid ${esc(g.icon||'fa-gamepad')}"></i></div>`;
 function gameCard(g){
   const link=safe(g.playUrl),tag=link?'a':'div',href=link?` href="${esc(link)}"`:'';
@@ -1010,7 +1047,6 @@ document.getElementById('filters').addEventListener('click',e=>{
 });
 search.addEventListener('input',applyFilters);
 
-// Built-in games (Christmas themed editions)
 const IMG='?q=80&w=1000&auto=format&fit=crop';
 const LOCAL_GAMES=[
  {title:'Zono Chess',category:'Board',order:1,featured:true,badge:'HOT',players:'1v1 ranked',description:'Ranked 1v1 matches with private room codes and a global rating ladder. Christmas edition with festive boards!',imageUrl:'https://images.unsplash.com/photo-1611996575749-79a3a250f948'+IMG},
@@ -1125,45 +1161,101 @@ for(let i=0;i<70;i++)particles.push(new P());
 })();
 </script>
 <script>
-(function xmas(){
-const D=document,B=D.body,$=id=>D.getElementById(id),mk=h=>{const t=D.createElement('div');t.innerHTML=h.trim();return t.firstChild},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-B.prepend(mk('<div class="aurora" aria-hidden="true"></div>'));
-const cols=['#e63946','#ffd166','#2a9d8f','#4cc9f0'],xl=mk('<div class="xl" aria-hidden="true"></div>');
-function lights(){xl.innerHTML=Array.from({length:Math.ceil(innerWidth/36)},(_,i)=>`<i style="--c:${cols[i%4]};animation-delay:${(i%7)*.22}s"></i>`).join('')}lights();addEventListener('resize',lights);B.appendChild(xl);
-B.appendChild(mk('<div class="sleigh" aria-hidden="true">🎅🛷🦌🦌</div>'));
-const now=new Date(),mo=now.getMonth()+1,dy=now.getDate(),bn=D.querySelector('.festive-banner'),hd=$('header');let bt=null;
-if(mo===12&&(dy===24||dy===25))bt='MERRY CHRISTMAS FROM ZONO — GIFTS, DOUBLE XP &amp; FESTIVE TOURNAMENTS LIVE NOW!';else if(mo===12&&dy>25)bt='NEW YEAR COUNTDOWN IS ON — DOUBLE XP ENDS JAN 1!';else if(mo===1&&dy<=3)bt='HAPPY NEW YEAR! CLAIM YOUR NEW YEAR BONUS!';
-if(bt&&bn)bn.innerHTML='<i class="fa-solid fa-gift"></i> '+bt+' <i class="fa-solid fa-star"></i>';
-function hdr(){if(bn&&hd)hd.style.top=Math.max(0,bn.offsetHeight-scrollY)+'px'}hdr();addEventListener('scroll',hdr);addEventListener('resize',hdr);
-const yr=$('yr');if(yr)yr.textContent=now.getFullYear();
-let ac;function snd(f,d,type,v,t0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
-function jingle(){const E=330,G=392,C=262,R=294,seq=[[E,.25],[E,.25],[E,.5],[E,.25],[E,.25],[E,.5],[E,.25],[G,.25],[C,.375],[R,.125],[E,1]];let t=0;for(const[f,d]of seq){snd(f,d*.9,'triangle',.15,t);snd(f*2,d*.6,'sine',.04,t);t+=d*.62}}
-const fc=mk('<canvas id="fw" aria-hidden="true"></canvas>'),fx=fc.getContext('2d');B.appendChild(fc);let ps=[],run=false,fwEnd=0;
-function fit(){fc.width=innerWidth;fc.height=innerHeight}fit();addEventListener('resize',fit);
-function burst(x,y){const h=Math.random()*360;for(let i=0;i<70;i++){const a=Math.random()*6.283,s=Math.random()*5+1.5;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:`hsl(${h+Math.random()*40},100%,${55+Math.random()*20}%)`})}}
-function loop(){fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.18)';fx.fillRect(0,0,fc.width,fc.height);fx.globalCompositeOperation='lighter';
- ps=ps.filter(p=>p.l>.02);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l-=.011;fx.globalAlpha=p.l;fx.fillStyle=p.c;fx.beginPath();fx.arc(p.x,p.y,2,0,6.283);fx.fill()}fx.globalAlpha=1;
- if(ps.length||performance.now()<fwEnd)requestAnimationFrame(loop);else{run=false;fx.clearRect(0,0,fc.width,fc.height)}}
-function fw(n){if(calm)return;n=n||6;fwEnd=performance.now()+n*450+3500;for(let i=0;i<n;i++)setTimeout(()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4));snd(120,.4,'sawtooth',.05)},i*450);if(!run){run=true;requestAnimationFrame(loop)}}
-const pd=n=>String(n).padStart(2,'0');
-function ny(){const n=new Date(),cel=n.getMonth()===0&&n.getDate()<=3,y=n.getFullYear()+(cel?0:1),d=cel?0:Math.max(0,new Date(y,0,1)-n);
- $('ny-d').textContent=pd(Math.floor(d/864e5));$('ny-h').textContent=pd(Math.floor(d%864e5/36e5));$('ny-m').textContent=pd(Math.floor(d%36e5/6e4));$('ny-s').textContent=pd(Math.floor(d%6e4/1e3));
- const t=$('ny-title'),h=cel?'Happy New Year <span>'+y+'</span>':'Countdown to <span>'+y+'</span>';if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}}
-ny();setInterval(ny,1000);
-$('fw-btn').onclick=()=>{fw(8);jingle()};$('jingle-btn').onclick=jingle;
-const sb=mk('<button class="snd-btn" id="snd" type="button" aria-label="Play Christmas jingle">🔔</button>');B.appendChild(sb);sb.onclick=jingle;
-if(mo===1&&dy<=3)setTimeout(()=>fw(8),1200);
-const pop=mk('<div class="xpop" id="xpop" role="dialog" aria-modal="true" aria-label="Christmas offer"><div class="xp-box"><button class="xp-x" id="xp-x" type="button" aria-label="Close">✕</button><div class="xp-art" aria-hidden="true">🎄</div><div class="xp-body"><small>CHRISTMAS SALE</small><h3>Special <span>Offer</span></h3><p>Create a free account today and unlock 500 bonus coins plus 2x XP all event week.</p><div class="xp-code"><b>ZONOXMAS</b><button id="xp-copy" type="button">Copy</button></div><a href="signup.html" class="btn btn-primary">Claim now</a></div></div></div>');B.appendChild(pop);
-const cp=()=>pop.classList.remove('open');
-try{if(!sessionStorage.getItem('xp'))setTimeout(()=>{pop.classList.add('open');sessionStorage.setItem('xp','1')},6000)}catch(e){}
-$('xp-x').onclick=cp;pop.onclick=e=>{if(e.target===pop)cp()};D.addEventListener('keydown',e=>{if(e.key==='Escape')cp()});
-$('xp-copy').onclick=async e=>{try{await navigator.clipboard.writeText('ZONOXMAS');e.target.textContent='Copied ✓'}catch(_){e.target.textContent='ZONOXMAS'}};
-const PR=['500 Bonus Coins','2x XP Boost','Snowflake Badge','Free Tournament Entry','Festive Avatar Frame','Mystery Skin'],gk='zg'+now.toDateString(),gg=$('gift-grid'),gm=$('gift-msg');let done=null;try{done=localStorage.getItem(gk)}catch(e){}
-gg.innerHTML=Array.from({length:8},(_,i)=>`<button class="gift" type="button" aria-label="Open gift ${i+1}" style="--d:${i*.12}s">🎁</button>`).join('');
-if(done)gm.textContent="You already opened today's gift: "+done+'. Come back tomorrow!';
-gg.addEventListener('click',e=>{const b=e.target.closest('.gift');if(!b)return;if(done){gm.textContent="You already opened today's gift: "+done+'. Come back tomorrow!';return}
- done=PR[Math.floor(Math.random()*PR.length)];try{localStorage.setItem(gk,done)}catch(_){}b.textContent='🎉';b.classList.add('open');
- gm.innerHTML='🎉 You unlocked <b>'+done+'</b>! <a href="signup.html">Create a free account</a> to claim it.';fw(4);snd(660,.2,'triangle',.15);snd(880,.3,'triangle',.15,.15)});
+(function festive(){
+  const D=document,B=D.body,$=id=>D.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
+
+  // New Year countdown
+  const pd=n=>String(n).padStart(2,'0');
+  function ny(){
+    const n=new Date(),cel=n.getMonth()===0&&n.getDate()<=3,y=n.getFullYear()+(cel?0:1),d=cel?0:Math.max(0,new Date(y,0,1)-n);
+    $('ny-d').textContent=pd(Math.floor(d/864e5));
+    $('ny-h').textContent=pd(Math.floor(d%864e5/36e5));
+    $('ny-m').textContent=pd(Math.floor(d%36e5/6e4));
+    $('ny-s').textContent=pd(Math.floor(d%6e4/1e3));
+    const t=$('ny-title'),h=cel?'Happy New Year <span>'+y+'</span>':'Countdown to <span>'+y+'</span>';
+    if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
+  }
+  ny();setInterval(ny,1000);
+
+  // Simple sound
+  let ac;
+  function snd(f,d,type,v,t0){
+    try{
+      ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+      const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+    }catch(e){}
+  }
+  function jingle(){
+    const E=330,G=392,C=262,R=294;
+    const seq=[[E,.25],[E,.25],[E,.5],[E,.25],[E,.25],[E,.5],[E,.25],[G,.25],[C,.375],[R,.125],[E,1]];
+    let t=0;
+    for(const[f,d]of seq){snd(f,d*.9,'triangle',.15,t);snd(f*2,d*.6,'sine',.04,t);t+=d*.62}
+  }
+  $('jingle-btn').onclick=jingle;
+
+  // Fireworks canvas
+  const fc=document.createElement('canvas');
+  fc.id='fw';fc.style.cssText='position:fixed;inset:0;z-index:1500;pointer-events:none;';
+  B.appendChild(fc);
+  const fx=fc.getContext('2d');
+  let ps=[],run=false,fwEnd=0;
+  function fit(){fc.width=innerWidth;fc.height=innerHeight}
+  fit();addEventListener('resize',fit);
+  function burst(x,y){
+    const h=Math.random()*360;
+    for(let i=0;i<70;i++){
+      const a=Math.random()*6.283,s=Math.random()*5+1.5;
+      ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:`hsl(${h+Math.random()*40},100%,${55+Math.random()*20}%)`});
+    }
+  }
+  function loop(){
+    fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.18)';fx.fillRect(0,0,fc.width,fc.height);
+    fx.globalCompositeOperation='lighter';
+    ps=ps.filter(p=>p.l>.02);
+    for(const p of ps){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l-=.011;
+      fx.globalAlpha=p.l;fx.fillStyle=p.c;fx.beginPath();fx.arc(p.x,p.y,2,0,6.283);fx.fill();
+    }
+    fx.globalAlpha=1;
+    if(ps.length||performance.now()<fwEnd)requestAnimationFrame(loop);
+    else{run=false;fx.clearRect(0,0,fc.width,fc.height)}
+  }
+  function fw(n){
+    if(calm)return;
+    n=n||6;fwEnd=performance.now()+n*450+3500;
+    for(let i=0;i<n;i++)setTimeout(()=>{
+      burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4));
+      snd(120,.4,'sawtooth',.05);
+    },i*450);
+    if(!run){run=true;requestAnimationFrame(loop)}
+  }
+  $('fw-btn').onclick=()=>{fw(8);jingle()};
+
+  // Sound toggle button
+  const sb=document.createElement('button');
+  sb.className='snd-btn';sb.type='button';sb.setAttribute('aria-label','Play Christmas jingle');
+  sb.innerHTML='<i class="fa-solid fa-bell"></i>';
+  sb.onclick=jingle;B.appendChild(sb);
+
+  // Daily gift
+  const PR=['500 Bonus Coins','2x XP Boost','Snowflake Badge','Free Tournament Entry','Festive Avatar Frame','Mystery Skin'];
+  const gk='zg'+new Date().toDateString(),gg=$('gift-grid'),gm=$('gift-msg');
+  let done=null;try{done=localStorage.getItem(gk)}catch(e){}
+  gg.innerHTML=Array.from({length:8},(_,i)=>`<button class="gift" type="button" aria-label="Open gift ${i+1}" style="--d:${i*.12}s"><i class="fa-solid fa-gift"></i></button>`).join('');
+  if(done)gm.textContent="You already opened today's gift: "+done+'. Come back tomorrow!';
+  gg.addEventListener('click',e=>{
+    const b=e.target.closest('.gift');if(!b)return;
+    if(done){gm.textContent="You already opened today's gift: "+done+'. Come back tomorrow!';return}
+    done=PR[Math.floor(Math.random()*PR.length)];
+    try{localStorage.setItem(gk,done)}catch(_){}
+    b.innerHTML='<i class="fa-solid fa-star"></i>';b.classList.add('open');
+    gm.innerHTML='You unlocked <b>'+done+'</b>! <a href="signup.html">Create a free account</a> to claim it.';
+    fw(4);snd(660,.2,'triangle',.15);snd(880,.3,'triangle',.15,.15);
+  });
 })();
 </script>
 </body>

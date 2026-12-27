@@ -113,7 +113,7 @@ textarea{min-height:100px;resize:vertical}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8",
@@ -128,7 +128,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
-const ADMIN_UID = "YOUR_UID_HERE"; // replace with your real Firebase UID
+const ADMIN_UID = "5gRyDfDj69Pqsrld9mOTP8eoj6L2";
 
 let currentUser = null;
 
@@ -162,7 +162,6 @@ onAuthStateChanged(auth, async (u) => {
     return;
   }
 
-  // Check pending application
   const appSnap = await getDoc(doc(db, 'developerApplications', u.uid));
   if (appSnap.exists() && appSnap.data().status === 'pending') {
     $('status-wrap').innerHTML = `<span class="status pending"><i class="fa-solid fa-clock"></i> Application pending</span>`;
@@ -186,7 +185,7 @@ $('applyForm').addEventListener('submit', async (e) => {
   msg.textContent = 'Sending application...';
   msg.className = 'ok';
   try {
-    await addDoc(collection(db, 'developerApplications'), {
+    await setDoc(doc(db, 'developerApplications', currentUser.uid), {
       uid: currentUser.uid,
       name: $('dev-name').value.trim(),
       link: $('dev-link').value.trim(),
@@ -194,8 +193,6 @@ $('applyForm').addEventListener('submit', async (e) => {
       status: 'pending',
       createdAt: serverTimestamp()
     });
-    // Also store a per-uid doc for quick status check
-    await addDoc(collection(db, 'developerApplications'), {}); // no-op safeguard
     msg.textContent = 'Application sent! The Zono team will review it.';
     msg.className = 'ok';
     $('applyForm').reset();

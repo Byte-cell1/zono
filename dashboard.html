@@ -241,7 +241,6 @@ a{color:inherit;text-decoration:none}
 .cin .send-btn{width:46px;border:0;border-radius:12px;background:var(--mint);color:#050507;display:grid;place-items:center;font-size:1.1rem}
 #img-preview{max-width:200px;max-height:120px;border-radius:10px;margin:8px 0;display:none;border:1px solid var(--line)}
 
-/* typing indicator */
 .typing-indicator{display:none;align-self:flex-start;padding:8px 14px;background:var(--card-2);border-radius:16px;border-bottom-left-radius:4px;margin-top:2px;max-width:80px}
 .typing-indicator.on{display:flex;gap:4px;align-items:center}
 .typing-indicator .dot{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:typingBounce 1.2s infinite}
@@ -346,7 +345,6 @@ a{color:inherit;text-decoration:none}
   .inv{left:12px;right:12px;max-width:none;top:auto;bottom:calc(110px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
 
-  /* ---------- IMPROVED MOBILE SIDEBAR - IMAGE STYLE ---------- */
   .sbd{display:block;position:fixed;inset:0;background:rgba(5,2,12,.75);backdrop-filter:blur(6px);z-index:10003;opacity:0;pointer-events:none;transition:opacity .25s}
   .sbd.on{opacity:1;pointer-events:auto}
   .msb{
@@ -364,7 +362,6 @@ a{color:inherit;text-decoration:none}
   }
   .msb.open{transform:none}
 
-  /* Header colored area */
   .msb-header{
     background:linear-gradient(135deg, var(--flare), var(--amber));
     padding:24px 18px 16px;
@@ -384,13 +381,11 @@ a{color:inherit;text-decoration:none}
   .msb-prof .info b{display:block;font-size:1rem;color:#fff}
   .msb-prof .info small{display:block;font-size:.75rem;color:rgba(255,255,255,.9);margin-top:2px}
 
-  /* Quick stats inline */
   .msb-quick{display:flex;gap:12px;margin-top:12px}
   .msb-quick div{display:flex;align-items:baseline;gap:4px}
   .msb-quick b{font-family:var(--fh);font-size:.9rem;color:#fff}
   .msb-quick span{font-size:.65rem;color:rgba(255,255,255,.8)}
 
-  /* Zono ID */
   .msb-id{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:10px 14px;border-radius:12px;
@@ -401,7 +396,6 @@ a{color:inherit;text-decoration:none}
   .msb-id b{font-family:var(--fh);font-size:.78rem;color:#fff;letter-spacing:1px}
   .msb-id button{padding:6px 10px;border-radius:8px;background:#fff;color:#050507;font-weight:800;font-size:.7rem}
 
-  /* Clean list card style */
   .msb-list-card{
     background:#131318;
     border-radius:20px;
@@ -429,7 +423,6 @@ a{color:inherit;text-decoration:none}
   .msb .nav-link.danger{color:var(--flare)}
   .msb .nav-link.danger i{color:var(--flare)}
 
-  /* Bottom section */
   .msb-bottom{margin-top:auto;padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
   .msb-bottom .nav-link{margin-bottom:4px}
   .msb-bottom .discount-card{margin-top:12px}
@@ -473,7 +466,6 @@ a{color:inherit;text-decoration:none}
 .sb-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0;font-size:.72rem;color:var(--mut)}
 .sb-foot button{color:var(--flare);font-weight:800;display:flex;gap:6px;align-items:center;font-size:.8rem}
 
-/* character creator */
 .ed-md{max-width:880px;background:linear-gradient(160deg,#16161d,#0a0a10)}
 .ed-top{display:flex;align-items:center;margin-bottom:14px}
 .ed-tabs{display:flex;gap:6px;margin:0 auto}
@@ -494,7 +486,6 @@ a{color:inherit;text-decoration:none}
 .ed-bottom button{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.08)}
 .ed-bottom input{flex:1;accent-color:var(--mint)}
 @media(max-width:700px){.ed-grid{grid-template-columns:1fr}.ed-left{order:2}.ed-right{order:3}.ed-md .ed-prev{max-width:190px}}
-
 
 .hav2{position:relative;display:inline-block;width:var(--s,44px);height:var(--s,44px);flex-shrink:0}
 .hd{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--card-2)}
@@ -549,8 +540,6 @@ a{color:inherit;text-decoration:none}
 .ed-md .ed-prev{grid-area:p;max-width:120px;position:sticky;top:0}.ed-left{grid-area:l}.ed-right{grid-area:r}
 }
 
-
-
 .hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(166,120,255,.18),transparent 40%,rgba(255,51,102,.16),transparent 70%);animation:aur 18s linear infinite;pointer-events:none}@keyframes aur{to{transform:rotate(360deg)}}
 .hero-body{z-index:1}
 .hero-xp-bar i{background-image:linear-gradient(90deg,var(--mint),var(--green),var(--mint));background-size:200% 100%;animation:shim 3s linear infinite}@keyframes shim{to{background-position:-200% 0}}
@@ -566,6 +555,21 @@ a{color:inherit;text-decoration:none}
 .side-section{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:18px;padding:14px}
 @media(max-width:920px){.qa{grid-template-columns:repeat(2,1fr)}.app[data-tab=games] .sec-extra{display:none}}
 
+/* Developer Hub additions */
+.dev-section{background:linear-gradient(145deg,rgba(204,255,0,.06),rgba(166,120,255,.05));border:1px solid rgba(204,255,0,.25);border-radius:18px;padding:18px}
+.dev-section h3{font-family:var(--fh);font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dev-section h3 i{color:var(--mint)}
+.dev-section p{color:var(--mut);font-size:.88rem;margin-bottom:14px;line-height:1.45}
+.dev-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:var(--mint);color:#050507;font-weight:800;font-size:.8rem;transition:.2s}
+.dev-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(204,255,0,.3)}
+.sub-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:8px;font-size:.82rem}
+.sub-row .st{font-family:var(--fh);font-size:.6rem;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:99px;flex-shrink:0}
+.sub-row .st.pending{background:rgba(255,159,28,.15);color:var(--amber);border:1px solid rgba(255,159,28,.4)}
+.sub-row .st.approved{background:rgba(204,255,0,.12);color:var(--mint);border:1px solid rgba(204,255,0,.4)}
+.sub-row .st.rejected{background:rgba(255,51,102,.15);color:var(--flare);border:1px solid rgba(255,51,102,.4)}
+.sub-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sub-row .lk{color:var(--mint);font-weight:700;font-size:.72rem}
+@media(max-width:920px){.dev-section{margin:0 14px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#050507"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">
 </head>
@@ -589,6 +593,7 @@ a{color:inherit;text-decoration:none}
       <a class="nav-link" href="leaderboard.html" data-mob="hide"><i class="fa-solid fa-ranking-star"></i><span>Leaderboard</span></a>
       <button class="nav-link" data-tab="friends" data-mob="show"><i class="fa-solid fa-user-group"></i><span>Friends</span><span class="badge" id="f-badge">0</span></button>
       <a class="nav-link" href="#" data-mob="hide"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
+      <a class="nav-link" href="developers.html" data-mob="hide"><i class="fa-solid fa-code"></i><span>Developer Hub</span></a>
       <button class="nav-link more-btn" id="more-btn" type="button" data-mob="show" aria-label="Open menu"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
     </div>
 
@@ -658,6 +663,14 @@ a{color:inherit;text-decoration:none}
       <button class="qa-t" id="qa-add" type="button" style="--c:var(--violet)"><i class="fa-solid fa-user-plus"></i><b>Add friend</b><small>By Zono ID</small></button>
     </section>
 
+    <!-- Developer Hub card -->
+    <section class="dev-section sec-extra">
+      <h3><i class="fa-solid fa-code"></i> Developer Hub</h3>
+      <p>Build and publish your own HTML5 games on Zono. Apply as a developer, submit your game, and get featured on the dashboard.</p>
+      <a href="developers.html" class="dev-btn"><i class="fa-solid fa-rocket"></i> Open Developer Hub</a>
+      <div id="my-subs" style="margin-top:16px"></div>
+    </section>
+
     <section class="sec-games">
       <div class="sh">
         <h2>Actual games</h2>
@@ -720,7 +733,6 @@ a{color:inherit;text-decoration:none}
   </aside>
 </div>
 
-<!-- NEW floating pill bottom bar (mobile only) -->
 <nav class="mob-bar" aria-label="Mobile navigation">
   <button type="button" data-go="home" class="on">
     <i class="fa-solid fa-house"></i>
@@ -768,6 +780,7 @@ a{color:inherit;text-decoration:none}
   <div class="sb-h">Account</div>
   <div class="sb-list">
     <a class="sb-row" style="--c:var(--mut)" href="history.html"><span class="tl"><i class="fa-solid fa-clock-rotate-left"></i></span>History<i class="fa-solid fa-chevron-right chev"></i></a>
+    <a class="sb-row" style="--c:var(--mint)" href="developers.html"><span class="tl"><i class="fa-solid fa-code"></i></span>Developer Hub<i class="fa-solid fa-chevron-right chev"></i></a>
     <a class="sb-row" style="--c:var(--mut)" href="#"><span class="tl"><i class="fa-solid fa-gear"></i></span>Settings &amp; Privacy<i class="fa-solid fa-chevron-right chev"></i></a>
     <a class="sb-row" style="--c:var(--mut)" href="#"><span class="tl"><i class="fa-solid fa-circle-question"></i></span>Help and Support<i class="fa-solid fa-chevron-right chev"></i></a>
   </div>
@@ -937,7 +950,8 @@ async function saveFcmToken(loud){
   await updateDoc(doc(db,'users',me.uid),{fcmToken:token,fcmTokens:arrayUnion(token),fcmUpdatedAt:serverTimestamp()});
   if(!window._fg){window._fg=1;startForegroundListener()}}
  catch(e){console.warn('FCM token:',e);if(loud)toast('Push setup failed: '+(e.code||e.message),true)}}
-function startForegroundListener(){ if(!messaging||window._fgOn)return; window._fgOn=1;
+function startForegroundListener(){
+ if(!messaging)return;
  onMessage(messaging,p=>{const d=p.data||{},n=p.notification||{},title=n.title||d.title||'Zono',body=n.body||d.body||'';toast(title+': '+body);
   if(document.hidden&&Notification.permission==='granted')getSW().then(r=>r.showNotification(title,{body,icon:'/icon-192.png',data:{url:d.url||location.href}})).catch(()=>{})})}
 
@@ -977,7 +991,7 @@ const ACCS=['None','Glasses','Cap','Headphones','Crown','Shades','Beanie','Mask'
 const BODIES=['Slim','Average','Broad'],DETAILS=['None','Freckles','Blush','Scar'],EYES=['Round','Happy','Sleepy','Wide'],MOUTHS=['Smile','Grin','Smirk','Calm'],BROWS=['Soft','Angry','Raised','Thick'],FITS=['Tee','Hoodie','Jacket','Tank'];
 const pick=a=>a[Math.floor(Math.random()*a.length)],ri=n=>Math.floor(Math.random()*n);
 const CHAR_DEFAULT={skin:SKIN_TONES[2],hair:0,hairColor:HAIR_COLORS[0],shirt:OUTFIT_COLORS[0],acc:0,body:1,detail:0,eyes:0,mouth:0,brows:0,fit:0,pants:PANTS[0],shoes:SHOES[0],eyeColor:EYE_COLORS[0],accColor:ACC_COLORS[0],height:100};
-function getChar(c){return {...CHAR_DEFAULT,...(c||{})}}           // deterministic
+function getChar(c){return {...CHAR_DEFAULT,...(c||{})}}
 function randomChar(){return {skin:pick(SKIN_TONES),hair:ri(HAIR_STYLES.length),hairColor:pick(HAIR_COLORS),shirt:pick(OUTFIT_COLORS),acc:ri(ACCS.length),body:ri(3),detail:ri(4),eyes:ri(4),mouth:ri(4),brows:ri(4),fit:ri(4),pants:pick(PANTS),shoes:pick(SHOES),eyeColor:pick(EYE_COLORS),accColor:pick(ACC_COLORS),height:96+ri(11)}}
 
 function humanSvg(c){
@@ -1048,14 +1062,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('.vn-p');if(!b)re
  if(vnAudio){vnAudio.pause()}
  vnEl=v;vnAudio=new Audio(v.dataset.src);const ic=v.querySelector('.vn-p i'),stop=()=>{v.classList.remove('play');ic.className='fa-solid fa-play'};
  vnAudio.onplay=()=>{v.classList.add('play');ic.className='fa-solid fa-pause'};vnAudio.onpause=stop;vnAudio.onended=stop;vnAudio.play().catch(()=>{})});
+
 async function sendVoice(blob,dur){
- if(!chatFriend)return;
- const r=roomOf(chatFriend.uid),type=blob.type||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',
-  sRef=storageRef(storage,`chat-audio/${r}/${Date.now()}.${ext}`);
- await uploadBytes(sRef,blob,{contentType:type});
- const audioUrl=await getDownloadURL(sRef);
- await addDoc(collection(db,'chats',r,'messages'),{senderId:me.uid,text:'',audioUrl,dur,createdAt:serverTimestamp()});
- await setDoc(doc(db,'chats',r),{participants:[me.uid,chatFriend.uid],lastMessage:'🎤 Voice message',lastSender:me.uid,lastAt:serverTimestamp(),typing:{[me.uid]:0}},{merge:true});
+  if(!chatFriend)return;
+  const r=roomOf(chatFriend.uid),sRef=storageRef(storage,`chat-audio/${r}/${Date.now()}.webm`);
+  await uploadBytes(sRef,blob);
+  const audioUrl=await getDownloadURL(sRef);
+  await addDoc(collection(db,'chats',r,'messages'),{
+    senderId:me.uid,text:'',audioUrl,dur,createdAt:serverTimestamp(),isPushSent:false
+  });
+  await setDoc(doc(db,'chats',r),{participants:[me.uid,chatFriend.uid],lastMessage:'🎤 Voice message',lastSender:me.uid,lastAt:serverTimestamp(),typing:{[me.uid]:0}},{merge:true});
 }
 let rec=null,recChunks=[],recT0=0;
 $('mic-btn').onclick=async()=>{
@@ -1340,6 +1356,32 @@ function updateHero(d){
   else $('link-tg-btn').style.display = 'inline-flex';
 }
 
+/* ── Developer Hub: my submissions ── */
+let subUnsub = null;
+function renderMySubmissions(){
+  if (!me) return;
+  const box = document.getElementById('my-subs');
+  if (!box) return;
+  if (subUnsub) { try { subUnsub(); } catch(e){} subUnsub = null; }
+  try {
+    const q = query(collection(db,'gameSubmissions'), where('ownerId','==',me.uid));
+    subUnsub = onSnapshot(q, snap => {
+      if (snap.empty){
+        box.innerHTML = '<div style="color:var(--mut);font-size:.8rem;margin-top:10px">You have not submitted any games yet.</div>';
+        return;
+      }
+      const rows = snap.docs.map(d => {
+        const g = d.data() || {}, st = g.status || 'pending';
+        return `<div class="sub-row"><span class="st ${st}">${st}</span><span class="nm">${esc(g.title || 'Untitled')}</span><span class="lk">${g.playUrl ? 'link' : 'file'}</span></div>`;
+      }).join('');
+      box.innerHTML = rows;
+    }, err => {
+      console.warn('submissions:', err.message);
+      box.innerHTML = '<div style="color:var(--mut);font-size:.8rem;margin-top:10px">Could not load your submissions.</div>';
+    });
+  } catch(e){ console.warn(e); }
+}
+
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = 'login.html'; return; }
   me = user;
@@ -1383,7 +1425,7 @@ onAuthStateChanged(auth, async user => {
   if (params.get('tg_email') || params.get('login_token')) history.replaceState({}, '', location.pathname);
 
   friendsListener(); requestsListener(); invitesListener(); startChatsListener();
-  startNotifListener(); startDiscoverListener();
+  startNotifListener(); startDiscoverListener(); renderMySubmissions();
   renderPlayed();
   $('loading').style.opacity = '0'; setTimeout(() => $('loading').style.display = 'none', 300);
   $('app').classList.add('ready');
@@ -1393,7 +1435,6 @@ onAuthStateChanged(auth, async user => {
 
 $('enable-notif-btn').onclick = requestNotificationPermission;
 
-/* --- FIXED: no more tg:// error --- */
 $('link-tg-btn').onclick = async () => {
   if (!me) return toast('Sign in first', true);
   try {
@@ -1415,7 +1456,6 @@ $('link-tg-btn').onclick = async () => {
   }
 };
 
-/* --- Read tg_link token from URL --- */
 (async () => {
   const tgLink = new URLSearchParams(location.search).get('tg_link');
   if (tgLink) {
@@ -1640,7 +1680,6 @@ function invitesListener(){
   }, err => console.error(err));
 }
 
-/* ---- character creator ---- */
 const ED_TABS={
   body:{icon:'fa-person',opts:[{k:'body',l:'Body type',n:BODIES,i:'fa-person'},{k:'detail',l:'Skin details',n:DETAILS,i:'fa-hand-sparkles'},{k:'height',l:'Body sliders',slider:1,i:'fa-sliders'}],col:[{k:'skin',l:'Skin color',a:SKIN_TONES}]},
   face:{icon:'fa-face-smile',opts:[{k:'eyes',l:'Eyes',n:EYES,i:'fa-eye'},{k:'brows',l:'Brows',n:BROWS,i:'fa-minus'},{k:'mouth',l:'Mouth',n:MOUTHS,i:'fa-face-grin'}],col:[{k:'eyeColor',l:'Eye color',a:EYE_COLORS}]},
@@ -1806,7 +1845,7 @@ async function send(){
       await uploadBytes(sRef, file);
       imageUrl = await getDownloadURL(sRef);
     }
-    const msgData = { senderId: me.uid, text, createdAt: serverTimestamp() };
+    const msgData = { senderId: me.uid, text, createdAt: serverTimestamp(), isPushSent: false };
     if (replyPayload) msgData.replyTo = replyPayload;
     if (imageUrl) msgData.imageUrl = imageUrl;
     await addDoc(collection(db,'chats',r,'messages'), msgData);

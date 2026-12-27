@@ -39,6 +39,7 @@ main{padding:130px 0 90px}
 .otp-box{display:flex;gap:8px;margin-top:12px}
 .otp-box input{flex:1;padding:12px;background:#000;border:1px solid var(--line);border-radius:8px;color:#fff;font:600 18px var(--fh);letter-spacing:6px;text-align:center;outline:none}
 .otp-box input:focus{border-color:var(--p)}
+.small-note{font-size:.8rem;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
@@ -52,7 +53,7 @@ main{padding:130px 0 90px}
 <main class="container">
   <div class="hero">
     <h1>Admin <span>Panel</span></h1>
-    <p>Restricted access. Admin UID + phone verification code required before any action.</p>
+    <p>Restricted access. Admin account + phone verification code required before any action.</p>
   </div>
 
   <div id="status"></div>
@@ -68,16 +69,17 @@ main{padding:130px 0 90px}
       <input id="otp" maxlength="6" placeholder="••••••" inputmode="numeric">
       <button class="btn btn-ghost" id="verify-code">Verify</button>
     </div>
+    <p class="small-note">Only the single admin account can request or verify a code. Other users are blocked before reaching this screen.</p>
   </div>
 
   <!-- Pending list -->
   <div id="list" style="display:none"></div>
 
-  <!-- Preview modal inline -->
+  <!-- Preview -->
   <div class="card" id="preview-card" style="display:none">
     <h3 id="pv-title">Preview</h3>
     <p id="pv-desc"></p>
-    <iframe class="preview-frame" id="pv-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    <iframe class="preview-frame" id="pv-frame" sandbox="allow-scripts allow-forms allow-popups"></iframe>
     <div class="row" style="margin-top:12px">
       <button class="btn btn-ghost" id="pv-close">Close preview</button>
       <a class="btn btn-ghost" id="pv-open" target="_blank" rel="noopener">Open in new tab</a>
@@ -99,11 +101,15 @@ const app = initializeApp({
   appId: "1:157338128433:web:52e35cf7483d5d65cec510"
 });
 const auth = getAuth(app), db = getFirestore(app), $ = id => document.getElementById(id);
-const ADMIN_UID = "YOUR_UID_HERE";
+const ADMIN_UID = "5gRyDfDj69Pqsrld9mOTP8eoj6L2";
 const BOT_URL = "https://zono-oy8j.onrender.com";
-const BOT_SECRET = "zono games";
 
 let user = null, verified = false;
+
+async function getIdToken() {
+  if (!user) throw new Error("Not logged in");
+  return await user.getIdToken();
+}
 
 onAuthStateChanged(auth, async u => {
   user = u;
@@ -122,10 +128,11 @@ $("send-code").onclick = async () => {
   if (!user) return;
   status("Sending code...");
   try {
+    const token = await getIdToken();
     const r = await fetch(`${BOT_URL}/admin/send-code`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid: user.uid, secret: BOT_SECRET })
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({})
     });
     const j = await r.json().catch(()=>({}));
     if (!r.ok) throw new Error(j.error || "Failed to send code");
@@ -141,10 +148,11 @@ $("verify-code").onclick = async () => {
   if (!/^\d{6}$/.test(code)) return status("Enter the 6-digit code.", true);
   status("Verifying...");
   try {
+    const token = await getIdToken();
     const r = await fetch(`${BOT_URL}/admin/verify-code`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid: user.uid, code, secret: BOT_SECRET })
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ code })
     });
     const j = await r.json().catch(()=>({}));
     if (!r.ok) throw new Error(j.error || "Invalid code");
@@ -179,6 +187,7 @@ function loadPending(){
         <h3>${g.title || "Untitled"}</h3>
         <p>${g.description || ""}</p>
         <div class="meta">Category: ${g.category || "-"} · By: ${g.ownerName || g.ownerId}</div>
+        <div class="meta">Owner ID: ${g.ownerId || "-"}</div>
         <div class="meta">URL: ${g.playUrl || "none"}</div>
         <div class="row" style="margin-top:12px">
           <button class="btn btn-ok" data-id="${d.id}" data-act="approve">Approve & Publish</button>
@@ -208,12 +217,14 @@ async function approve(id){
       category: g.category,
       description: g.description,
       playUrl: g.playUrl,
+      ownerId: g.ownerId || null,
+      ownerName: g.ownerName || null,
       order: 100,
       featured: false,
       badge: "COMMUNITY",
       createdAt: serverTimestamp()
     });
-    await updateDoc(ref, { status: "approved" });
+    await updateDoc(ref, { status: "approved", approvedAt: serverTimestamp() });
     status("Approved and published.");
   } catch (e) { status("Error: " + e.message, true); }
 }
@@ -221,7 +232,7 @@ async function approve(id){
 async function reject(id){
   if (!verified) return status("Not verified.", true);
   try {
-    await updateDoc(doc(db, "gameSubmissions", id), { status: "rejected" });
+    await updateDoc(doc(db, "gameSubmissions", id), { status: "rejected", rejectedAt: serverTimestamp() });
     status("Rejected.");
   } catch (e) { status("Error: " + e.message, true); }
 }

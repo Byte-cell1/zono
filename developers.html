@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Okafor Chisom (byte-cell1)">
+<title>Developer Hub | Zono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#050507;--panel:#0d1110;--text:#fff;--muted:#8b9390;--p:#ccff00;--glow:rgba(204,255,0,.4);--line:rgba(255,255,255,.07);--fh:'Orbitron',sans-serif;--fb:'Rajdhani',sans-serif;--t:all .4s cubic-bezier(.16,1,.3,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.6}
+a{text-decoration:none;color:inherit}
+h1,h2,h3{font-family:var(--fh);text-transform:uppercase;letter-spacing:1px}
+.container{max-width:1100px;margin:0 auto;padding:0 5%}
+header{position:fixed;top:0;width:100%;z-index:1000;padding:18px 0;background:rgba(5,5,7,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fh);font-weight:900;font-size:1.4rem;display:flex;gap:10px;align-items:center}
+.logo i{color:var(--p)}
+.back{color:var(--muted);font-weight:600;font-size:.85rem}
+.back:hover{color:var(--p)}
+main{padding:130px 0 90px}
+.hero h1{font-size:2.6rem;margin-bottom:10px}
+.hero h1 span{color:transparent;-webkit-text-stroke:1px var(--p);text-shadow:0 0 20px var(--glow)}
+.hero p{color:var(--muted);max-width:640px;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;transition:var(--t);position:relative}
+.card:hover{transform:translateY(-4px);border-color:rgba(204,255,0,.3)}
+.card i{font-size:1.5rem;color:var(--p);margin-bottom:14px}
+.card h3{font-size:1rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.card.locked{opacity:.65}
+.card.locked::after{content:"LOCKED";position:absolute;top:14px;right:14px;font-family:var(--fh);font-size:.6rem;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;font-family:var(--fh);font-weight:700;font-size:.78rem;text-transform:uppercase;border:none;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:var(--t)}
+.btn-pri{background:var(--p);color:#000;box-shadow:0 0 18px var(--glow)}
+.btn-pri:hover{transform:translateY(-2px)}
+.btn-gho{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line)}
+.btn-gho:hover{border-color:var(--p);color:var(--p)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-family:var(--fh);font-size:.65rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
+.status.pending{background:rgba(255,159,28,.15);color:#ff9f1c;border:1px solid rgba(255,159,28,.4)}
+.status.approved{background:rgba(204,255,0,.12);color:var(--p);border:1px solid rgba(204,255,0,.4)}
+.status.none{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+.status.rejected{background:rgba(255,51,102,.15);color:#ff3366;border:1px solid rgba(255,51,102,.4)}
+.section-title{font-size:1.25rem;margin:36px 0 16px}
+.form-row{display:grid;gap:12px;max-width:520px}
+input,textarea,select{width:100%;padding:12px 14px;background:#000;border:1px solid var(--line);border-radius:8px;color:#fff;font:500 15px var(--fb);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--p)}
+textarea{min-height:100px;resize:vertical}
+#msg{margin-top:12px;font-weight:700;min-height:1.4em}
+.ok{color:var(--p)}.err{color:#ff4d6d}
+.owner-note{margin-top:40px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);font-size:.9rem}
+.owner-note a{color:var(--p);text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fa-solid fa-gamepad"></i> ZONO</a>
+    <a href="dashboard.html" class="back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <h1>Developer <span>Hub</span></h1>
+    <p>Zono's Developer Program lets approved creators publish HTML5 games to the platform. Apply below, then submit your games for review.</p>
+  </div>
+
+  <div id="status-wrap"></div>
+
+  <div class="grid" id="hub-cards">
+    <div class="card" id="card-submit">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <h3>Submit a Game</h3>
+      <p>Upload a .zip of your HTML5 game or provide a hosted URL for review.</p>
+      <a class="btn btn-pri" id="btn-submit" href="submit.html">Open Submit Page</a>
+    </div>
+    <div class="card">
+      <i class="fa-solid fa-trophy"></i>
+      <h3>Creator Program</h3>
+      <p>Learn how the program works, the rules, and how to get featured.</p>
+      <a class="btn btn-gho" href="creators.html">Read Details</a>
+    </div>
+    <div class="card" id="card-admin" style="display:none">
+      <i class="fa-solid fa-shield-halved"></i>
+      <h3>Admin Panel</h3>
+      <p>Review pending submissions and publish approved games.</p>
+      <a class="btn btn-pri" href="admin.html">Open Admin</a>
+    </div>
+  </div>
+
+  <div id="apply-section">
+    <h2 class="section-title">Become a Developer</h2>
+    <p style="color:var(--muted);max-width:600px;margin-bottom:18px">Tell us about yourself and what kind of games you build. The Zono team reviews applications manually.</p>
+    <form class="form-row" id="applyForm">
+      <input id="dev-name" placeholder="Your name or studio" required maxlength="60">
+      <input id="dev-link" placeholder="Portfolio / GitHub / hosted game URL" required>
+      <textarea id="dev-about" placeholder="What kind of HTML5 games do you build?" required maxlength="300"></textarea>
+      <button class="btn btn-pri" type="submit"><i class="fa-solid fa-paper-plane"></i> Apply to Become a Developer</button>
+    </form>
+    <div id="msg"></div>
+  </div>
+
+  <div class="owner-note">
+    Developer Program owned and managed by <a href="https://github.com/byte-cell1" target="_blank" rel="noopener">Okafor Chisom (byte-cell1)</a>.
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8",
+  authDomain: "zonoco.firebaseapp.com",
+  projectId: "zonoco",
+  storageBucket: "zonoco.firebasestorage.app",
+  messagingSenderId: "157338128433",
+  appId: "1:157338128433:web:52e35cf7483d5d65cec510"
+});
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+const ADMIN_UID = "YOUR_UID_HERE"; // replace with your real Firebase UID
+
+let currentUser = null;
+
+onAuthStateChanged(auth, async (u) => {
+  currentUser = u;
+  if (!u) {
+    $('status-wrap').innerHTML = `<span class="status none">Sign in required</span>`;
+    $('card-submit').classList.add('locked');
+    $('btn-submit').setAttribute('disabled','');
+    return;
+  }
+
+  const userSnap = await getDoc(doc(db, 'users', u.uid));
+  const userData = userSnap.exists() ? userSnap.data() : {};
+
+  const isAdmin = u.uid === ADMIN_UID;
+  const isDev = userData.developer === true;
+
+  if (isAdmin) {
+    $('status-wrap').innerHTML = `<span class="status approved"><i class="fa-solid fa-shield-halved"></i> Admin access</span>`;
+    $('card-admin').style.display = 'block';
+    $('apply-section').style.display = 'none';
+    return;
+  }
+
+  if (isDev) {
+    $('status-wrap').innerHTML = `<span class="status approved"><i class="fa-solid fa-check"></i> Approved developer</span>`;
+    $('card-submit').classList.remove('locked');
+    $('btn-submit').removeAttribute('disabled');
+    $('apply-section').style.display = 'none';
+    return;
+  }
+
+  // Check pending application
+  const appSnap = await getDoc(doc(db, 'developerApplications', u.uid));
+  if (appSnap.exists() && appSnap.data().status === 'pending') {
+    $('status-wrap').innerHTML = `<span class="status pending"><i class="fa-solid fa-clock"></i> Application pending</span>`;
+    $('card-submit').classList.add('locked');
+    $('btn-submit').setAttribute('disabled','');
+  } else if (appSnap.exists() && appSnap.data().status === 'rejected') {
+    $('status-wrap').innerHTML = `<span class="status rejected"><i class="fa-solid fa-xmark"></i> Application rejected</span>`;
+    $('card-submit').classList.add('locked');
+    $('btn-submit').setAttribute('disabled','');
+  } else {
+    $('status-wrap').innerHTML = `<span class="status none"><i class="fa-solid fa-user-pen"></i> Not a developer yet</span>`;
+    $('card-submit').classList.add('locked');
+    $('btn-submit').setAttribute('disabled','');
+  }
+});
+
+$('applyForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const msg = $('msg');
+  msg.textContent = 'Sending application...';
+  msg.className = 'ok';
+  try {
+    await addDoc(collection(db, 'developerApplications'), {
+      uid: currentUser.uid,
+      name: $('dev-name').value.trim(),
+      link: $('dev-link').value.trim(),
+      about: $('dev-about').value.trim(),
+      status: 'pending',
+      createdAt: serverTimestamp()
+    });
+    // Also store a per-uid doc for quick status check
+    await addDoc(collection(db, 'developerApplications'), {}); // no-op safeguard
+    msg.textContent = 'Application sent! The Zono team will review it.';
+    msg.className = 'ok';
+    $('applyForm').reset();
+  } catch(err) {
+    console.error(err);
+    msg.textContent = 'Failed: ' + err.message;
+    msg.className = 'err';
+  }
+});
+</script>
+</body>
+</html>

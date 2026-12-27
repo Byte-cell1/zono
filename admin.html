@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Okafor Chisom (byte-cell1)">
+<title>Admin | Zono</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#050507;--panel:#0d1110;--text:#fff;--muted:#8b9390;--p:#ccff00;--glow:rgba(204,255,0,.4);--line:rgba(255,255,255,.07);--fh:'Orbitron',sans-serif;--fb:'Rajdhani',sans-serif;--t:all .4s cubic-bezier(.16,1,.3,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.6}
+a{text-decoration:none;color:inherit}
+h1,h2,h3{font-family:var(--fh);text-transform:uppercase;letter-spacing:1px}
+.container{max-width:1100px;margin:0 auto;padding:0 5%}
+header{position:fixed;top:0;width:100%;z-index:1000;padding:18px 0;background:rgba(5,5,7,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fh);font-weight:900;font-size:1.4rem;display:flex;gap:10px;align-items:center}
+.logo i{color:var(--p)}
+.back{color:var(--muted);font-weight:600;font-size:.85rem}.back:hover{color:var(--p)}
+main{padding:130px 0 90px}
+.hero h1{font-size:2.2rem;margin-bottom:8px}
+.hero h1 span{color:transparent;-webkit-text-stroke:1px var(--p);text-shadow:0 0 20px var(--glow)}
+.hero p{color:var(--muted);margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{font-size:1.05rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{padding:10px 18px;font-family:var(--fh);font-weight:700;font-size:.75rem;text-transform:uppercase;border:none;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:var(--t)}
+.btn-ok{background:var(--p);color:#000;box-shadow:0 0 16px var(--glow)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}
+.btn-danger{background:#ff3366;color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.meta{color:var(--muted);font-size:.82rem;word-break:break-word}
+#status{font-weight:700;margin-bottom:14px;min-height:1.4em}
+.ok{color:var(--p)}.err{color:#ff4d6d}
+.preview-frame{width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:#000;margin-top:12px}
+.otp-box{display:flex;gap:8px;margin-top:12px}
+.otp-box input{flex:1;padding:12px;background:#000;border:1px solid var(--line);border-radius:8px;color:#fff;font:600 18px var(--fh);letter-spacing:6px;text-align:center;outline:none}
+.otp-box input:focus{border-color:var(--p)}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fa-solid fa-gamepad"></i> ZONO</a>
+    <a href="developers.html" class="back"><i class="fa-solid fa-arrow-left"></i> Back to Developer Hub</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <h1>Admin <span>Panel</span></h1>
+    <p>Restricted access. Admin UID + phone verification code required before any action.</p>
+  </div>
+
+  <div id="status"></div>
+
+  <!-- Gate -->
+  <div class="card" id="gate">
+    <h3>Admin verification</h3>
+    <p>Send a 6-digit code to the admin phone, then enter it below. Codes expire in 5 minutes.</p>
+    <div class="row">
+      <button class="btn btn-ok" id="send-code">Send code to my phone</button>
+    </div>
+    <div class="otp-box">
+      <input id="otp" maxlength="6" placeholder="••••••" inputmode="numeric">
+      <button class="btn btn-ghost" id="verify-code">Verify</button>
+    </div>
+  </div>
+
+  <!-- Pending list -->
+  <div id="list" style="display:none"></div>
+
+  <!-- Preview modal inline -->
+  <div class="card" id="preview-card" style="display:none">
+    <h3 id="pv-title">Preview</h3>
+    <p id="pv-desc"></p>
+    <iframe class="preview-frame" id="pv-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-ghost" id="pv-close">Close preview</button>
+      <a class="btn btn-ghost" id="pv-open" target="_blank" rel="noopener">Open in new tab</a>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, addDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCCbplkXSNKD624BIfE5jzVyiSXXKuNhh8",
+  authDomain: "zonoco.firebaseapp.com",
+  projectId: "zonoco",
+  storageBucket: "zonoco.firebasestorage.app",
+  messagingSenderId: "157338128433",
+  appId: "1:157338128433:web:52e35cf7483d5d65cec510"
+});
+const auth = getAuth(app), db = getFirestore(app), $ = id => document.getElementById(id);
+const ADMIN_UID = "YOUR_UID_HERE";
+const BOT_URL = "https://zono-oy8j.onrender.com";
+const BOT_SECRET = "zono games";
+
+let user = null, verified = false;
+
+onAuthStateChanged(auth, async u => {
+  user = u;
+  if (!u) return status("You must be logged in.", true);
+  if (u.uid !== ADMIN_UID) return status("Access denied. Admin only.", true);
+
+  const snap = await getDoc(doc(db, "users", u.uid));
+  const until = snap.exists() ? snap.data().adminVerifiedUntil?.toMillis?.() || 0 : 0;
+  if (until > Date.now()) { verified = true; enter(); }
+  else status("Admin verification required. Send a code to your phone.");
+});
+
+function status(t, bad){ $("status").textContent=t; $("status").className= bad?"err":"ok"; }
+
+$("send-code").onclick = async () => {
+  if (!user) return;
+  status("Sending code...");
+  try {
+    const r = await fetch(`${BOT_URL}/admin/send-code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: user.uid, secret: BOT_SECRET })
+    });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Failed to send code");
+    status("Code sent. Check your phone.");
+  } catch (e) {
+    status("Send failed: " + e.message, true);
+  }
+};
+
+$("verify-code").onclick = async () => {
+  if (!user) return;
+  const code = $("otp").value.trim();
+  if (!/^\d{6}$/.test(code)) return status("Enter the 6-digit code.", true);
+  status("Verifying...");
+  try {
+    const r = await fetch(`${BOT_URL}/admin/verify-code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: user.uid, code, secret: BOT_SECRET })
+    });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Invalid code");
+    verified = true;
+    status("Verified. Loading submissions...");
+    enter();
+  } catch (e) {
+    status("Verification failed: " + e.message, true);
+  }
+};
+
+function enter(){
+  $("gate").style.display = "none";
+  $("list").style.display = "block";
+  loadPending();
+}
+
+function loadPending(){
+  const q = query(collection(db, "gameSubmissions"), where("status", "==", "pending"));
+  onSnapshot(q, snap => {
+    const box = $("list");
+    box.innerHTML = "";
+    if (snap.empty) {
+      box.innerHTML = '<div class="card"><p>No pending submissions.</p></div>';
+      return;
+    }
+    snap.forEach(d => {
+      const g = d.data();
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <h3>${g.title || "Untitled"}</h3>
+        <p>${g.description || ""}</p>
+        <div class="meta">Category: ${g.category || "-"} · By: ${g.ownerName || g.ownerId}</div>
+        <div class="meta">URL: ${g.playUrl || "none"}</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-ok" data-id="${d.id}" data-act="approve">Approve & Publish</button>
+          <button class="btn btn-danger" data-id="${d.id}" data-act="reject">Reject</button>
+          <button class="btn btn-ghost" data-id="${d.id}" data-act="preview">Preview</button>
+        </div>`;
+      box.appendChild(el);
+    });
+    box.querySelectorAll("[data-act]").forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.id;
+        if (b.dataset.act === "approve") approve(id);
+        else if (b.dataset.act === "reject") reject(id);
+        else if (b.dataset.act === "preview") preview(id);
+      };
+    });
+  });
+}
+
+async function approve(id){
+  if (!verified) return status("Not verified.", true);
+  try {
+    const ref = doc(db, "gameSubmissions", id);
+    const g = (await getDoc(ref)).data();
+    await addDoc(collection(db, "games"), {
+      title: g.title,
+      category: g.category,
+      description: g.description,
+      playUrl: g.playUrl,
+      order: 100,
+      featured: false,
+      badge: "COMMUNITY",
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(ref, { status: "approved" });
+    status("Approved and published.");
+  } catch (e) { status("Error: " + e.message, true); }
+}
+
+async function reject(id){
+  if (!verified) return status("Not verified.", true);
+  try {
+    await updateDoc(doc(db, "gameSubmissions", id), { status: "rejected" });
+    status("Rejected.");
+  } catch (e) { status("Error: " + e.message, true); }
+}
+
+async function preview(id){
+  const g = (await getDoc(doc(db, "gameSubmissions", id))).data();
+  $("pv-title").textContent = g.title || "Preview";
+  $("pv-desc").textContent = g.description || "";
+  $("pv-frame").src = g.playUrl || "about:blank";
+  $("pv-open").href = g.playUrl || "#";
+  $("preview-card").style.display = "block";
+  $("preview-card").scrollIntoView({ behavior: "smooth" });
+}
+$("pv-close").onclick = () => {
+  $("preview-card").style.display = "none";
+  $("pv-frame").src = "about:blank";
+};
+</script>
+</body>
+</html>

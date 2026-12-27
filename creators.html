@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Okafor Chisom (byte-cell1)">
+<title>Creator Program | Zono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#050507;--panel:#0d1110;--text:#fff;--muted:#8b9390;--p:#ccff00;--glow:rgba(204,255,0,.4);--line:rgba(255,255,255,.07);--fh:'Orbitron',sans-serif;--fb:'Rajdhani',sans-serif;--t:all .4s cubic-bezier(.16,1,.3,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.6}
+a{text-decoration:none;color:inherit}
+h1,h2,h3{font-family:var(--fh);text-transform:uppercase;letter-spacing:1px}
+.container{max-width:1100px;margin:0 auto;padding:0 5%}
+header{position:fixed;top:0;width:100%;z-index:1000;padding:18px 0;background:rgba(5,5,7,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fh);font-weight:900;font-size:1.4rem;display:flex;gap:10px;align-items:center}
+.logo i{color:var(--p)}
+.back{color:var(--muted);font-weight:600;font-size:.85rem}
+.back:hover{color:var(--p)}
+main{padding:130px 0 90px}
+.hero h1{font-size:2.6rem;margin-bottom:10px}
+.hero h1 span{color:transparent;-webkit-text-stroke:1px var(--p);text-shadow:0 0 20px var(--glow)}
+.hero p{color:var(--muted);max-width:620px;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;transition:var(--t)}
+.card:hover{transform:translateY(-4px);border-color:rgba(204,255,0,.3)}
+.card i{font-size:1.5rem;color:var(--p);margin-bottom:14px}
+.card h3{font-size:1rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.92rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:40px}
+.step{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);position:relative}
+.step b{display:block;font-family:var(--fh);font-size:2rem;color:transparent;-webkit-text-stroke:1px var(--p);margin-bottom:8px}
+.step h3{font-size:1rem;margin-bottom:6px}
+.step p{color:var(--muted);font-size:.9rem}
+.cta{background:linear-gradient(135deg,var(--p),#99cc00);border-radius:16px;padding:40px;text-align:center;color:#000}
+.cta h2{font-size:1.8rem;margin-bottom:10px}
+.cta p{font-weight:600;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;background:#000;color:var(--p);font-family:var(--fh);font-weight:700;font-size:.82rem;text-transform:uppercase;border:none;cursor:pointer;transition:var(--t)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.note{color:var(--muted);font-size:.9rem;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fa-solid fa-gamepad"></i> ZONO</a>
+    <a href="index.html" class="back"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <h1>Creator <span>Program</span></h1>
+    <p>Build HTML5 games, submit them to Zono, and get featured on the dashboard for players around the world.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><i class="fa-solid fa-upload"></i><h3>Submit your game</h3><p>Upload a .zip of your HTML5 game or provide a hosted URL. All games are reviewed before publishing.</p></div>
+    <div class="card"><i class="fa-solid fa-bolt"></i><h3>Get featured</h3><p>Approved games appear on the Zono dashboard and homepage, giving you visibility to the community.</p></div>
+    <div class="card"><i class="fa-solid fa-chart-line"></i><h3>Track your work</h3><p>Your submission is linked to your account, so you can see when it goes live and update it later.</p></div>
+  </div>
+
+  <h2 style="font-size:1.3rem;margin-bottom:16px">How it works</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Create</h3><p>Build an HTML5 game that runs in the browser. Make sure your main file is named <code>index.html</code>.</p></div>
+    <div class="step"><b>2</b><h3>Submit</h3><p>Upload a .zip file or paste a hosted URL on the submission page.</p></div>
+    <div class="step"><b>3</b><h3>Review</h3><p>The Zono team checks your submission for quality and safety.</p></div>
+    <div class="step"><b>4</b><h3>Go live</h3><p>Once approved, your game is added to the Zono games collection and shown on the dashboard.</p></div>
+  </div>
+
+  <div class="cta">
+    <h2>Ready to share your game?</h2>
+    <p>Submit your HTML5 game and get it in front of Zono players.</p>
+    <a href="submit.html" class="btn"><i class="fa-solid fa-paper-plane"></i> Submit a Game</a>
+    <p class="note">By submitting, you confirm you own the rights to your game and agree to Zono's Terms of Service.</p>
+  </div>
+</main>
+</body>
+</html>
